@@ -5,69 +5,344 @@
     {
       "id": "activity_type",
       "type": "enum",
-      "values": ["workshop", "retail", "services", "manufacturing", "trade", "professional", "agriculture", "other", "unknown"],
+      "values": [
+        "workshop",
+        "retail",
+        "services",
+        "manufacturing",
+        "trade",
+        "professional",
+        "agriculture",
+        "other",
+        "unknown"
+      ],
       "label_ar": "نوع النشاط",
       "label_en": "Business activity",
       "question_ar": "ما نوع نشاطك؟",
       "question_en": "What is your business activity?",
-      "colloquial_examples": ["عندي ورشة نجارة", "محل بقالة", "بشتغل فريلانسر", "مصنع صغير"],
-      "franco_examples": ["3andy warsha", "ma7al", "bashta3'al freelancer"]
+      "colloquial_examples": [
+        "عندي ورشة نجارة",
+        "محل بقالة",
+        "بشتغل فريلانسر",
+        "مصنع صغير"
+      ],
+      "franco_examples": [
+        "3andy warsha",
+        "ma7al",
+        "bashta3'al freelancer"
+      ],
+      "value_labels_ar": {
+        "workshop": "ورشة",
+        "retail": "محل تجاري / تجزئة",
+        "services": "خدمات",
+        "manufacturing": "تصنيع",
+        "trade": "تجارة",
+        "professional": "مهنة حرة",
+        "agriculture": "زراعة",
+        "other": "نشاط آخر",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "workshop": "Workshop",
+        "retail": "Retail shop",
+        "services": "Services",
+        "manufacturing": "Manufacturing",
+        "trade": "Trading",
+        "professional": "Independent profession",
+        "agriculture": "Agriculture",
+        "other": "Other",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "workshop": [
+          "ورشة",
+          "ورشه",
+          "warsha",
+          "workshop"
+        ],
+        "retail": [
+          "محل",
+          "بقالة",
+          "بقاله",
+          "ma7al",
+          "shop",
+          "store"
+        ],
+        "services": [
+          "خدمات",
+          "services"
+        ],
+        "manufacturing": [
+          "مصنع",
+          "تصنيع",
+          "masna3",
+          "factory"
+        ],
+        "trade": [
+          "تجارة",
+          "تجاره",
+          "تاجر",
+          "tagra",
+          "trading"
+        ],
+        "professional": [
+          "فريلانسر",
+          "freelancer",
+          "مهنة حرة",
+          "استشاري",
+          "محامي",
+          "دكتور",
+          "مهندس حر"
+        ],
+        "agriculture": [
+          "زراعة",
+          "زراعه",
+          "مزرعة",
+          "farm"
+        ]
+      }
     },
     {
       "id": "annual_revenue_range",
       "type": "enum",
-      "values": ["below_simplified_ceiling", "above_simplified_ceiling", "unknown"],
+      "values": [
+        "below_simplified_ceiling",
+        "above_simplified_ceiling",
+        "unknown"
+      ],
       "label_ar": "حجم الأعمال السنوي",
       "label_en": "Annual turnover",
       "question_ar": "حجم أعمالك (إيراداتك) السنوي تقريبًا:",
       "question_en": "Your approximate annual turnover:",
-      "colloquial_examples": ["دخلي مش كبير", "بنبيع بحوالي 3 مليون في السنة", "مش عارف"],
-      "franco_examples": ["da5ly msh kbeer", "mesh 3aref"]
+      "colloquial_examples": [
+        "دخلي مش كبير",
+        "بنبيع بحوالي 3 مليون في السنة",
+        "مش عارف"
+      ],
+      "franco_examples": [
+        "da5ly msh kbeer",
+        "mesh 3aref"
+      ],
+      "value_labels_ar": {
+        "below_simplified_ceiling": "في حدود سقف النظام المبسط",
+        "above_simplified_ceiling": "أكبر من سقف النظام المبسط",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "below_simplified_ceiling": "Within the simplified-regime ceiling",
+        "above_simplified_ceiling": "Above the simplified-regime ceiling",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {}
     },
     {
       "id": "business_start_period",
       "type": "enum",
-      "values": ["before_2024", "2024", "2025", "2026", "not_started", "unknown"],
+      "values": [
+        "before_2024",
+        "2024",
+        "2025",
+        "2026",
+        "not_started",
+        "unknown"
+      ],
       "label_ar": "تاريخ بدء النشاط التقريبي",
       "label_en": "Approximate business start",
       "question_ar": "بدأت نشاطك تقريبًا امتى؟",
       "question_en": "When did your business start, approximately?",
-      "colloquial_examples": ["فاتحها من سنتين", "لسه هفتح", "من 2019"],
-      "franco_examples": ["fat7ha men santeen", "lessa hafta7"]
+      "colloquial_examples": [
+        "فاتحها من سنتين",
+        "لسه هفتح",
+        "من 2019"
+      ],
+      "franco_examples": [
+        "fat7ha men santeen",
+        "lessa hafta7"
+      ],
+      "value_labels_ar": {
+        "before_2024": "قبل 2024",
+        "2024": "في 2024",
+        "2025": "في 2025",
+        "2026": "في 2026",
+        "not_started": "لم أبدأ بعد",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "before_2024": "Before 2024",
+        "2024": "In 2024",
+        "2025": "In 2025",
+        "2026": "In 2026",
+        "not_started": "Not started yet",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "not_started": [
+          "لسه هفتح",
+          "لسه مبدأتش",
+          "هبدأ",
+          "lessa hafta7",
+          "not started yet"
+        ]
+      }
     },
     {
       "id": "registration_status",
       "type": "enum",
-      "values": ["registered", "unregistered", "registered_late", "unknown"],
+      "values": [
+        "registered",
+        "unregistered",
+        "registered_late",
+        "unknown"
+      ],
       "label_ar": "حالة التسجيل الضريبي",
       "label_en": "Tax registration status",
       "question_ar": "هل نشاطك مسجّل في مصلحة الضرائب؟",
       "question_en": "Is your business registered with the Tax Authority?",
-      "colloquial_examples": ["مش متسجل", "عندي بطاقة ضريبية", "اتسجلت متأخر"],
-      "franco_examples": ["msh metsagel", "3andy beta2a dareebeya"]
+      "colloquial_examples": [
+        "مش متسجل",
+        "عندي بطاقة ضريبية",
+        "اتسجلت متأخر"
+      ],
+      "franco_examples": [
+        "msh metsagel",
+        "3andy beta2a dareebeya"
+      ],
+      "value_labels_ar": {
+        "registered": "مسجّل",
+        "unregistered": "غير مسجّل",
+        "registered_late": "سجّلت متأخرًا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "registered": "Registered",
+        "unregistered": "Not registered",
+        "registered_late": "Registered late",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "unregistered": [
+          "مش متسجل",
+          "مش مسجل",
+          "غير مسجل",
+          "مش متسجلة",
+          "msh metsagel",
+          "mesh metsagel",
+          "not registered",
+          "unregistered"
+        ],
+        "registered_late": [
+          "اتسجلت متأخر",
+          "سجلت متأخر",
+          "registered late"
+        ],
+        "registered": [
+          "عندي بطاقة ضريبية",
+          "متسجل",
+          "مسجل",
+          "registered",
+          "3andy beta2a dareebeya"
+        ]
+      }
     },
     {
       "id": "legal_form",
       "type": "enum",
-      "values": ["sole_proprietor", "partnership", "company", "unknown"],
+      "values": [
+        "sole_proprietor",
+        "partnership",
+        "company",
+        "unknown"
+      ],
       "label_ar": "الشكل القانوني",
       "label_en": "Legal form",
       "question_ar": "الشكل القانوني لنشاطك:",
       "question_en": "Legal form of your business:",
-      "colloquial_examples": ["منشأة فردية", "شركة أشخاص", "شركة"],
-      "franco_examples": ["sherka", "monsha2a fardeya"]
+      "colloquial_examples": [
+        "منشأة فردية",
+        "شركة أشخاص",
+        "شركة"
+      ],
+      "franco_examples": [
+        "sherka",
+        "monsha2a fardeya"
+      ],
+      "value_labels_ar": {
+        "sole_proprietor": "منشأة فردية",
+        "partnership": "شركة أشخاص",
+        "company": "شركة أموال",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "sole_proprietor": "Sole proprietorship",
+        "partnership": "Partnership",
+        "company": "Company",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "sole_proprietor": [
+          "منشأة فردية",
+          "منشاة فردية",
+          "فردي",
+          "monsha2a fardeya",
+          "sole proprietor"
+        ],
+        "partnership": [
+          "شركة أشخاص",
+          "شركة اشخاص",
+          "تضامن",
+          "partnership"
+        ],
+        "company": [
+          "شركة مساهمة",
+          "ذات مسئولية محدودة",
+          "ذات مسؤولية محدودة",
+          "llc"
+        ]
+      }
     },
     {
       "id": "has_pending_dispute",
       "type": "boolean",
-      "values": [true, false, "unknown"],
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
       "label_ar": "وجود نزاع ضريبي قائم",
       "label_en": "Pending tax dispute",
       "question_ar": "هل عندك نزاع ضريبي قائم مع المصلحة؟",
       "question_en": "Do you have a pending tax dispute?",
-      "colloquial_examples": ["عندي قضية مع الضرائب", "مفيش مشاكل"],
-      "franco_examples": ["3andy 2adeya ma3 el darayeb"],
-      "note": "Placeholder fact used by SAMPLE rules; keep only if a real rule needs it."
+      "colloquial_examples": [
+        "عندي قضية مع الضرائب",
+        "مفيش مشاكل"
+      ],
+      "franco_examples": [
+        "3andy 2adeya ma3 el darayeb"
+      ],
+      "note": "Placeholder fact used by SAMPLE rules; keep only if a real rule needs it.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "عندي قضية مع الضرائب",
+          "عندي نزاع",
+          "نزاع ضريبي قائم",
+          "3andy 2adeya"
+        ],
+        "false": [
+          "مفيش نزاع",
+          "مفيش قضية",
+          "no dispute"
+        ]
+      }
     }
   ]
 }

@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     corpus_dir: str = "corpus"
 
     # Shared secret for /admin/* until staff auth lands (phase 8). Empty => admin endpoints disabled.
+    # Trust gate: minimum cosine similarity (bge-m3) for a retrieved chunk to count as support.
+    retrieval_min_score: float = 0.5
+    retrieval_k: int = 4
+    timezone: str = "Africa/Cairo"
+
     admin_api_token: str = ""
     max_upload_mb: int = 15
 

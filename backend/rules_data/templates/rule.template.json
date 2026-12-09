@@ -8,6 +8,9 @@
   "summary_ar": "شرح مبسط بالفصحى",
   "summary_en": "Plain-language summary",
   "topic": "sme_simplified",
+  "keywords": [
+    "كلمات أو عبارات يكتبها المستخدم عن هذا التيسير (عربي/فرانكو/إنجليزي)"
+  ],
   "source": {
     "title": "قانون رقم ... لسنة ...",
     "article": "المادة (...)",

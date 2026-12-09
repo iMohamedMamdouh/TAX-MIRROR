@@ -74,6 +74,19 @@ curl -s 'localhost:8000/api/knowledge/search?q=الاستشارات%20المهن
 - `POST /admin/corpus` (header `X-Admin-Token: $ADMIN_API_TOKEN`) uploads a PDF, HTML or TXT file, updates the
   manifest, and ingests it immediately with no restart. It is disabled while `ADMIN_API_TOKEN` is empty.
 
+## Ask the assistant
+
+```bash
+curl -s localhost:8000/api/ask -H 'content-type: application/json' \
+  -d '{"text":"انا عندي ورشة صغيرة ومش متسجل، ايه التسهيلات؟"}'
+```
+
+The reply follows the answer schema in `CLAUDE.md`. Send the returned `session_id` back on the next turn.
+To answer a clarifying question, send `{"session_id": "...", "answer": {"fact": "...", "value": "..."}}`.
+The LLM only extracts facts and explains. Eligibility, deadlines, alternatives, citations and suggestions come
+from the rules engine. Numbers or dates the engine and the sources don't contain are rejected, and the answer
+falls back to a template.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,
@@ -84,7 +97,8 @@ With no model configured the app runs in template-only degraded mode.
 
 ```
 backend/   FastAPI app (app/rules = the Mirror, app/shield = PII shield, app/llm = providers),
-           app/knowledge = corpus ingest + hybrid search, rules_data/ (facts.json, rules/,
+           app/knowledge = corpus ingest + hybrid search,
+           app/understanding + app/answer = /api/ask pipeline, rules_data/ (facts.json, rules/,
            simplified_brackets.json, templates/), corpus/ (official PDFs + sources.json), tests/
 frontend/  React + TS + Vite + Tailwind, RTL-first
 eval/      golden set + evaluation harness (phase 12)

@@ -1,0 +1,325 @@
+"""Conversation orchestrator: POST /api/ask.
+
+Strict order:
+ 1. shield.redact(text)                       → nothing raw goes further
+ 2. understanding (LLM fast tier, validated)  → intent, facts (facts.json only), topics
+ 3. missing required fact                     → ONE clarifying question with options (+ "I don't know")
+ 4. rules engine                              → deterministic evaluation
+ 5. retrieval                                 → supporting official chunks
+ 6. trust gate                                → out_of_scope / clarify / handoff when nothing reliable matches
+ 7. composer (LLM main tier)                  → explanation of the engine result only
+ 8. number validator                          → regenerate once, then templated answer
+ 9. disclaimer + anonymized insight event (no text)
+The LLM never decides eligibility and never computes numbers; without an LLM every step still works from
+templates (degraded_mode=true).
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.answer import templates as tpl
+from app.answer.compose import ComposedAnswer, compose, engine_payload
+from app.answer.models import ChatSession, InsightEvent
+from app.answer.schema import (
+    DISCLAIMER,
+    AlternativeOut,
+    Answer,
+    CitationOut,
+    ClarifyingQuestion,
+    ConditionOut,
+    DeadlineOut,
+)
+from app.answer.session import load_session, merge_facts
+from app.answer.validator import allowed_numbers, find_violations
+from app.knowledge.embeddings import Embedder
+from app.knowledge.search import KnowledgeIndex, SearchHit
+from app.llm.base import LLMError, LLMProvider
+from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
+from app.rules.facts import FactVocabulary
+from app.rules.loader import RuleRegistry
+from app.rules.schema import Rule
+from app.shield.normalize import detect_input_language
+from app.shield.redact import redact, redaction_notice
+from app.understanding.understand import TopicInfo, Understanding, understand
+
+
+class ClarifyAnswer(BaseModel):
+    fact: str = Field(max_length=64)
+    value: str | bool
+
+
+class AskIn(BaseModel):
+    session_id: str | None = Field(None, max_length=64)
+    text: str = Field("", max_length=2000)
+    lang: str | None = Field(None, pattern="^(ar|en)$")
+    # Structured reply to a clarifying question (chosen option), so no free text is needed.
+    answer: ClarifyAnswer | None = None
+
+
+@dataclass
+class Deps:
+    llm: LLMProvider | None
+    embedder: Embedder | None
+    index: KnowledgeIndex | None
+    registry: RuleRegistry
+    vocab: FactVocabulary
+    min_retrieval_score: float = 0.5
+    retrieval_k: int = 4
+
+
+# ---------------------------------------------------------------- helpers
+
+def topic_infos(registry: RuleRegistry, as_of: date) -> tuple[list[TopicInfo], dict[str, list[Rule]]]:
+    by_topic: dict[str, list[Rule]] = {}
+    infos: dict[str, TopicInfo] = {}
+    for rule, _expired in select_versions(registry.rules, as_of):
+        topic = rule.topic or rule.id
+        by_topic.setdefault(topic, []).append(rule)
+        if topic not in infos:
+            infos[topic] = TopicInfo(topic, rule.title_ar, rule.title_en, tuple(rule.keywords))
+        else:
+            old = infos[topic]
+            infos[topic] = TopicInfo(topic, old.title_ar, old.title_en, old.keywords + tuple(rule.keywords))
+    return list(infos.values()), by_topic
+
+
+def _rules_from_hits(hits: list[SearchHit], by_topic: dict[str, list[Rule]], min_score: float) -> list[str]:
+    """Topics whose rules cite (source_spans) a strongly retrieved source."""
+    strong = {h.source_id for h in hits if h.phrase_match or h.vector_score >= min_score}
+    return [t for t, rules in by_topic.items() if any(s.source_id in strong for r in rules for s in r.source_spans)]
+
+
+def _clarify_question(fact_id: str, vocab: FactVocabulary, lang: str) -> ClarifyingQuestion | None:
+    fact = vocab.get(fact_id)
+    if fact is None:
+        return None
+    values = [v for v in fact.values if v != "unknown"] + ["unknown"]
+    text = (fact.question_en if lang == "en" else fact.question_ar) or (fact.label_en if lang == "en" else fact.label_ar)
+    return ClarifyingQuestion(text=text, options=[fact.label(v, lang) for v in values], fact=fact.id, values=values)
+
+
+def _citation_date(h: SearchHit) -> str:
+    d = h.effective_date or h.published_date
+    return d.isoformat() if d else ""
+
+
+def _source_citations(hits: list[SearchHit], min_score: float, limit: int = 2) -> list[CitationOut]:
+    out, seen = [], set()
+    for h in hits:
+        if not (h.phrase_match or h.vector_score >= min_score):
+            continue
+        key = (h.source_id, h.article)
+        if key in seen or not h.url:
+            continue
+        seen.add(key)
+        out.append(CitationOut(title=h.title, article=h.article or "", url=h.url, effective_date=_citation_date(h)))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _engine_parts(ev: RuleEvaluation, lang: str, explanations: dict[str, str]) -> dict[str, Any]:
+    en = lang == "en"
+    conditions = [
+        ConditionOut(
+            label=(c.label_en or c.label_ar) if en else c.label_ar,
+            result=c.result.value,
+            explanation=explanations.get(c.id) or ((c.explanation_en if en else c.explanation_ar) or ""),
+        )
+        for c in ev.conditions
+    ]
+    docs: list[str] = []
+    for d in (ev.documents_en if en else ev.documents_ar) + [
+            x for c in ev.conditions for x in (c.documents_en if en else c.documents_ar)]:
+        if d not in docs:
+            docs.append(d)
+    return {
+        "conditions": conditions,
+        "documents": docs,
+        "steps": ev.steps_en if en else ev.steps_ar,
+        "deadline": DeadlineOut(date=ev.deadline.date.isoformat() if ev.deadline.date else None,
+                                days_left=ev.deadline.days_left, expired=ev.deadline.expired or ev.expired),
+        "alternatives": [AlternativeOut(rule_id=a.rule_id, title=a.title_en if en else a.title_ar,
+                                        why=(a.why_en if en else a.why_ar) or "") for a in ev.alternatives],
+        "citations": [CitationOut(title=ev.citation.title, article=ev.citation.article, url=ev.citation.url,
+                                  effective_date=ev.citation.effective_date.isoformat())],
+    }
+
+
+# ---------------------------------------------------------------- main entry
+
+def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) -> Answer:
+    started = time.perf_counter()
+    session = load_session(db, req.session_id, now)
+
+    # 1. shield — nothing below sees the raw text
+    clean, findings = redact(req.text) if req.text.strip() else ("", [])
+    input_lang = detect_input_language(clean) if clean else "ar"
+
+    topics, by_topic = topic_infos(deps.registry, as_of)
+
+    # 2. understanding
+    degraded = deps.llm is None
+    if clean:
+        und, und_degraded = understand(clean, deps.vocab, topics, deps.llm, req.lang)
+        degraded = degraded or und_degraded
+    else:
+        und = Understanding("conditions", "en" if (req.lang or session.language) == "en" else "ar",
+                            source="heuristic")
+    lang = req.lang or (und.language if clean else session.language) or "ar"
+    lang = "en" if lang == "en" else "ar"
+
+    new_facts = dict(und.facts)
+    asked = list(session.asked_facts or [])
+    if req.answer is not None:
+        fact = deps.vocab.get(req.answer.fact)
+        if fact is not None:
+            value = fact.parse_value(req.answer.value)
+            new_facts[fact.id] = value if value is not None else "unknown"
+    facts = merge_facts(session.facts or {}, new_facts)
+    picked = und.topics or ([] if und.intent in ("greeting", "out_of_scope") else list(session.topics or []))
+
+    ctx = _Ctx(db, session, deps, lang, input_lang, und, findings, degraded, started, facts, asked, now)
+
+    if und.intent == "greeting" and not picked:
+        return ctx.finish(Answer(status="answered", language=lang, summary=tpl.tr(lang, "greeting"),
+                                 suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                     lang, und.intent),
+                                 disclaimer=DISCLAIMER[lang]), gate="greeting", topics=[])
+    if und.intent == "out_of_scope":
+        return ctx.finish(Answer(status="out_of_scope", language=lang, summary=tpl.tr(lang, "out_of_scope"),
+                                 suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                     lang, und.intent),
+                                 disclaimer=DISCLAIMER[lang]), gate="out_of_scope", topics=[])
+
+    # 5 (early). retrieval — also routes to a rule when the question quotes its official source
+    query = clean or " ".join(t.title_ar for t in topics if t.topic in picked)
+    hits: list[SearchHit] = []
+    if deps.index is not None and query.strip():
+        hits = deps.index.search(query, deps.embedder, k=deps.retrieval_k)
+    if not picked:
+        picked = _rules_from_hits(hits, by_topic, deps.min_retrieval_score)
+    strong_hits = [h for h in hits if h.phrase_match or h.vector_score >= deps.min_retrieval_score]
+
+    # 6. trust gate
+    if not picked:
+        session.failures = (session.failures or 0) + 1
+        if session.failures >= 2:
+            return ctx.finish(Answer(status="handoff", language=lang, summary=tpl.tr(lang, "handoff"),
+                                     suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                         lang, und.intent),
+                                     disclaimer=DISCLAIMER[lang]), gate="handoff", topics=[], keep_failures=True,
+                              hits=hits)
+        options = [t.title_en if lang == "en" else t.title_ar for t in topics][:4] + [tpl.tr(lang, "other_topic")]
+        return ctx.finish(Answer(status="clarify", language=lang, summary=tpl.tr(lang, "no_match"),
+                                 clarifying_question=ClarifyingQuestion(
+                                     text=tpl.tr(lang, "no_match"), options=options, fact=None, values=[]),
+                                 citations=_source_citations(strong_hits, deps.min_retrieval_score),
+                                 suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                     lang, und.intent),
+                                 disclaimer=DISCLAIMER[lang]), gate="no_match", topics=[], keep_failures=True,
+                          hits=hits)
+
+    # 4. rules engine (deterministic)
+    rule_ids = [r.id for t in picked for r in by_topic.get(t, [])]
+    result = evaluate(deps.registry.rules, facts, as_of, rule_ids=rule_ids)
+    order = {rid: i for i, rid in enumerate(rule_ids)}
+    evals = sorted(result.results, key=lambda e: order.get(e.rule_id, 999))
+    primary, others = evals[0], evals[1:]
+
+    # 3. one clarifying question for the first missing fact not asked before
+    if primary.status is OverallStatus.needs_info and not (primary.expired or primary.deadline.expired):
+        for fid in primary.missing_facts:
+            if fid in asked or facts.get(fid) == "unknown":
+                continue
+            q = _clarify_question(fid, deps.vocab, lang)
+            if q is None:
+                continue
+            ctx.asked.append(fid)
+            return ctx.finish(Answer(status="clarify", language=lang, summary=q.text, clarifying_question=q,
+                                     suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
+                                     disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals]),
+                              gate="clarify_fact", topics=picked, hits=hits)
+
+    # 7–8. compose + validate (or template)
+    summary, explanations, validator_fallback = _compose_validated(ctx, primary, strong_hits, clean or query, lang)
+    if und.intent == "estimate_tax":
+        summary = f"{tpl.tr(lang, 'estimate_pending')} {summary}"
+
+    parts = _engine_parts(primary, lang, explanations)
+    parts["citations"] += [c for c in _source_citations(strong_hits, deps.min_retrieval_score)
+                           if c not in parts["citations"]]
+    answer = Answer(status="answered", language=lang, summary=summary, **parts,
+                    suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
+                    disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals])
+    return ctx.finish(answer, gate="answered", topics=picked, hits=hits, validator_fallback=validator_fallback)
+
+
+def _compose_validated(ctx: "_Ctx", ev: RuleEvaluation, hits: list[SearchHit], question: str,
+                       lang: str) -> tuple[str, dict[str, str], bool]:
+    template = tpl.summary_for(ev, ctx.deps.vocab, lang)
+    if ctx.deps.llm is None or ctx.degraded:
+        return template, {}, False
+    allowed = allowed_numbers(engine_payload(ev, lang), [h.text for h in hits if h.numbers_reliable])
+    feedback = None
+    for _attempt in range(2):
+        try:
+            out: ComposedAnswer = compose(ctx.deps.llm, ev, hits, question, lang, feedback)
+        except LLMError:
+            ctx.degraded = True
+            return template, {}, False
+        texts = [out.summary] + [e.text for e in out.condition_explanations]
+        bad = find_violations(texts, allowed)
+        if not bad:
+            known = {c.id for c in ev.conditions}
+            return out.summary, {e.id: e.text for e in out.condition_explanations if e.id in known}, False
+        feedback = ("Your previous answer contained numbers or quantities that are not in engine_result or "
+                    f"sources: {', '.join(bad[:10])}. Rewrite it using only numbers given there.")
+    return template, {}, True
+
+
+class _Ctx:
+    def __init__(self, db: Session, session: ChatSession, deps: Deps, lang: str, input_lang: str,
+                 und: Understanding, findings, degraded: bool, started: float, facts: dict, asked: list,
+                 now: datetime):
+        self.db, self.session, self.deps, self.lang, self.input_lang = db, session, deps, lang, input_lang
+        self.und, self.findings, self.degraded, self.started = und, findings, degraded, started
+        self.facts, self.asked, self.now = facts, asked, now
+
+    def evals_for(self, by_topic: dict[str, list[Rule]], topics: list[TopicInfo], as_of: date) -> list[RuleEvaluation]:
+        ids = [r.id for t in topics for r in by_topic.get(t.topic, [])]
+        return evaluate(self.deps.registry.rules, {}, as_of, rule_ids=ids).results if ids else []
+
+    def finish(self, answer: Answer, gate: str, topics: list[str], hits: list[SearchHit] | None = None,
+               keep_failures: bool = False, validator_fallback: bool = False) -> Answer:
+        s = self.session
+        s.facts = self.facts
+        s.asked_facts = self.asked
+        if topics:
+            s.topics = topics
+        s.language = self.lang
+        s.turns = (s.turns or 0) + 1
+        if not keep_failures:
+            s.failures = 0
+        s.updated_at = self.now
+        answer.session_id = s.id
+        answer.degraded_mode = self.degraded
+        answer.redaction_notice = redaction_notice(self.findings, self.lang)
+        top = max((h.vector_score for h in hits), default=None) if hits else None
+        self.db.add(InsightEvent(
+            intent=self.und.intent, language=self.lang, input_language=self.input_lang, status=answer.status,
+            gate=gate, topics=topics, rule_ids=answer.rule_ids,
+            redacted_types=sorted({f.type for f in self.findings}), degraded=self.degraded,
+            validator_fallback=validator_fallback, understanding_source=self.und.source,
+            retrieval_top_score=int(top * 1000) if top is not None else None,
+            latency_ms=int((time.perf_counter() - self.started) * 1000),
+        ))
+        self.db.commit()
+        return answer

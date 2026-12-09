@@ -91,6 +91,7 @@ class RuleEvaluation(BaseModel):
     topic: str | None
     status: OverallStatus
     expired: bool  # the rule's effective window ended before as_of
+    effective_to: date | None = None
     conditions: list[ConditionOutcome]
     missing_facts: list[str]
     deadline: DeadlineInfo
@@ -296,6 +297,7 @@ def evaluate_rule(
         topic=rule.topic,
         status=_overall(conds, excls),
         expired=expired,
+        effective_to=rule.effective_to,
         conditions=conds + excls,
         missing_facts=missing,
         deadline=deadline,

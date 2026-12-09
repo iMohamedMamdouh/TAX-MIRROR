@@ -91,7 +91,11 @@ Two paths:
   brackets, service, models · `shield/` normalize (+ Franco detection), redact, image, logging_filter ·
   `llm/` base, openai_compatible, anthropic_provider, chain, factory, usage · `knowledge/` manifest, extract
   (pdftotext → OCR fallback; verified transcripts win), chunk (by article), embeddings (bge-m3 | hashing),
-  models, search (hybrid, in-memory index + pgvector storage), ingest (CLI), spans (source_spans checker).
+  models, search (hybrid, in-memory index + pgvector storage), ingest (CLI), spans (source_spans checker) ·
+  `understanding/` understand (LLM extraction validated against facts.json + keyword heuristics fallback) ·
+  `answer/` schema (Answer), session (2h TTL, categorical facts only), templates (deterministic text +
+  3 suggestions), compose (main LLM explains only), validator (numbers/dates must come from engine or reliable
+  chunks), orchestrator (`POST /api/ask` pipeline), models (chat_sessions, insight_events: no text).
 - Corpus: OCR text is `numbers_reliable=false` — never take numbers/dates for answers or citations from it.
 - Engine semantics: conditions are `met | not_met | unknown | needs_review`; a missing fact or `"unknown"` is
   never `not_met`. Overall: exclusion met / any not_met → `not_supported`; else needs_review → `needs_review`;
@@ -99,6 +103,6 @@ Two paths:
   evaluated; alternatives are listed only when the rule or its deadline has expired and only if the
   alternative is effective on `as_of`. Loading fails if a rule uses a fact/value missing from facts.json.
 - Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
-  [ ] 5 orchestrator · [ ] 5.5 estimator · [ ] 6 voice/OCR · [ ] 7 chat UI · [ ] 8 handoff/staff ·
+  [x] 5 orchestrator · [ ] 5.5 estimator · [ ] 6 voice/OCR · [ ] 7 chat UI · [ ] 8 handoff/staff ·
   [ ] 9 dashboard · [ ] 10 rule updates · [ ] 11 P1 · [ ] 12 eval · [ ] 13 deploy · [ ] 14 TTS (opt) ·
   [ ] 15 LoRA (opt)

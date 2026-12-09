@@ -120,6 +120,9 @@ class Rule(BaseModel):
     summary_ar: str | None = None
     summary_en: str | None = None
     topic: str | None = None
+    # Words/phrases (Arabic, English, Franco) that point a question at this rule; used for routing
+    # when the LLM is unavailable and as a hint to it. Routing only — never eligibility.
+    keywords: list[str] = []
     source: Source
     published_date: date | None = None
     effective_from: date

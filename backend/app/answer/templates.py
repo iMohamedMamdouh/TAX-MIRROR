@@ -1,0 +1,158 @@
+"""Deterministic answer text built directly from the engine result.
+
+Used for degraded mode (no LLM), when the composer output fails validation, and for every non-rule
+answer (greeting, out of scope, clarify, handoff). Suggested questions always come from here, so they
+are guaranteed to be about covered topics.
+"""
+
+from __future__ import annotations
+
+from app.rules.evaluator import OverallStatus, RuleEvaluation
+from app.rules.facts import FactVocabulary
+
+T = {
+    "ar": {
+        "likely": "بناءً على المعلومات التي ذكرتها، تبدو شروط «{title}» متحققة. هذا ليس قرارًا رسميًا؛ "
+                  "القرار النهائي لمصلحة الضرائب.",
+        "needs_info": "لتحديد مدى انطباق «{title}» نحتاج معلومات إضافية عن: {missing}.",
+        "not_supported": "وفقًا للمعلومات المذكورة، لا تبدو شروط «{title}» متحققة، بسبب: {failed}.",
+        "needs_review": "بعض شروط «{title}» تحتاج مراجعة من مختص قبل الحكم عليها: {review}.",
+        "expired": "تنبيه: انتهى العمل بـ «{title}» بتاريخ {date}.",
+        "deadline_expired": "تنبيه: انتهى آخر موعد للاستفادة من «{title}» بتاريخ {date}.",
+        "deadline_left": "متبقٍ {days} يومًا على آخر موعد ({date}).",
+        "alternatives": "البدائل المتاحة حاليًا: {alts}.",
+        "no_alternatives": "لا توجد بدائل مسجلة حاليًا لهذا التيسير.",
+        "sample": "(ملاحظة: هذه قاعدة تجريبية للاختبار وليست نصًا قانونيًا.)",
+        "greeting": "أهلًا بك. أنا مساعد استرشادي للتيسيرات الضريبية في مصر. اسألني عن تيسير أو شروطه أو "
+                    "مستنداته أو مواعيده.",
+        "out_of_scope": "عذرًا، هذا السؤال خارج نطاق المساعد. أستطيع شرح التيسيرات الضريبية وشروطها ومستنداتها "
+                        "ومواعيدها، وتقديم تقدير استرشادي للنظام المبسط فقط. لتقديم الإقرارات أو السداد أو "
+                        "الاستعلام عن ملفك يُرجى استخدام البوابة الإلكترونية لمصلحة الضرائب أو زيارة المأمورية المختصة.",
+        "no_match": "عذرًا، لم أجد في المصادر الرسمية المتاحة لدي ما يجيب عن سؤالك بدقة. هل سؤالك عن أحد هذه الموضوعات؟",
+        "handoff": "عذرًا، لم أتمكن من الإجابة بدقة. يمكنك طلب تحويل سؤالك إلى موظف خدمة المستثمرين بمصلحة الضرائب "
+                   "دون إرسال أي بيانات شخصية.",
+        "estimate_pending": "الحاسبة الاسترشادية للنظام المبسط ستتاح هنا قريبًا. يمكنني الآن شرح شروط النظام المبسط.",
+        "unknown_option": "لا أعرف",
+        "other_topic": "موضوع آخر",
+        "q_conditions": "ما شروط «{title}»؟",
+        "q_documents": "ما المستندات المطلوبة لـ«{title}»؟",
+        "q_steps": "ما خطوات الاستفادة من «{title}»؟",
+        "q_deadline": "ما آخر موعد لـ«{title}»؟",
+        "q_applies": "هل ينطبق عليّ «{title}»؟",
+        "q_generic": ["ما التيسيرات الضريبية المتاحة للمشروعات الصغيرة؟", "ما هو النظام الضريبي المبسط؟",
+                      "ما المستندات المطلوبة عادة للتسجيل الضريبي؟"],
+        "list_sep": "، ",
+    },
+    "en": {
+        "likely": "Based on what you told me, the conditions of “{title}” appear to be met. This is not an official "
+                  "decision; the Tax Authority decides.",
+        "needs_info": "To tell whether “{title}” applies, I need more information about: {missing}.",
+        "not_supported": "Based on what you told me, the conditions of “{title}” do not appear to be met: {failed}.",
+        "needs_review": "Some conditions of “{title}” need review by a specialist: {review}.",
+        "expired": "Warning: “{title}” ended on {date}.",
+        "deadline_expired": "Warning: the deadline for “{title}” passed on {date}.",
+        "deadline_left": "{days} days left until the deadline ({date}).",
+        "alternatives": "Currently available alternatives: {alts}.",
+        "no_alternatives": "No alternative is currently registered for this facilitation.",
+        "sample": "(Note: this is a test rule, not real law.)",
+        "greeting": "Hello. I am a guidance assistant for Egyptian tax facilitations. Ask me about a facilitation, "
+                    "its conditions, documents or deadlines.",
+        "out_of_scope": "Sorry, this is outside what I can help with. I explain tax facilitations, their conditions, "
+                        "documents and deadlines, and give an indicative estimate for the simplified regime only. For "
+                        "filing, payment or your own file, please use the Tax Authority's portal or your tax office.",
+        "no_match": "Sorry, I could not find an answer in the official sources I have. Is your question about one "
+                    "of these topics?",
+        "handoff": "Sorry, I could not answer this precisely. You can ask to forward your question to a Tax Authority "
+                   "investor-services employee, without sending any personal data.",
+        "estimate_pending": "The simplified-regime estimator will be available here soon. I can explain the "
+                            "simplified regime's conditions now.",
+        "unknown_option": "I don't know",
+        "other_topic": "Something else",
+        "q_conditions": "What are the conditions of “{title}”?",
+        "q_documents": "Which documents are needed for “{title}”?",
+        "q_steps": "What are the steps for “{title}”?",
+        "q_deadline": "What is the deadline for “{title}”?",
+        "q_applies": "Does “{title}” apply to me?",
+        "q_generic": ["Which tax facilitations are available for small businesses?",
+                      "What is the simplified tax regime?", "Which documents are usually needed to register?"],
+        "list_sep": ", ",
+    },
+}
+
+
+def tr(lang: str, key: str, **kw) -> str:
+    return T["en" if lang == "en" else "ar"][key].format(**kw)
+
+
+def title_of(ev: RuleEvaluation, lang: str) -> str:
+    return ev.title_en if lang == "en" else ev.title_ar
+
+
+def _labels(ev: RuleEvaluation, lang: str, results: set[str]) -> list[str]:
+    return [(c.label_en or c.label_ar) if lang == "en" else c.label_ar
+            for c in ev.conditions if c.result.value in results and not (c.is_exclusion and c.result.value == "not_met")]
+
+
+def summary_for(ev: RuleEvaluation, vocab: FactVocabulary, lang: str) -> str:
+    sep = T[lang]["list_sep"]
+    title = title_of(ev, lang)
+    parts: list[str] = []
+    if ev.expired:
+        parts.append(tr(lang, "expired", title=title, date=ev.effective_to.isoformat() if ev.effective_to else "-"))
+    elif ev.deadline.expired:
+        parts.append(tr(lang, "deadline_expired", title=title, date=ev.deadline.date.isoformat()))
+
+    if ev.expired or ev.deadline.expired:
+        pass  # eligibility for an expired facilitation is moot; the warning + alternatives say it all
+    elif ev.status is OverallStatus.likely_applies:
+        parts.append(tr(lang, "likely", title=title))
+    elif ev.status is OverallStatus.needs_info:
+        missing = [(vocab.get(f).label_en if lang == "en" else vocab.get(f).label_ar) if vocab.get(f) else f
+                   for f in ev.missing_facts]
+        parts.append(tr(lang, "needs_info", title=title, missing=sep.join(missing)))
+    elif ev.status is OverallStatus.not_supported:
+        failed = _labels(ev, lang, {"not_met"}) + [
+            (c.label_en or c.label_ar) if lang == "en" else c.label_ar
+            for c in ev.conditions if c.is_exclusion and c.result.value == "met"]
+        parts.append(tr(lang, "not_supported", title=title, failed=sep.join(failed)))
+    else:
+        parts.append(tr(lang, "needs_review", title=title, review=sep.join(_labels(ev, lang, {"needs_review"}))))
+
+    if ev.expired or ev.deadline.expired:
+        alts = [a.title_en if lang == "en" else a.title_ar for a in ev.alternatives]
+        parts.append(tr(lang, "alternatives", alts=sep.join(alts)) if alts else tr(lang, "no_alternatives"))
+    elif ev.deadline.days_left is not None and ev.deadline.days_left >= 0:
+        parts.append(tr(lang, "deadline_left", days=ev.deadline.days_left, date=ev.deadline.date.isoformat()))
+    if ev.is_sample:
+        parts.append(tr(lang, "sample"))
+    return " ".join(parts)
+
+
+def suggestions(primary: RuleEvaluation | None, others: list[RuleEvaluation], lang: str, intent: str) -> list[str]:
+    """Exactly three follow-up questions, all about loaded (covered) rules."""
+    out: list[str] = []
+
+    def add(q: str) -> None:
+        if q not in out and len(out) < 3:
+            out.append(q)
+
+    if primary is not None:
+        if primary.expired or primary.deadline.expired:
+            for alt in primary.alternatives:  # the useful next step after an expired facilitation
+                add(tr(lang, "q_applies", title=alt.title_en if lang == "en" else alt.title_ar))
+        title = title_of(primary, lang)
+        order = ["q_conditions", "q_documents", "q_steps"]
+        if primary.deadline.date is not None and not primary.deadline.expired:
+            order.insert(1, "q_deadline")
+        asked = {"conditions": "q_conditions", "documents": "q_documents", "procedure": "q_steps",
+                 "deadline": "q_deadline"}.get(intent)
+        for key in order:
+            if key != asked:
+                add(tr(lang, key, title=title))
+        for alt in primary.alternatives:
+            add(tr(lang, "q_applies", title=alt.title_en if lang == "en" else alt.title_ar))
+    for ev in others:
+        add(tr(lang, "q_applies", title=title_of(ev, lang)))
+    for q in T[lang]["q_generic"]:
+        add(q)
+    return out[:3]

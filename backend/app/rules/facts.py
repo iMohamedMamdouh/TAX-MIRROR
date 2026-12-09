@@ -29,7 +29,29 @@ class Fact(BaseModel):
     question_en: str | None = None
     colloquial_examples: list[str] = []
     franco_examples: list[str] = []
+    # Option texts for clarifying questions, keyed by str(value).
+    value_labels_ar: dict[str, str] = {}
+    value_labels_en: dict[str, str] = {}
+    # Deterministic phrase → value hints (used when the LLM is unavailable). Never numbers.
+    value_keywords: dict[str, list[str]] = {}
     note: str | None = None
+
+    def label(self, value: Any, lang: str = "ar") -> str:
+        labels = self.value_labels_en if lang == "en" else self.value_labels_ar
+        return labels.get(_key(value), str(value))
+
+    def parse_value(self, raw: Any) -> Any:
+        """Map a raw answer ("true", "registered", True) onto an allowed value, else None."""
+        for v in self.values:
+            if raw == v or _key(raw) == _key(v):
+                return v
+        return None
+
+
+def _key(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
 
 
 class FactVocabulary(BaseModel):
