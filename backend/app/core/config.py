@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     llm_model_fast: str = ""
     llm_model_main: str = ""
     llm_timeout_s: float = 30.0
+    llm_temperature: float = 0.2
+    # Sent only to models that accept it (dropped automatically after a 400 that names it). Empty = not sent.
+    llm_reasoning_effort_main: str = ""
+    llm_reasoning_effort_fast: str = ""
+    llm_max_retries: int = 3  # on 429 / 5xx / network errors, exponential backoff
+    llm_retry_base_s: float = 0.5
 
     # Optional Claude fallback / comparison.
     anthropic_api_key: str = ""
@@ -34,6 +40,8 @@ class Settings(BaseSettings):
     stt_api_key: str = ""
     stt_base_url: str = ""  # default per provider; required for openai_compatible
     stt_model: str = ""  # default per provider (groq: whisper-large-v3, openai: whisper-1)
+    stt_model_alt: str = ""  # second model for comparison only (eval/compare_models.py)
+    stt_language: str = "ar"  # used when the request does not say
     stt_local_model: str = "medium"  # faster-whisper size or path (local mode; audio never leaves the server)
     stt_local_compute_type: str = "int8"
     stt_timeout_s: float = 60.0

@@ -29,9 +29,10 @@ def _clear_usage():
     yield
 
 
-def oa_provider(handler) -> OpenAICompatibleProvider:
+def oa_provider(handler, **kw) -> OpenAICompatibleProvider:
+    kw.setdefault("sleep", lambda s: None)
     return OpenAICompatibleProvider("http://llm.local/v1", "k", "small-model", "big-model",
-                                    transport=httpx.MockTransport(handler))
+                                    transport=httpx.MockTransport(handler), **kw)
 
 
 def oa_reply(content: str, pt=11, ct=7, status=200):
@@ -222,3 +223,114 @@ def test_factory_primary_plus_claude_fallback():
 def test_factory_rejects_unknown_provider():
     with pytest.raises(ValueError):
         build_llm(Settings(llm_provider="magic", _env_file=None))
+
+
+# ------------------------------------------------------------- temperature, reasoning, retries (Groq setup)
+
+def test_oa_sends_temperature_and_reasoning_effort_per_tier():
+    bodies = []
+
+    def handler(req):
+        bodies.append(json.loads(req.content))
+        return oa_reply('{"intent": "documents"}')
+
+    p = oa_provider(handler, temperature=0.2, reasoning_effort={"fast": "low", "main": "medium"})
+    p.complete_json(Intent, "s", "u", tier="fast", max_tokens=600)
+    p.complete_text("s", "u", tier="main", max_tokens=900)
+    assert bodies[0]["temperature"] == 0.2 and bodies[0]["reasoning_effort"] == "low"
+    assert bodies[0]["max_tokens"] == 600 + 1024  # room for hidden reasoning tokens
+    assert bodies[1]["model"] == "big-model" and bodies[1]["reasoning_effort"] == "medium"
+
+
+def test_oa_no_reasoning_effort_when_not_configured():
+    bodies = []
+    oa_provider(lambda r: bodies.append(json.loads(r.content)) or oa_reply("ok")).complete_text("s", "u")
+    assert "reasoning_effort" not in bodies[0] and bodies[0]["max_tokens"] == 2000
+
+
+def test_oa_drops_reasoning_effort_for_models_that_reject_it():
+    bodies = []
+
+    def handler(req):
+        body = json.loads(req.content)
+        bodies.append(body)
+        if "reasoning_effort" in body:
+            return httpx.Response(400, json={"error": {"message": "reasoning_effort is not supported with this model",
+                                                       "param": "reasoning_effort"}})
+        return oa_reply('{"intent": "documents"}')
+
+    p = oa_provider(handler, reasoning_effort={"fast": "low", "main": "low"})
+    assert p.complete_json(Intent, "s", "u").intent == "documents"
+    assert "response_format" in bodies[-1]  # JSON mode kept: only the unsupported field was dropped
+    p.complete_json(Intent, "s", "u")
+    assert "reasoning_effort" not in bodies[-1] and len(bodies) == 3  # remembered, no second 400
+
+
+def test_oa_retries_429_and_5xx_with_exponential_backoff():
+    calls, sleeps = [], []
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"retry-after": "2"})
+        if len(calls) == 2:
+            return httpx.Response(503)
+        return oa_reply("ok")
+
+    assert oa_provider(handler, sleep=sleeps.append, retry_base_s=0.5).complete_text("s", "u") == "ok"
+    assert len(calls) == 3 and sleeps[0] >= 2.0 and 1.0 <= sleeps[1] <= 1.25
+
+
+def test_oa_gives_up_after_three_retries_then_degraded():
+    calls, sleeps = [], []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(500)
+
+    with pytest.raises(LLMUnavailable) as e:
+        oa_provider(handler, sleep=sleeps.append).complete_text("s", "u")
+    assert len(calls) == 4 and len(sleeps) == 3 and sleeps == sorted(sleeps) and e.value.status == 500
+    rec = get_recorder().records()[-1]
+    assert rec.ok is False and rec.status == 500 and rec.error == "unavailable"
+
+
+def test_oa_network_errors_are_retried():
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) < 3:
+            raise httpx.ReadTimeout("slow")
+        return oa_reply("ok")
+
+    assert oa_provider(handler).complete_text("s", "u") == "ok" and len(calls) == 3
+
+
+def test_oa_client_errors_are_not_retried():
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return httpx.Response(401)
+
+    with pytest.raises(LLMUnavailable):
+        oa_provider(handler).complete_text("s", "u")
+    assert len(calls) == 1
+
+
+def test_usage_logs_never_contain_prompt_or_response(caplog):
+    caplog.set_level("DEBUG")
+    oa_provider(lambda r: oa_reply('{"intent": "RESPONSE_TEXT_SECRET"}')).complete_json(Intent, SECRET, SECRET)
+    assert SECRET not in caplog.text and "RESPONSE_TEXT_SECRET" not in caplog.text
+    rec = get_recorder().records()[-1]
+    assert rec.status == 200 and rec.input_tokens == 11 and rec.model == "small-model"
+
+
+def test_factory_passes_groq_settings():
+    s = Settings(llm_provider="openai_compatible", llm_base_url="https://api.groq.com/openai/v1", llm_api_key="k",
+                 llm_model_main="openai/gpt-oss-120b", llm_model_fast="openai/gpt-oss-20b", llm_temperature=0.2,
+                 llm_reasoning_effort_main="medium", llm_reasoning_effort_fast="low", llm_max_retries=2)
+    p = build_llm(s)
+    assert isinstance(p, OpenAICompatibleProvider) and p.temperature == 0.2 and p.max_retries == 2
+    assert p._effort == {"fast": "low", "main": "medium"} and p.model_for("main") == "openai/gpt-oss-120b"

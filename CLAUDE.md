@@ -90,7 +90,9 @@ Two paths:
 - Module map (backend/app): `core/` config, db, logging · `rules/` schema, facts, loader, evaluator (pure),
   brackets, estimator (simplified regime: Decimal, ROUND_HALF_UP, eligibility via the engine), service,
   models · `shield/` normalize (+ Franco detection), redact, image, logging_filter ·
-  `llm/` base, openai_compatible, anthropic_provider, chain, factory, usage · `knowledge/` manifest, extract
+  `llm/` base, openai_compatible (temperature, per-tier reasoning_effort, backoff retries), anthropic_provider, chain,
+  factory, usage, check_models (CLI: verify model ids on the host) · demo host Groq (open-weight gpt-oss, Whisper);
+  `eval/compare_models.py` runs the same tests per model; model licenses in `LICENSES.md` · `knowledge/` manifest, extract
   (pdftotext → OCR fallback; verified transcripts win), chunk (by article), embeddings (bge-m3 | hashing),
   models, search (hybrid, in-memory index + pgvector storage), ingest (CLI), spans (source_spans checker) ·
   `understanding/` understand (LLM extraction validated against facts.json + keyword heuristics fallback) ·

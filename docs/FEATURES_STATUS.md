@@ -6,7 +6,8 @@
 | Fact vocabulary (`facts.json`) | ✅ implemented | rules failing vocabulary validation do not load; `GET /api/facts` |
 | Brackets schema (`simplified_brackets.json`) | ✅ schema + version selection | method, boundary, eligibility rules and rounding declared per table |
 | Rules API (`/api/rules`, `/api/rules/evaluate`) | ✅ implemented | |
-| LLM provider layer (`app/llm/`) | ✅ implemented, tested with mocks | OpenAI-compatible (open-source primary) + Claude fallback; usage records hold no text. Not yet called against a real endpoint |
+| LLM provider layer (`app/llm/`) | ✅ implemented, tested with mocks | OpenAI-compatible (open-source primary; demo host Groq: gpt-oss-120b / gpt-oss-20b) + Claude fallback; temperature + per-tier reasoning_effort (dropped automatically if a model rejects it); retries with backoff on 429/5xx; usage records hold model id, tokens, latency, status, no text. `python -m app.llm.check_models` verifies model ids. Not yet called against a real endpoint (needs the key in .env) |
+| Model comparison (`eval/compare_models.py`) | ✅ implemented, tested with a mock endpoint | same tests on several models: understanding JSON, composer (fictional context), STT WER if recordings exist → `eval/model_comparison.md/.json`. Not yet run (needs the key) |
 | PII shield (text) | ✅ implemented, tested | regex + cue-based names/addresses, Arabic & Franco cues, turnover-amount guards; no NER model yet |
 | Franco-Arabic detection | ✅ heuristic | word list + digit-letters; to be measured on the golden set |
 | PII shield (images) | ✅ implemented | PII word boxes blacked out on the document preview |

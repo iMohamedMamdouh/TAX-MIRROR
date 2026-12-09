@@ -10,8 +10,11 @@ def _make(kind: str, s: Settings) -> LLMProvider | None:
             return None
         from app.llm.openai_compatible import OpenAICompatibleProvider
 
-        return OpenAICompatibleProvider(s.llm_base_url, s.llm_api_key, s.llm_model_fast, s.llm_model_main,
-                                        timeout_s=s.llm_timeout_s)
+        return OpenAICompatibleProvider(
+            s.llm_base_url, s.llm_api_key, s.llm_model_fast, s.llm_model_main, timeout_s=s.llm_timeout_s,
+            temperature=s.llm_temperature,
+            reasoning_effort={"fast": s.llm_reasoning_effort_fast, "main": s.llm_reasoning_effort_main},
+            max_retries=s.llm_max_retries, retry_base_s=s.llm_retry_base_s)
     if kind == "anthropic":
         if not s.anthropic_api_key:
             return None

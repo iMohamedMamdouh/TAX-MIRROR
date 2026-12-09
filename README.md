@@ -136,6 +136,48 @@ The primary model is open-source, served behind any OpenAI-compatible API (`LLM_
 `LLM_MODEL_MAIN`). Claude is an optional fallback (`LLM_FALLBACK_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`).
 With no model configured the app runs in template-only degraded mode.
 
+## Model setup
+
+The demo uses open-weight models (gpt-oss-120b / gpt-oss-20b, Whisper large-v3) served by Groq through its
+OpenAI-compatible API. Licenses: [LICENSES.md](LICENSES.md).
+
+1. **Create the key.** Sign in at https://console.groq.com, open *API Keys*, and create a key for this project.
+2. **Put it on the server only.** Copy `.env.example` to `.env` on the server and set `LLM_API_KEY=` (and
+   `STT_API_KEY=`, which can be the same Groq key). `.env` is git-ignored. Docker Compose reads `.env` at the repo
+   root. For local runs from `backend/`, the settings are read from `backend/.env`. Never commit the key, and never paste
+   it in chat, tickets or logs. The app never logs prompts, answers or keys. It logs only the model id,
+   token counts, latency and HTTP status.
+3. **Check the model ids** against what the provider actually serves:
+
+   ```bash
+   cd backend && .venv/bin/python -m app.llm.check_models
+   ```
+
+   With Docker: `docker compose exec backend python -m app.llm.check_models`.
+   This prints the available ids and verifies `LLM_MODEL_MAIN`, `LLM_MODEL_FAST`, `STT_MODEL` and `STT_MODEL_ALT`.
+   For a wrong id it prints the closest matches. Exit code 0 means all ids were found.
+4. **Compare models** by running the same tests on each model (understanding JSON, answer composer,
+   and STT when `eval/audio/transcripts.jsonl` exists):
+
+   ```bash
+   cd backend && .venv/bin/python ../eval/compare_models.py --models some/other-model-id
+   ```
+
+   The defaults are `openai/gpt-oss-20b` and `openai/gpt-oss-120b` at temperature 0.2. The script writes
+   `eval/model_comparison.md` and `eval/model_comparison.json`. It needs a valid key and makes paid API calls
+   (8 short requests per model).
+5. **Switch models by editing `.env` only:** `LLM_MODEL_MAIN`, `LLM_MODEL_FAST`, `LLM_REASONING_EFFORT_*`,
+   `STT_MODEL`. Then restart the backend. To self-host later, point `LLM_BASE_URL` / `STT_BASE_URL` at your own
+   OpenAI-compatible server (for example vLLM, or `STT_MODE=local` for faster-whisper). No code change is needed.
+
+Behaviour on errors:
+- 429, 5xx and network errors are retried with exponential backoff, up to `LLM_MAX_RETRIES=3` times.
+- `LLM_TIMEOUT_S` sets the per-request timeout.
+- If the last retry fails, the answer is built from the rules-engine templates (degraded mode).
+- `reasoning_effort` is sent only when set. A model that rejects it is remembered and is called without it.
+- Reasoning models get extra output-token headroom for their hidden reasoning (low +1024, medium +4096,
+  high +8192), so the visible JSON is not cut off.
+
 ## Layout
 
 ```

@@ -22,6 +22,7 @@ class UsageRecord:
     latency_ms: int
     ok: bool
     error: str | None
+    status: int | None = None  # HTTP status of the last call, when known
     at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 

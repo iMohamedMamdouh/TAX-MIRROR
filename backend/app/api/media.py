@@ -125,7 +125,7 @@ def _transcribe(data: bytes, fmt: str, lang: str | None) -> stt_mod.Transcript:
     if duration > s.max_audio_seconds + 1:
         raise _fail("audio_too_long", 413)
     try:
-        return provider.transcribe(data, f"audio{SUFFIX[fmt]}", language=lang or "ar")
+        return provider.transcribe(data, f"audio{SUFFIX[fmt]}", language=lang or get_settings().stt_language)
     except stt_mod.STTError:
         raise _fail("stt_failed", 502) from None
 

@@ -7,6 +7,8 @@ hosted providers, or the organizers' LLM-as-a-service).
 from __future__ import annotations
 
 import json
+import random
+import time
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -23,6 +25,24 @@ def _strip_fences(text: str) -> str:
     return t.strip()
 
 
+RETRYABLE = {408, 409, 425, 429, 500, 502, 503, 504}
+# Extra completion tokens for the hidden reasoning of reasoning models (they count against max tokens).
+REASONING_BUDGET = {"none": 0, "low": 1024, "medium": 4096, "high": 8192}
+MAX_RETRY_AFTER_S = 20.0
+
+
+def _error_text(r: httpx.Response) -> str:
+    """Lower-cased provider error message, used only to pick a fallback; never logged."""
+    try:
+        body = r.json()
+    except ValueError:
+        return ""
+    err = body.get("error") if isinstance(body, dict) else None
+    if isinstance(err, dict):
+        return " ".join(str(err.get(k, "")) for k in ("message", "param", "code")).lower()
+    return str(err or "").lower()
+
+
 class OpenAICompatibleProvider(LLMProvider):
     name = "openai_compatible"
 
@@ -35,6 +55,11 @@ class OpenAICompatibleProvider(LLMProvider):
         timeout_s: float = 30.0,
         json_mode: bool = True,
         transport: httpx.BaseTransport | None = None,
+        temperature: float = 0.0,
+        reasoning_effort: dict[str, str] | None = None,
+        max_retries: int = 3,
+        retry_base_s: float = 0.5,
+        sleep=time.sleep,
     ):
         if not base_url or not model_fast or not model_main:
             raise ValueError("LLM_BASE_URL, LLM_MODEL_FAST and LLM_MODEL_MAIN are required")
@@ -44,24 +69,67 @@ class OpenAICompatibleProvider(LLMProvider):
         )
         self._models = {"fast": model_fast, "main": model_main}
         self._json_mode = json_mode
+        self.temperature = temperature
+        # Per tier: "low" | "medium" | "high" (gpt-oss) or "none"/"default" (some others); empty = not sent.
+        self._effort = {t: (reasoning_effort or {}).get(t, "") for t in ("fast", "main")}
+        self._no_reasoning: set[str] = set()  # models that rejected reasoning_effort
+        self.max_retries = max_retries
+        self.retry_base_s = retry_base_s
+        self._sleep = sleep
 
     def model_for(self, tier: Tier) -> str:
         return self._models[tier]
 
+    def _effort_for(self, model: str) -> str:
+        if model in self._no_reasoning:
+            return ""
+        tier = "main" if model == self._models["main"] else "fast"
+        return self._effort[tier]
+
+    def _post(self, body: dict) -> httpx.Response:
+        """POST with exponential backoff on network errors, 429 and 5xx (at most max_retries retries)."""
+        attempt = 0
+        while True:
+            try:
+                r = self._client.post("/chat/completions", json=body)
+            except httpx.HTTPError as e:
+                if attempt >= self.max_retries:
+                    raise LLMUnavailable(type(e).__name__) from e
+                r = None
+            if r is not None and r.status_code not in RETRYABLE:
+                return r
+            if attempt >= self.max_retries:
+                return r  # type: ignore[return-value]
+            delay = self.retry_base_s * (2 ** attempt) * (1 + random.random() * 0.25)
+            if r is not None:
+                try:
+                    delay = max(delay, min(float(r.headers.get("retry-after", 0)), MAX_RETRY_AFTER_S))
+                except ValueError:
+                    pass
+            self._sleep(delay)
+            attempt += 1
+
     def _chat(self, model: str, messages: list[dict], max_tokens: int, json_mode: bool) -> tuple[str, int, int]:
-        body: dict = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0}
+        effort = self._effort_for(model)
+        body: dict = {"model": model, "messages": messages, "temperature": self.temperature,
+                      "max_tokens": max_tokens + REASONING_BUDGET.get(effort, 0)}
+        if effort:
+            body["reasoning_effort"] = effort
         if json_mode and self._json_mode:
             body["response_format"] = {"type": "json_object"}
-        try:
-            r = self._client.post("/chat/completions", json=body)
-        except httpx.HTTPError as e:
-            raise LLMUnavailable(type(e).__name__) from e
-        if r.status_code == 400 and json_mode and self._json_mode:
-            # Some servers reject response_format; retry once without it.
-            self._json_mode = False
-            return self._chat(model, messages, max_tokens, json_mode)
+        r = self._post(body)
+        if r.status_code == 400:
+            msg = _error_text(r)
+            if effort and "reasoning" in msg:
+                # This model does not take reasoning_effort: remember and retry without it.
+                self._no_reasoning.add(model)
+                return self._chat(model, messages, max_tokens, json_mode)
+            if json_mode and self._json_mode:
+                # Some servers reject response_format; retry once without it.
+                self._json_mode = False
+                return self._chat(model, messages, max_tokens, json_mode)
         if r.status_code >= 400:
-            raise LLMUnavailable(f"http_{r.status_code}")
+            raise LLMUnavailable(f"http_{r.status_code}", status=r.status_code)
         data = r.json()
         try:
             text = data["choices"][0]["message"]["content"] or ""

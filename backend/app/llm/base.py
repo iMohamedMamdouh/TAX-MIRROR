@@ -19,9 +19,14 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class LLMError(Exception):
-    """Base class. `kind` is a short machine label recorded in usage (never content)."""
+    """Base class. `kind` is a short machine label recorded in usage (never content); `status` is the
+    HTTP status when there was one."""
 
     kind = "error"
+
+    def __init__(self, *args, status: int | None = None):
+        super().__init__(*args)
+        self.status = status
 
 
 class LLMUnavailable(LLMError):
@@ -68,7 +73,7 @@ class LLMProvider(ABC):
         try:
             result, tin, tout = fn()
         except LLMError as e:
-            self._record(mode, purpose, model, start, 0, 0, ok=False, error=e.kind)
+            self._record(mode, purpose, model, start, 0, 0, ok=False, error=e.kind, status=e.status)
             raise
         except Exception:
             self._record(mode, purpose, model, start, 0, 0, ok=False, error="unexpected")
@@ -76,7 +81,7 @@ class LLMProvider(ABC):
         self._record(mode, purpose, model, start, tin, tout, ok=True, error=None)
         return result
 
-    def _record(self, mode, purpose, model, start, tin, tout, ok, error):
+    def _record(self, mode, purpose, model, start, tin, tout, ok, error, status=None):
         get_recorder().record(
             UsageRecord(
                 provider=self.name,
@@ -88,6 +93,7 @@ class LLMProvider(ABC):
                 latency_ms=int((time.perf_counter() - start) * 1000),
                 ok=ok,
                 error=error,
+                status=status if status is not None else (200 if ok else None),
             )
         )
 
