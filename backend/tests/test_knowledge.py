@@ -434,3 +434,19 @@ def test_admin_upload_validation(api, filename, content, source_id, code):
                     files={"file": (filename, content, "application/octet-stream")},
                     data={"source_id": source_id, "title": "عنوان"})
     assert r.status_code == code
+
+
+def test_exact_quote_always_ranks_first_and_is_flagged(ingested, embedder):
+    hits = _index(ingested, embedder).search("بتقديم الإقرار الضريبي السنوي على النموذج المعد", embedder, k=3)
+    assert hits[0].article == "مادة 2" and hits[0].phrase_match
+    assert not any(h.phrase_match for h in hits[1:])
+
+
+def test_vector_score_is_absolute_and_bounded(ingested, embedder):
+    hits = _index(ingested, embedder).search("الاستشارات المهنية", embedder, k=5)
+    assert all(0.0 <= h.vector_score <= 1.0 for h in hits)
+    assert [h.score for h in hits] == sorted((h.score for h in hits), reverse=True)
+
+
+def test_colloquial_filler_words_are_ignored_by_keyword_search():
+    assert tokenize("ينفع ايه اللي عندي") == []

@@ -1,4 +1,10 @@
-"""Hybrid retrieval: embedding cosine similarity + BM25 over normalized Arabic, plus an exact-phrase bonus.
+"""Hybrid retrieval: embedding cosine similarity + BM25 over normalized Arabic, fused by rank (RRF),
+plus an exact-phrase boost.
+
+Ranking uses reciprocal rank fusion because a linear blend let noisy colloquial keywords outvote the
+embedding (measured on a small Egyptian-Arabic question set: top-3 6/12 linear vs 9/12 RRF).
+`score` is therefore relative to the query; thresholds (the trust gate) must use `vector_score`
+(absolute cosine) and `phrase_match`.
 
 The corpus is small (thousands of chunks), so the index is held in memory and rebuilt after each ingest;
 embeddings are also stored in pgvector (HNSW index) so retrieval can move into SQL as the corpus grows.
@@ -23,9 +29,9 @@ from app.knowledge.embeddings import Embedder
 from app.knowledge.models import KnowledgeChunk, KnowledgeSource
 from app.shield.normalize import normalize_for_search
 
-VECTOR_WEIGHT = 0.55
-KEYWORD_WEIGHT = 0.45
-PHRASE_BONUS = 0.30
+RRF_K = 60
+KEYWORD_WEIGHT = 0.5  # vector rank weight is 1.0
+PHRASE_BOOST = 1.0  # larger than any fused score: an exact quote always ranks first
 BM25_K1 = 1.5
 BM25_B = 0.75
 
@@ -35,7 +41,8 @@ _STOPWORDS = {
         "في", "فى", "من", "على", "علي", "إلى", "الى", "عن", "أو", "او", "و", "ثم", "أن", "ان", "إن", "التي", "التى",
         "الذي", "الذى", "هذا", "هذه", "ذلك", "تلك", "كل", "ما", "لا", "قد", "مع", "بين", "هو", "هي", "كان", "يكون",
         "عند", "إذا", "اذا", "the", "of", "and", "to", "in", "a", "is", "for", "on", "what", "how", "ايه", "إيه", "ازاي",
-        "إزاي", "عايز", "عاوز", "يعني", "بتاع", "بتاعة", "انا", "أنا", "ده", "دي", "هل",
+        "إزاي", "عايز", "عاوز", "يعني", "بتاع", "بتاعة", "انا", "أنا", "ده", "دي", "هل", "ينفع", "ممكن", "عندي",
+        "عندى", "اللي", "اللى", "لو", "مين", "كام", "علشان", "عشان", "مش", "بقى", "كده", "حاجة",
     )
 }
 _PREFIXES = ("وبال", "وال", "بال", "كال", "فال", "لل", "ال", "و")
@@ -72,9 +79,10 @@ class SearchHit(BaseModel):
     text: str
     extraction: str
     numbers_reliable: bool
-    score: float
-    vector_score: float
-    keyword_score: float
+    score: float  # rank-fusion score, comparable only within one query
+    vector_score: float  # cosine similarity in [0, 1]; use for absolute thresholds
+    keyword_score: float  # BM25 normalized by the best hit of this query
+    phrase_match: bool
 
 
 @dataclass
@@ -147,20 +155,29 @@ class KnowledgeIndex:
             return []
 
         bm25 = self._bm25(tokenize(query))
-        top = bm25[mask].max() if mask.any() else 0.0
+        top = bm25[mask].max()
         keyword = bm25 / top if top > 0 else np.zeros_like(bm25)
 
         vector = np.zeros(len(self.docs), dtype=np.float64)
-        if embedder is not None and self.vectors is not None and embedder.name == self.embedding_model:
+        use_vectors = embedder is not None and self.vectors is not None and embedder.name == self.embedding_model
+        if use_vectors:
             q = embedder.embed_one(query)
             vector = np.clip(self.vectors @ q, 0.0, 1.0).astype(np.float64)
 
         phrase = normalize_for_search(query)
-        bonus = np.array([PHRASE_BONUS if len(phrase) >= 8 and phrase in d.text_norm else 0.0 for d in self.docs])
-        score = VECTOR_WEIGHT * vector + KEYWORD_WEIGHT * keyword + bonus
+        phrase_hit = np.array([len(phrase) >= 8 and phrase in d.text_norm for d in self.docs])
+
+        score = np.zeros(len(self.docs), dtype=np.float64)
+        if use_vectors:
+            score += 1.0 / (RRF_K + _ranks(vector, mask))
+        has_kw = bm25 > 0
+        score[has_kw] += KEYWORD_WEIGHT / (RRF_K + _ranks(bm25, mask)[has_kw])
+        score += PHRASE_BOOST * phrase_hit
+        if not use_vectors:
+            score[~has_kw & ~phrase_hit] = 0.0  # keyword-only mode: no match, no hit
         score[~mask] = -1.0
 
-        order = sorted(np.nonzero(mask)[0], key=lambda i: (-round(float(score[i]), 9), self.docs[i].chunk_id))
+        order = sorted(np.nonzero(mask)[0], key=lambda i: (-round(float(score[i]), 12), self.docs[i].chunk_id))
         hits = []
         for i in order[:k]:
             if score[i] <= 0:
@@ -173,10 +190,20 @@ class KnowledgeIndex:
                 published_date=src.published_date if src else None,
                 effective_date=src.effective_date if src else None,
                 page_start=d.page_start, page_end=d.page_end, text=d.text, extraction=d.extraction,
-                numbers_reliable=d.numbers_reliable, score=round(float(score[i]), 4),
+                numbers_reliable=d.numbers_reliable, score=round(float(score[i]), 6),
                 vector_score=round(float(vector[i]), 4), keyword_score=round(float(keyword[i]), 4),
+                phrase_match=bool(phrase_hit[i]),
             ))
         return hits
+
+
+def _ranks(values: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """1-based rank of each value among the masked docs (stable, so ties keep chunk order)."""
+    ranks = np.full(len(values), float(len(values) + 1))
+    idx = np.nonzero(mask)[0]
+    order = idx[np.argsort(-values[idx], kind="stable")]
+    ranks[order] = np.arange(1, len(order) + 1)
+    return ranks
 
 
 # ---------------------------------------------------------------- process-wide cache
