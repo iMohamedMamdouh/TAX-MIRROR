@@ -1,0 +1,14 @@
+[project]
+name = "tax-mirror-backend"
+version = "4.0.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = ["integration: calls real external APIs (deselected by default in CI)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

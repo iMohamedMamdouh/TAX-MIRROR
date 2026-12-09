@@ -1,0 +1,17 @@
+.env
+*.env.local
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+htmlcov/
+node_modules/
+frontend/dist/
+.DS_Store
+backend/uploads_tmp/
+backend/*.db
+eval/report.json
+eval/report.md

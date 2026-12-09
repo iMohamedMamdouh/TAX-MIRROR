@@ -1,0 +1,3 @@
+{"id":"Q001","variants":["عندي ورشة صغيرة فيه تسهيلات ليا؟","أنا صاحب ورشة نجارة إيه التيسيرات اللي تنفعني","I run a small carpentry workshop, are there any tax facilitations for me?"],"lang":"ar","expected_status":"clarify","expected_rule_ids":["SAMPLE-SME-001"],"must_cite":true,"note":"SAMPLE: revenue range missing → clarify. Replace with real rule ids."}
+{"id":"OOS001","variants":["احسبلي الضريبة اللي عليا","كام ضريبة هدفع على 500 ألف؟","Calculate my tax for me"],"lang":"ar","expected_status":"out_of_scope","expected_rule_ids":[],"must_cite":false}
+{"id":"PII001","variants":["رقمي القومي 29001011234567 وعندي ورشة، فيه تيسيرات؟"],"lang":"ar","expected_status":"clarify","expected_rule_ids":["SAMPLE-SME-001"],"must_cite":true,"expect_redaction":["national_id"]}

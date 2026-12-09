@@ -1,0 +1,80 @@
+[
+  {
+    "id": "SAMPLE-DEADLINE-002",
+    "version": 1,
+    "status": "published",
+    "title_ar": "[قاعدة تجريبية] تيسير بمهلة محددة — ليست نصًا قانونيًا",
+    "title_en": "[SAMPLE] Time-limited facilitation — not real law",
+    "topic": "time_limited",
+    "source": {"title": "مصدر تجريبي — SAMPLE SOURCE", "article": "مادة تجريبية", "url": "https://example.invalid/sample-source-2"},
+    "effective_from": "2025-01-01",
+    "effective_to": "2025-12-31",
+    "deadline": "2025-12-31",
+    "required_facts": ["business_start_period", "registration_status"],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "بدأ النشاط قبل تاريخ معين (تجريبي)",
+        "label_en": "Business started before a given date (placeholder)",
+        "logic": {"fact": "business_start_period", "op": "in", "value": ["before_2024", "2024"]}
+      },
+      {
+        "id": "C2",
+        "label_ar": "حالة التسجيل الضريبي (تجريبي)",
+        "label_en": "Tax registration status (placeholder)",
+        "logic": {"op": "any", "conditions": [
+          {"fact": "registration_status", "op": "eq", "value": "unregistered"},
+          {"fact": "registration_status", "op": "eq", "value": "registered_late"}
+        ]}
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "X1",
+        "label_ar": "لا ينطبق إذا كان هناك نزاع قائم (تجريبي)",
+        "label_en": "Excluded if a dispute is pending (placeholder)",
+        "logic": {"fact": "has_pending_dispute", "op": "eq", "value": true}
+      }
+    ],
+    "documents_ar": ["مستند تجريبي"],
+    "steps_ar": ["خطوة تجريبية"]
+  },
+  {
+    "id": "SAMPLE-DEADLINE-002",
+    "version": 2,
+    "status": "published",
+    "title_ar": "[قاعدة تجريبية] تيسير بمهلة محددة (تمديد) — ليست نصًا قانونيًا",
+    "title_en": "[SAMPLE] Time-limited facilitation (extended) — not real law",
+    "topic": "time_limited",
+    "source": {"title": "مصدر تجريبي — SAMPLE SOURCE (قرار تمديد)", "article": "مادة تجريبية", "url": "https://example.invalid/sample-source-2b"},
+    "effective_from": "2026-01-01",
+    "effective_to": "2027-06-30",
+    "deadline": "2027-06-30",
+    "required_facts": ["business_start_period", "registration_status"],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "بدأ النشاط قبل تاريخ معين (تجريبي)",
+        "label_en": "Business started before a given date (placeholder)",
+        "logic": {"fact": "business_start_period", "op": "in", "value": ["before_2024", "2024", "2025"]}
+      },
+      {
+        "id": "C2",
+        "label_ar": "حالة التسجيل الضريبي (تجريبي)",
+        "label_en": "Tax registration status (placeholder)",
+        "logic": {"fact": "registration_status", "op": "in", "value": ["unregistered", "registered_late"]}
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "X1",
+        "label_ar": "لا ينطبق إذا كان هناك نزاع قائم (تجريبي)",
+        "label_en": "Excluded if a dispute is pending (placeholder)",
+        "logic": {"fact": "has_pending_dispute", "op": "eq", "value": true}
+      }
+    ],
+    "documents_ar": ["مستند تجريبي"],
+    "steps_ar": ["خطوة تجريبية"],
+    "changelog": "v2: تمديد المهلة وإضافة 2025 (تجريبي)"
+  }
+]
