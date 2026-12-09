@@ -25,7 +25,8 @@
 | Privacy / terms pages | ✅ done | `/privacy`, `/terms`, linked in footer and welcome card |
 | Brand / logo | ✅ done | SVG logo from the brand PDF; favicon, apple-touch and PWA icons, web manifest |
 | Privacy / terms pages | ⏳ phase 7 | |
-| Staff console, handoff | ⏳ phase 8 | |
+| Handoff cases | ✅ done | Created by the pipeline (2 failed matches) or on the user's request; summary from structured data + shielded question (LLM fixed 4-line template, number-checked, else deterministic template); reply shown in the same browser (session id stored hashed) |
+| Staff console `/staff` | ✅ done | Email/password (scrypt), JWT with roles staff/reviewer/admin, admin seeded from env; inbox with filters + 5 s refresh, quick search (simplified ↔ original text), case checklist (live engine), cited reply template (copy), ratings → reviewer queue, user management |
 | Dashboard + operations/cost panel | ⏳ phase 9 | usage records already captured in memory |
 | Rule update workflow | ⏳ phase 10 | |
 | PDF report, .ics, widget, letter decoder | ⏳ phase 11 | |

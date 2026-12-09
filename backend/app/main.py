@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ask, estimate, health, knowledge, media, rules
+from app.api import ask, estimate, handoff, health, knowledge, media, rules, staff
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 
@@ -14,6 +14,7 @@ log = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    _seed_admin()
     if settings.embedding_preload:
         # Load the embedding model once per worker, not on the first user request.
         from app.knowledge.embeddings import get_embedder
@@ -23,6 +24,17 @@ async def lifespan(app: FastAPI):
         except Exception:  # noqa: BLE001 — search falls back to keyword-only; never block startup
             log.exception("embedding model failed to load; keyword search only")
     yield
+
+
+def _seed_admin() -> None:
+    from app.core.db import SessionLocal
+    from app.staff.auth import seed_admin
+
+    try:
+        with SessionLocal() as db:
+            seed_admin(db)
+    except Exception:  # noqa: BLE001 — e.g. migrations not applied yet; staff login simply has no admin
+        log.exception("admin seed skipped")
 
 
 def create_app() -> FastAPI:
@@ -48,6 +60,8 @@ def create_app() -> FastAPI:
     app.include_router(ask.router, prefix="/api")
     app.include_router(estimate.router, prefix="/api")
     app.include_router(media.router, prefix="/api")
+    app.include_router(handoff.router, prefix="/api")
+    app.include_router(staff.router, prefix="/api")
     app.include_router(knowledge.admin_router)
     return app
 

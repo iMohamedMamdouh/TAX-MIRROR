@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.answer import templates as tpl
-from app.answer.compose import ComposedAnswer, compose, engine_payload
+from app.answer.compose import compose_validated
 from app.answer.models import ChatSession, InsightEvent
 from app.answer.schema import (
     DISCLAIMER,
@@ -37,10 +37,10 @@ from app.answer.schema import (
     DeadlineOut,
 )
 from app.answer.session import load_session, merge_facts
-from app.answer.validator import allowed_numbers, find_violations
+from app.handoff.service import CaseInput, create_case
 from app.knowledge.embeddings import Embedder
 from app.knowledge.search import KnowledgeIndex, SearchHit
-from app.llm.base import LLMError, LLMProvider
+from app.llm.base import LLMProvider
 from app.rules.brackets import BracketTable, select_table
 from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
 from app.rules.facts import FactVocabulary
@@ -219,7 +219,13 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
     if not picked:
         session.failures = (session.failures or 0) + 1
         if session.failures >= 2:
+            # Handoff card for staff: structured facts + the SHIELDED question only (no raw text, no PII).
+            case = create_case(db, session, CaseInput(
+                reason="no_match", language=lang, topics=list(session.topics or []), facts=dict(facts),
+                question_redacted=clean.strip() or None, redacted_types=sorted({f.type for f in findings})),
+                deps.registry, deps.vocab, None if degraded else deps.llm, as_of, now, commit=False)
             return ctx.finish(Answer(status="handoff", language=lang, summary=tpl.tr(lang, "handoff"),
+                                     handoff_id=case.id,
                                      suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
                                                                          lang, und.intent),
                                      disclaimer=DISCLAIMER[lang]), gate="handoff", topics=[], keep_failures=True,
@@ -286,25 +292,11 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
 
 def _compose_validated(ctx: "_Ctx", ev: RuleEvaluation, hits: list[SearchHit], question: str,
                        lang: str) -> tuple[str, dict[str, str], bool]:
-    template = tpl.summary_for(ev, ctx.deps.vocab, lang)
-    if ctx.deps.llm is None or ctx.degraded:
-        return template, {}, False
-    allowed = allowed_numbers(engine_payload(ev, lang), [h.text for h in hits if h.numbers_reliable])
-    feedback = None
-    for _attempt in range(2):
-        try:
-            out: ComposedAnswer = compose(ctx.deps.llm, ev, hits, question, lang, feedback)
-        except LLMError:
-            ctx.degraded = True
-            return template, {}, False
-        texts = [out.summary] + [e.text for e in out.condition_explanations]
-        bad = find_violations(texts, allowed)
-        if not bad:
-            known = {c.id for c in ev.conditions}
-            return out.summary, {e.id: e.text for e in out.condition_explanations if e.id in known}, False
-        feedback = ("Your previous answer contained numbers or quantities that are not in engine_result or "
-                    f"sources: {', '.join(bad[:10])}. Rewrite it using only numbers given there.")
-    return template, {}, True
+    llm = None if ctx.degraded else ctx.deps.llm
+    summary, explanations, llm_failed, fallback = compose_validated(llm, ev, hits, question, lang, ctx.deps.vocab)
+    if llm_failed:
+        ctx.degraded = True
+    return summary, explanations, fallback
 
 
 class _Ctx:

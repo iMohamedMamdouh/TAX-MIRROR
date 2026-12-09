@@ -58,18 +58,22 @@ class Settings(BaseSettings):
     ocr_dpi: int = 300
     corpus_dir: str = "corpus"
 
-    # Shared secret for /admin/* until staff auth lands (phase 8). Empty => admin endpoints disabled.
     # Trust gate: minimum cosine similarity (bge-m3) for a retrieved chunk to count as support.
     retrieval_min_score: float = 0.5
     retrieval_k: int = 4
     timezone: str = "Africa/Cairo"
 
+    # Shared secret for /admin/* scripts (CLI/CI). Staff with the reviewer or admin role can use a JWT instead.
     admin_api_token: str = ""
     max_upload_mb: int = 15
 
+    # Staff console (phase 8). In production JWT_SECRET must be set (>= 32 chars) or staff login is refused.
     jwt_secret: str = "dev-only-secret"
+    jwt_ttl_minutes: int = 480
     admin_email: str = "admin@example.com"
-    admin_password: str = ""
+    admin_password: str = ""  # empty → no admin is seeded
+    login_rate_limit_per_minute: int = 10
+    handoff_rate_limit_per_minute: int = 5
 
     rules_dir: str = "rules_data"
     load_sample_rules: bool = True

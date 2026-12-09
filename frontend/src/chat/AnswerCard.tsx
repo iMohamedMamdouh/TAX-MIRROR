@@ -1,6 +1,7 @@
 import type { Answer, ConditionResult } from '../api/types'
 import { fmt, strings } from '../i18n/strings'
 import { ClockIcon, InfoIcon, LinkIcon, ShieldIcon, UserIcon } from './Icons'
+import { HandoffStatus } from './HandoffStatus'
 
 const CHIP: Record<ConditionResult, string> = {
   met: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
@@ -156,15 +157,17 @@ export function AnswerCard({ answer: a, interactive, onOption, onSuggested }: Pr
         </fieldset>
       )}
 
-      {isHandoff && (
+      {isHandoff && (a.handoff_id && a.session_id ? (
+        <HandoffStatus id={a.handoff_id} sessionId={a.session_id} uiLang={a.language} />
+      ) : (
         <section className="rounded-xl bg-navy/5 ring-1 ring-navy/15 p-4 flex gap-3">
           <UserIcon className="size-6 shrink-0 text-navy-700" />
           <div>
             <h3 className="font-bold">{s.handoffTitle}</h3>
-            <p className="text-sm mt-1">{a.handoff_id ? fmt(s.handoffSent, { id: a.handoff_id }) : s.handoffPending}</p>
+            <p className="text-sm mt-1">{s.handoffPending}</p>
           </div>
         </section>
-      )}
+      ))}
 
       {a.citations.length > 0 && (
         <Section title={s.sources}>

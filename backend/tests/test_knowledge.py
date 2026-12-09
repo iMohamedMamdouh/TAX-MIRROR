@@ -395,8 +395,9 @@ def test_admin_upload_requires_token(api, monkeypatch):
                        headers={"X-Admin-Token": "wrong"}).status_code == 401
     disabled = Settings(admin_api_token="")
     monkeypatch.setattr("app.api.knowledge.get_settings", lambda: disabled)
+    # Without ADMIN_API_TOKEN only a staff JWT (reviewer/admin) is accepted.
     assert client.post("/admin/corpus", files=files, data=data,
-                       headers={"X-Admin-Token": "anything"}).status_code == 503
+                       headers={"X-Admin-Token": "anything"}).status_code == 401
 
 
 def test_admin_upload_ingests_without_restart(api):

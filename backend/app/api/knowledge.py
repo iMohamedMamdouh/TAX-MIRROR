@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.staff.auth import bearer, role_at_least, user_from_token
 from app.core.db import get_db
 from app.knowledge.embeddings import get_embedder
 from app.knowledge.extract import ExtractionError
@@ -69,11 +70,18 @@ def sources(db: Session = Depends(get_db)) -> list[SourceOut]:
 
 # ---------------------------------------------------------------- admin
 
-def require_admin(x_admin_token: str | None = Header(None)) -> str:
-    """Interim guard until staff auth (phase 8): a shared token from ADMIN_API_TOKEN."""
+def require_admin(x_admin_token: str | None = Header(None), authorization: str | None = Header(None),
+                  db: Session = Depends(get_db)) -> str:
+    """A staff JWT with the reviewer or admin role, or the ADMIN_API_TOKEN shared secret (scripts/CI)."""
+    token = bearer(authorization)
+    if token:
+        user = user_from_token(db, token)
+        if not role_at_least(user.role, "reviewer"):
+            raise HTTPException(403, "insufficient role")
+        return f"staff:{user.id}"
     expected = get_settings().admin_api_token
     if not expected:
-        raise HTTPException(503, "admin endpoints are disabled (ADMIN_API_TOKEN not set)")
+        raise HTTPException(401, "staff login required")
     if not x_admin_token or not hmac.compare_digest(x_admin_token.encode(), expected.encode()):
         raise HTTPException(401, "invalid admin token")
     return "admin-token"

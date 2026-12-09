@@ -119,6 +119,17 @@ once. `STT_MODE=local` runs faster-whisper on the server (`requirements-ml.txt`)
 The public chat is Arabic RTL with an English toggle and works on phone and desktop. Routes: `/` chat, `/privacy`, `/terms`.
 Without an LLM the UI shows a subtle "simplified mode" banner and answers come from engine templates.
 
+## Staff console and handoff
+
+Set `JWT_SECRET` (32+ random characters) and `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`; the admin account is
+created at startup. Open `/staff`, sign in, and add staff/reviewer accounts under «المستخدمون».
+
+- A user can ask for a specialist from any answer («تحدث مع موظف مختص»); the assistant also hands off by itself
+  after two questions it cannot match. The case holds categorical facts, engine results and the question after
+  the PII shield — never raw text. The staff reply appears in the user's page (same browser, no contact data).
+- Console tabs: inbox (filters, auto-refresh), quick search (plain explanation beside the official text), case
+  checklist + cited reply template (copy), review queue for thumbs-down ratings (reviewer), users (admin).
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

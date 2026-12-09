@@ -92,3 +92,40 @@ export const sendVoice = (audio: Blob, sessionId: string | null, lang: Lang) => 
 
 export const sendDocument = (file: File, sessionId: string | null, lang: Lang) =>
   upload('/api/ask/document', file, file.name || 'document', sessionId, lang)
+
+// ---------------------------------------------------------------- handoff (public)
+
+export interface HandoffInfo {
+  handoff_id: string
+  status: 'new' | 'answered' | 'needs_specialist' | 'content_gap'
+  reply: string | null
+  replied_at: string | null
+  created_at: string
+}
+
+async function parseJson<T>(res: Response): Promise<T> {
+  if (res.ok) return (await res.json()) as T
+  await parse(res) // throws ApiError with the server's safe message
+  throw new ApiError(res.status, `http_${res.status}`)
+}
+
+/** Forward the conversation to a staff member. The question is shielded on the server like every text. */
+export async function requestHandoff(sessionId: string, question: string | null, lang: Lang): Promise<HandoffInfo> {
+  let res: Response
+  try {
+    res = await fetch('/api/handoff', json({ session_id: sessionId, question, lang }))
+  } catch {
+    throw new ApiError(0, 'network')
+  }
+  return parseJson<HandoffInfo>(res)
+}
+
+export async function readHandoff(id: string, sessionId: string): Promise<HandoffInfo> {
+  let res: Response
+  try {
+    res = await fetch(`/api/handoff/${encodeURIComponent(id)}?session_id=${encodeURIComponent(sessionId)}`)
+  } catch {
+    throw new ApiError(0, 'network')
+  }
+  return parseJson<HandoffInfo>(res)
+}

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Chat } from './chat/Chat'
 import { strings, type Lang } from './i18n/strings'
 import { navigate, usePath } from './lib/router'
 import { LegalPage } from './pages/Legal'
+
+// Staff console: separate chunk, never downloaded by the public chat.
+const StaffApp = lazy(() => import('./staff/StaffApp'))
 
 function initialLang(): Lang {
   const saved = localStorage.getItem('tm-lang')
@@ -10,9 +13,16 @@ function initialLang(): Lang {
 }
 
 export default function App() {
+  const path = usePath()
+  if (path === '/staff' || path.startsWith('/staff/')) {
+    return <Suspense fallback={null}><StaffApp /></Suspense>
+  }
+  return <PublicApp path={path} />
+}
+
+function PublicApp({ path }: { path: string }) {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [chatKey, setChatKey] = useState(0)
-  const path = usePath()
   const t = strings[lang]
 
   useEffect(() => {

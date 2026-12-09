@@ -12,8 +12,11 @@ import json
 from pydantic import BaseModel, Field
 
 from app.knowledge.search import SearchHit
-from app.llm.base import LLMProvider
+from app.answer import templates as tpl
+from app.answer.validator import allowed_numbers, find_violations
+from app.llm.base import LLMError, LLMProvider
 from app.rules.evaluator import RuleEvaluation
+from app.rules.facts import FactVocabulary
 from app.understanding.understand import wrap_user_text
 
 MAX_CHUNK_CHARS = 1500
@@ -94,3 +97,29 @@ def compose(llm: LLMProvider, ev: RuleEvaluation, hits: list[SearchHit], questio
         user += f"\n\n{feedback}"
     return llm.complete_json(ComposedAnswer, SYSTEM["en" if lang == "en" else "ar"], user, tier="main",
                              max_tokens=900, purpose="compose")
+
+
+def compose_validated(llm: LLMProvider | None, ev: RuleEvaluation, hits: list[SearchHit], question: str, lang: str,
+                      vocab: FactVocabulary) -> tuple[str, dict[str, str], bool, bool]:
+    """Explain the engine result; every number must come from the engine or reliable sources.
+
+    Returns (summary, condition_explanations, llm_failed, validator_fallback). Without an LLM, on an outage,
+    or after two answers with unsupported numbers, the deterministic template is used."""
+    template = tpl.summary_for(ev, vocab, lang)
+    if llm is None:
+        return template, {}, False, False
+    allowed = allowed_numbers(engine_payload(ev, lang), [h.text for h in hits if h.numbers_reliable])
+    feedback = None
+    for _attempt in range(2):
+        try:
+            out = compose(llm, ev, hits, question, lang, feedback)
+        except LLMError:
+            return template, {}, True, False
+        texts = [out.summary] + [e.text for e in out.condition_explanations]
+        bad = find_violations(texts, allowed)
+        if not bad:
+            known = {c.id for c in ev.conditions}
+            return out.summary, {e.id: e.text for e in out.condition_explanations if e.id in known}, False, False
+        feedback = ("Your previous answer contained numbers or quantities that are not in engine_result or "
+                    f"sources: {', '.join(bad[:10])}. Rewrite it using only numbers given there.")
+    return template, {}, False, True

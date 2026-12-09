@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError, ask, estimate, sendDocument, sendVoice } from '../api/client'
+import { ApiError, ask, estimate, readHandoff, requestHandoff, sendDocument, sendVoice, type HandoffInfo } from '../api/client'
 import type { Answer, InputSource } from '../api/types'
 import { strings, type Lang, type Strings } from '../i18n/strings'
+import { forgetHandoff, savedHandoffs, type SavedHandoff } from '../lib/handoffs'
 import { navigate } from '../lib/router'
 import { AnswerCard } from './AnswerCard'
 import { ConfirmCard } from './ConfirmCard'
 import { EstimatorCard } from './EstimatorCard'
-import { ShieldIcon } from './Icons'
+import { HandoffStatus } from './HandoffStatus'
+import { ShieldIcon, UserIcon } from './Icons'
 import { InputBar } from './InputBar'
 
 type Origin = 'ask' | 'estimate' | 'intake'
 type Item =
-  | { id: number; kind: 'user'; text: string; source: InputSource | 'estimate' }
+  | { id: number; kind: 'user'; text: string; source: InputSource | 'estimate'; fromOption?: boolean }
+  | { id: number; kind: 'handoff'; handoffId: string; sid: string; info: HandoffInfo }
   | { id: number; kind: 'answer'; answer: Answer; origin: Origin }
   | { id: number; kind: 'pending'; label: string }
   | { id: number; kind: 'error'; message: string; retry?: () => void }
@@ -45,6 +48,7 @@ function Welcome({ s, onStarter, disabled }: { s: Strings; onStarter: (q: string
       <p className="text-sm text-slate-600">
         {s.notOfficial} {link('/privacy', s.readPrivacy)} · {link('/terms', s.readTerms)}
       </p>
+      <EarlierRequests s={s} />
       <div className="flex flex-wrap gap-2 pt-1">
         {s.starters.map((q) => (
           <button key={q} type="button" disabled={disabled} onClick={() => onStarter(q)}
@@ -57,11 +61,44 @@ function Welcome({ s, onStarter, disabled }: { s: Strings; onStarter: (q: string
   )
 }
 
+/** Staff replies to requests made earlier from this browser (request number + random conversation id only). */
+function EarlierRequests({ s }: { s: Strings }) {
+  const [items, setItems] = useState<{ saved: SavedHandoff; info: HandoffInfo }[]>([])
+  useEffect(() => {
+    let alive = true
+    void Promise.all(savedHandoffs().map(async (saved) => {
+      try {
+        return { saved, info: await readHandoff(saved.id, saved.sid) }
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) forgetHandoff(saved.id)
+        return null
+      }
+    })).then((rows) => { if (alive) setItems(rows.filter((r) => r !== null)) })
+    return () => { alive = false }
+  }, [])
+  if (items.length === 0) return null
+  const lang: Lang = s === strings.en ? 'en' : 'ar'
+  return (
+    <div className="space-y-2" data-testid="earlier-requests">
+      <h3 className="font-bold text-sm">{s.handoffMine}</h3>
+      {items.map(({ saved, info }) => (
+        <div key={saved.id} className="space-y-1">
+          <HandoffStatus id={saved.id} sessionId={saved.sid} uiLang={lang} initial={info} />
+          <button type="button" onClick={() => { forgetHandoff(saved.id); setItems((l) => l.filter((x) => x.saved.id !== saved.id)) }}
+            className="min-h-11 px-2 text-xs text-slate-600 underline underline-offset-4">{s.handoffDismiss}</button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function Chat({ uiLang }: { uiLang: Lang }) {
   const s = strings[uiLang]
   const [items, setItems] = useState<Item[]>([])
   const [busy, setBusy] = useState(false)
   const [resolved, setResolved] = useState<Set<number>>(new Set())
+  const [handoffAsk, setHandoffAsk] = useState(false)
+  const [handoffBusy, setHandoffBusy] = useState(false)
   const sessionId = useRef<string | null>(null)
   // Exact turnover, kept only while the estimator asks an eligibility question; never persisted.
   const turnover = useRef<string | null>(null)
@@ -114,7 +151,7 @@ export function Chat({ uiLang }: { uiLang: Lang }) {
     const label = q.options[index]
     if (q.fact && index < q.values.length) {
       const value = q.values[index]
-      push({ id: nextId++, kind: 'user', text: label, source: 'text' })
+      push({ id: nextId++, kind: 'user', text: label, source: 'text', fromOption: true })
       if (item.origin === 'estimate' && turnover.current) {
         void runEstimate(turnover.current, { [q.fact]: value })
       } else {
@@ -122,6 +159,24 @@ export function Chat({ uiLang }: { uiLang: Lang }) {
       }
     } else {
       sendText(label)
+    }
+  }
+
+  const onHandoff = async () => {
+    const sid = sessionId.current
+    if (!sid) return
+    // Last question the user typed, said or confirmed — never an estimator entry (it holds the turnover).
+    const lastQ = [...items].reverse().find((i) => i.kind === 'user' && i.source !== 'estimate' && !i.fromOption)
+    setHandoffBusy(true)
+    try {
+      const info = await requestHandoff(sid, lastQ && lastQ.kind === 'user' ? lastQ.text : null, uiLang)
+      setHandoffAsk(false)
+      push({ id: nextId++, kind: 'handoff', handoffId: info.handoff_id, sid, info })
+    } catch (e) {
+      setHandoffAsk(false)
+      push({ id: nextId++, kind: 'error', message: errorMessage(e, s, uiLang) })
+    } finally {
+      setHandoffBusy(false)
     }
   }
 
@@ -135,6 +190,9 @@ export function Chat({ uiLang }: { uiLang: Lang }) {
   const lastAnswerId = [...items].reverse().find((i) => i.kind === 'answer')?.id
   const last = items[items.length - 1]
   const showEstimator = !busy && last?.kind === 'answer' && last.origin === 'ask' && last.answer.offer_estimator
+  const hasHandoff = items.some((i) => i.kind === 'handoff' || (i.kind === 'answer' && i.answer.handoff_id))
+  const showHandoffButton = !busy && !hasHandoff && last?.kind === 'answer' && !!last.answer.session_id
+    && ['answered', 'clarify', 'out_of_scope'].includes(last.answer.status)
 
   return (
     <div className="flex flex-col gap-4">
@@ -149,6 +207,13 @@ export function Chat({ uiLang }: { uiLang: Lang }) {
                 <p dir="auto" className="rounded-2xl rounded-se-md bg-navy text-white px-4 py-2.5 whitespace-pre-wrap leading-relaxed">
                   {item.text}
                 </p>
+              </li>
+            )
+          }
+          if (item.kind === 'handoff') {
+            return (
+              <li key={item.id} className="self-stretch">
+                <HandoffStatus id={item.handoffId} sessionId={item.sid} uiLang={uiLang} initial={item.info} />
               </li>
             )
           }
@@ -205,6 +270,28 @@ export function Chat({ uiLang }: { uiLang: Lang }) {
       </ol>
 
       {showEstimator && <EstimatorCard uiLang={uiLang} disabled={busy} onSubmit={onEstimate} />}
+      {showHandoffButton && !handoffAsk && (
+        <button type="button" onClick={() => setHandoffAsk(true)} data-testid="handoff-ask"
+          className="self-start inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-navy-700 ring-1 ring-navy/20 bg-white hover:bg-navy/5">
+          <UserIcon className="size-5" />{s.handoffAsk}
+        </button>
+      )}
+      {showHandoffButton && handoffAsk && (
+        <section className="rounded-2xl bg-white ring-2 ring-navy/20 p-4 space-y-3" aria-labelledby="handoff-confirm-title">
+          <h3 id="handoff-confirm-title" className="font-bold">{s.handoffConfirmTitle}</h3>
+          <p className="text-sm leading-relaxed text-slate-700">{s.handoffConfirmBody}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={handoffBusy} onClick={() => void onHandoff()} data-testid="handoff-confirm"
+              className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-700 disabled:opacity-60">
+              {s.handoffConfirm}
+            </button>
+            <button type="button" disabled={handoffBusy} onClick={() => setHandoffAsk(false)}
+              className="min-h-11 rounded-xl px-4 font-semibold ring-1 ring-slate-300 hover:bg-slate-50">
+              {s.handoffCancel}
+            </button>
+          </div>
+        </section>
+      )}
       <div ref={endRef} />
 
       <div className="sticky bottom-0 -mx-4 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-surface via-surface to-surface/0">
