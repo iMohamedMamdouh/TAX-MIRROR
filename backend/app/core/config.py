@@ -15,12 +15,25 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./taxmirror.db"
 
-    anthropic_api_key: str = ""
-    llm_model_understand: str = "claude-haiku-5-5"
-    llm_model_answer: str = "claude-sonnet-5-5"
+    # Primary LLM: open-source model behind an OpenAI-compatible endpoint.
+    llm_provider: str = "openai_compatible"  # openai_compatible | anthropic | none
+    llm_fallback_provider: str = "none"  # none | anthropic | openai_compatible
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model_fast: str = ""
+    llm_model_main: str = ""
+    llm_timeout_s: float = 30.0
 
+    # Optional Claude fallback / comparison.
+    anthropic_api_key: str = ""
+    anthropic_model_fast: str = "claude-haiku-5-5"
+    anthropic_model_main: str = "claude-sonnet-5-5"
+
+    stt_mode: str = "api"  # api | local
     stt_provider: str = "groq"
     stt_api_key: str = ""
+
+    sentry_dsn: str = ""
 
     embedding_model: str = "BAAI/bge-m3"
 
@@ -32,9 +45,25 @@ class Settings(BaseSettings):
     load_sample_rules: bool = True
 
     @property
-    def rules_path(self) -> Path:
+    def rules_data_path(self) -> Path:
         p = Path(self.rules_dir)
         return p if p.is_absolute() else BACKEND_DIR / p
+
+    @property
+    def rules_path(self) -> Path:
+        return self.rules_data_path / "rules"
+
+    @property
+    def facts_path(self) -> Path:
+        return self.rules_data_path / "facts.json"
+
+    @property
+    def brackets_path(self) -> Path:
+        return self.rules_data_path / "simplified_brackets.json"
+
+    @property
+    def corpus_path(self) -> Path:
+        return BACKEND_DIR / "corpus"
 
     @property
     def cors_origin_list(self) -> list[str]:

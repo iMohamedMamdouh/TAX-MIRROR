@@ -7,35 +7,74 @@
   "summary_ar": "قاعدة اختبار بقيم وهمية لاختبار المحرك فقط. تُستبدل بالنص الرسمي بعد مراجعة الباحث الضريبي.",
   "summary_en": "Test fixture with placeholder values, for engine testing only.",
   "topic": "sme_simplified",
-  "source": {"title": "مصدر تجريبي — SAMPLE SOURCE", "article": "مادة تجريبية", "url": "https://example.invalid/sample-source"},
+  "source": {
+    "title": "مصدر تجريبي — SAMPLE SOURCE",
+    "article": "مادة تجريبية",
+    "url": "https://example.invalid/sample-source"
+  },
   "published_date": "2025-01-01",
   "effective_from": "2025-01-01",
   "effective_to": null,
   "deadline": null,
-  "required_facts": ["activity_type", "annual_revenue_range"],
+  "required_facts": [
+    "activity_type",
+    "annual_revenue_range"
+  ],
   "conditions": [
     {
       "id": "C1",
       "label_ar": "حجم الإيرادات السنوية في حدود النظام (قيمة تجريبية)",
       "label_en": "Annual revenue within the regime limit (placeholder)",
-      "logic": {"fact": "annual_revenue_range", "op": "in", "value": ["below_threshold"]},
+      "logic": {
+        "fact": "annual_revenue_range",
+        "op": "in",
+        "value": [
+          "below_simplified_ceiling"
+        ]
+      },
       "on_unknown": "unknown",
-      "documents_ar": ["مستند يوضح حجم الأعمال (تجريبي)"]
+      "documents_ar": [
+        "مستند يوضح حجم الأعمال (تجريبي)"
+      ]
     },
     {
       "id": "C2",
       "label_ar": "النشاط من الأنشطة المشمولة (قائمة تجريبية)",
       "label_en": "Activity is covered (placeholder list)",
-      "logic": {"fact": "activity_type", "op": "in", "value": ["workshop", "retail", "services", "manufacturing"]},
+      "logic": {
+        "fact": "activity_type",
+        "op": "in",
+        "value": [
+          "workshop",
+          "retail",
+          "services",
+          "manufacturing"
+        ]
+      },
       "on_unknown": "unknown"
     }
   ],
   "exclusions": [],
-  "documents_ar": ["مستند تجريبي 1", "مستند تجريبي 2"],
-  "documents_en": ["Sample document 1", "Sample document 2"],
-  "steps_ar": ["خطوة تجريبية 1", "خطوة تجريبية 2"],
-  "steps_en": ["Sample step 1", "Sample step 2"],
+  "documents_ar": [
+    "مستند تجريبي 1",
+    "مستند تجريبي 2"
+  ],
+  "documents_en": [
+    "Sample document 1",
+    "Sample document 2"
+  ],
+  "steps_ar": [
+    "خطوة تجريبية 1",
+    "خطوة تجريبية 2"
+  ],
+  "steps_en": [
+    "Sample step 1",
+    "Sample step 2"
+  ],
   "official_service_url": null,
   "reviewed_by": null,
-  "reviewed_at": null
+  "reviewed_at": null,
+  "regime": "simplified",
+  "alternatives": [],
+  "source_spans": []
 }

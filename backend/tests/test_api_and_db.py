@@ -47,3 +47,15 @@ def test_db_sync_and_persist():
         assert db.query(Evaluation).count() == len(result.results)
         assert db.query(RuleVersion).count() == len(reg.rules)
         assert db.query(AuditLog).count() == len(reg.rules)
+
+
+def test_facts_endpoint():
+    ids = {f["id"] for f in client.get("/api/facts").json()["facts"]}
+    assert "annual_revenue_range" in ids
+
+
+def test_expired_rule_alternatives_via_api():
+    body = {"facts": {}, "as_of": "2027-08-01", "rule_ids": ["SAMPLE-DEADLINE-002"]}
+    r = client.post("/api/rules/evaluate", json=body).json()["results"][0]
+    assert r["rule_version"] == 2 and r["expired"] and r["deadline"]["expired"]
+    assert [a["rule_id"] for a in r["alternatives"]] == ["SAMPLE-SME-001"]

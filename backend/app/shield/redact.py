@@ -74,6 +74,14 @@ _CURRENCY_AFTER = re.compile(
     re.IGNORECASE,
 )
 _CURRENCY_BEFORE = re.compile(r"(?:EGP|LE|USD|EUR|\$|€)\s*$", re.IGNORECASE)
+# Turnover/amount words shortly before a number ("دخلي 250000000") mark it as an amount,
+# unless an identifier cue is also there ("رقم التسجيل").
+_AMOUNT_CONTEXT = re.compile(
+    r"(?:دخل|إيراد|ايراد|مبيعات|بنبيع|ببيع|حجم الأعمال|حجم الاعمال|رأس المال|راس المال|أرباح|ارباح|"
+    r"turnover|revenue|sales|income|profit|da5l|dakhl|mabe3at)",
+    re.IGNORECASE,
+)
+_ID_CONTEXT = re.compile(r"(?:رقم|الرقم|قومي|تسجيل|بطاقة|هوية|\bid\b|tax|trn|ra2m|raqam|rakam)", re.IGNORECASE)
 
 # Names after explicit cues. Captures 1–3 following words.
 _AR_WORD = r"[ء-ي]{2,}"
@@ -86,8 +94,11 @@ _NAME_STOP_AR = {
 }
 # Cue is case-insensitive; the first name word may be lowercase, further words must be capitalized.
 _NAME_CUES_EN = re.compile(r"(?i:\bmy name is|\bi am called|\bi'm called)\s+([A-Za-z][a-z]+(?:\s+[A-Z][a-z]+){0,2})")
+# Franco-Arabic cues ("esmy Ahmed", "ana esmi mahmoud"): the name is the next 1–2 Latin words.
+_NAME_CUES_FRANCO = re.compile(r"(?i:\b(?:esmy|esmi|ismi|asmy|2esmy|esmee))\s+([A-Za-z]{2,}(?:\s+[A-Z][a-z]+)?)")
+_FRANCO_NAME_STOP = {"w", "wa", "we", "3andy", "3ndy", "andy", "ana", "msh", "mesh", "and", "fe", "fi"}
 _ADDRESS_CUES = re.compile(
-    r"(?:عنواني|عنوانى|ساكن في|ساكنة في|بسكن في|my address is|i live at)\s+([^\n،,.؟?!]{3,60})",
+    r"(?:عنواني|عنوانى|ساكن في|ساكنة في|بسكن في|my address is|i live at|3enwany|3nwany|sakn fe|saken fi)\s+([^\n،,.؟?!]{3,60})",
     re.IGNORECASE,
 )
 
@@ -124,6 +135,42 @@ def _classify_digits(raw: str) -> str | None:
     return None
 
 
+_SEP = re.compile(r"[ \-./]+")
+
+
+def _classify_run(norm: str, run_start: int, run: str) -> list[tuple[int, int, str]]:
+    """Classify a digit run; if the whole run is not PII, try contiguous sub-runs of its groups.
+
+    Handles a stray number glued to an ID by spaces, e.g. "fe 2 29001011234567".
+    """
+    groups = [(m.start() + run_start, m.end() + run_start) for m in re.finditer(r"\+?\d+", run)]
+    if not groups:
+        return []
+
+    def kind_of(i: int, j: int) -> str | None:
+        return _classify_digits(norm[groups[i][0] : groups[j][1]])
+
+    def solve(i: int, j: int) -> list[tuple[int, int, str]]:
+        if i > j:
+            return []
+        for size in range(j - i + 1, 0, -1):  # longest window first
+            for a in range(i, j - size + 2):
+                b = a + size - 1
+                k = kind_of(a, b)
+                if k:
+                    return solve(i, a - 1) + [(groups[a][0], groups[b][1], k)] + solve(b + 1, j)
+        return []
+
+    return solve(0, len(groups) - 1)
+
+
+def _looks_like_amount(norm: str, start: int, end: int) -> bool:
+    if _CURRENCY_AFTER.match(norm[end:]) or _CURRENCY_BEFORE.search(norm[:start]):
+        return True
+    before = norm[max(0, start - 30) : start]
+    return bool(_AMOUNT_CONTEXT.search(before)) and not _ID_CONTEXT.search(before)
+
+
 def detect(text: str) -> list[Span]:
     """Return non-overlapping PII spans over normalize(text)."""
     norm = normalize(text)
@@ -141,18 +188,10 @@ def detect(text: str) -> list[Span]:
         if sum(ch.isdigit() for ch in m.group()) >= 10:
             add(m.start(), m.end(), "iban")
     for m in _DIGIT_RUN.finditer(norm):
-        raw = m.group().strip(" -./")
-        start = m.start() + (len(m.group()) - len(m.group().lstrip(" -./")))
-        end = start + len(raw)
-        kind = _classify_digits(raw)
-        if kind is None:
-            continue
-        # Amounts ("150000000 جنيه") are not identifiers.
-        if kind in ("tax_id", "long_number") and (
-            _CURRENCY_AFTER.match(norm[end:]) or _CURRENCY_BEFORE.search(norm[:start])
-        ):
-            continue
-        add(start, end, kind)
+        for start, end, kind in _classify_run(norm, m.start(), m.group()):
+            if kind in ("tax_id", "long_number") and _looks_like_amount(norm, start, end):
+                continue
+            add(start, end, kind)
     for m in _NAME_CUES_AR.finditer(norm):
         words = m.group(1).split()
         kept = []
@@ -166,6 +205,11 @@ def detect(text: str) -> list[Span]:
             add(start, end, "name")
     for m in _NAME_CUES_EN.finditer(norm):
         add(m.start(1), m.end(1), "name")
+    for m in _NAME_CUES_FRANCO.finditer(norm):
+        words = m.group(1).split()
+        if words and words[0].lower() not in _FRANCO_NAME_STOP:
+            kept = [words[0]] + [w for w in words[1:2] if w.lower() not in _FRANCO_NAME_STOP]
+            add(m.start(1), m.start(1) + len(" ".join(kept)), "name")
     for m in _ADDRESS_CUES.finditer(norm):
         add(m.start(1), m.end(1), "address")
     return sorted(spans, key=lambda s: s.start)

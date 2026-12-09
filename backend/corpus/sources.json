@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "note": "Official sources manifest. Fill url/published_date/accessed_date/file from the official publication; set status to 'collected' once the PDF is in corpus/ and 'reviewed' after expert review. Do not fill values from search engines or AI.",
+  "sources": [
+    {
+      "id": "LAW-6-2025",
+      "title": "قانون رقم 6 لسنة 2025 بشأن بعض الحوافز والتيسيرات للمشروعات التي لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه",
+      "type": "law",
+      "url": "https://portal.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf",
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "النظام المبسط + الشرائح"
+    },
+    {
+      "id": "DECREE-420-2025",
+      "title": "قرار وزير المالية رقم 420 لسنة 2025",
+      "type": "ministerial_decree",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "إجراءات تطبيق النظام المبسط"
+    },
+    {
+      "id": "LAW-5-2025",
+      "title": "قانون رقم 5 لسنة 2025",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "تسوية الأوضاع — المهل والبدائل"
+    },
+    {
+      "id": "ANN-TEMP-TAX-CARD",
+      "title": "إعلان البطاقة الضريبية المؤقتة لمدة 8 شهور",
+      "type": "announcement",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    },
+    {
+      "id": "ANN-WHITELIST",
+      "title": "إعلان القائمة البيضاء وكروت التميز الضريبي",
+      "type": "announcement",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    },
+    {
+      "id": "LAW-148-2026",
+      "title": "قانون رقم 148 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "LAW-149-2026",
+      "title": "قانون رقم 149 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "LAW-150-2026",
+      "title": "قانون رقم 150 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "LAW-151-2026",
+      "title": "قانون رقم 151 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "LAW-152-2026",
+      "title": "قانون رقم 152 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "LAW-153-2026",
+      "title": "قانون رقم 153 لسنة 2026",
+      "type": "law",
+      "url": null,
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": "يُراجع أثره على القواعد الخمس"
+    },
+    {
+      "id": "ETA-INCENTIVES-PAGE",
+      "title": "مصلحة الضرائب المصرية — المبادرات والحوافز والتيسيرات",
+      "type": "web_page",
+      "url": "https://www.eta.gov.eg/ar/content/aladlt-altryfyt-lmbadrt-alhwafz-w-altshylat-aldrybyt",
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    },
+    {
+      "id": "ETA-FAQ",
+      "title": "مصلحة الضرائب المصرية — الأسئلة الشائعة",
+      "type": "web_page",
+      "url": "https://eta.gov.eg/ar/alasylt-alshayt",
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    },
+    {
+      "id": "ETA-NEWS-PROCEDURES-AMENDMENTS",
+      "title": "مصلحة الضرائب المصرية — خبر التعديلات على قانون الإجراءات الضريبية الموحد",
+      "type": "news",
+      "url": "https://eta.gov.eg/ar/news/altdylat-aljdydt-tmthl-khtwt-mhmt-lastkmal-alaslah-al-dryby-wtysyr-byyt-alamal",
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    },
+    {
+      "id": "MOF-SECOND-PACKAGE",
+      "title": "وزارة المالية — إعلان الحزمة الثانية للتسهيلات الضريبية",
+      "type": "press_release",
+      "url": "https://mof.gov.eg/en/media/press-releases/minister-of-finance-announces-the-second-tax-facilitation-package-within-an-integrated-strategy-to-ease-procedures-for-the-tax-community",
+      "published_date": null,
+      "accessed_date": null,
+      "file": null,
+      "status": "to_collect",
+      "note": null
+    }
+  ]
+}

@@ -11,17 +11,24 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.rules.evaluator import EvaluationResult, evaluate
+from app.rules.facts import FactVocabulary, load_facts
 from app.rules.loader import RuleRegistry, load_rules
 from app.rules.models import AuditLog, Evaluation, RuleVersion
 
 
 @lru_cache
+def get_facts() -> FactVocabulary:
+    return load_facts(get_settings().facts_path)
+
+
+@lru_cache
 def get_registry() -> RuleRegistry:
     s = get_settings()
-    return load_rules(s.rules_path, include_samples=s.load_sample_rules)
+    return load_rules(s.rules_path, include_samples=s.load_sample_rules, facts=get_facts())
 
 
 def reload_registry() -> RuleRegistry:
+    get_facts.cache_clear()
     get_registry.cache_clear()
     return get_registry()
 

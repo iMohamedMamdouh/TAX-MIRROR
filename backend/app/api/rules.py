@@ -5,9 +5,17 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.rules.evaluator import EvaluationResult
-from app.rules.service import get_registry, run_evaluation
+from app.rules.facts import FactVocabulary
+from app.rules.service import get_facts, get_registry, run_evaluation
 
 router = APIRouter(prefix="/rules", tags=["rules"])
+facts_router = APIRouter(tags=["rules"])
+
+
+@facts_router.get("/facts", response_model=FactVocabulary)
+def list_facts() -> FactVocabulary:
+    """Canonical fact vocabulary (ranges/categories only — no personal data)."""
+    return get_facts()
 
 
 class RuleSummary(BaseModel):
@@ -16,6 +24,7 @@ class RuleSummary(BaseModel):
     status: str
     title_ar: str
     title_en: str
+    regime: str
     is_sample: bool
     effective_from: date
     effective_to: date | None
@@ -37,6 +46,7 @@ def list_rules() -> list[RuleSummary]:
             status=r.status.value,
             title_ar=r.title_ar,
             title_en=r.title_en,
+            regime=r.regime,
             is_sample=r.is_sample,
             effective_from=r.effective_from,
             effective_to=r.effective_to,

@@ -1,0 +1,16 @@
+{
+  "id": "SIMPLIFIED-BRACKETS",
+  "version": 1,
+  "status": "draft",
+  "source": {"title": "قانون رقم 6 لسنة 2025", "article": "المادة (؟)", "url": "https://..."},
+  "effective_from": "YYYY-MM-DD",
+  "effective_to": null,
+  "regime_ceiling_egp": "يُستكمل من النص",
+  "basis": "حجم الأعمال السنوي",
+  "brackets": [
+    {"from_egp": "0", "to_egp": "؟", "rate_percent": "؟"}
+  ],
+  "exclusions_ar": ["يُستكمل من النص"],
+  "reviewed_by": "...",
+  "reviewed_at": "YYYY-MM-DD"
+}

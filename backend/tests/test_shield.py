@@ -261,3 +261,75 @@ def test_logging_filter_redacts_args():
 def test_logging_filter_user_text_dropped():
     line = _capture("anything 01012345678", user_text=True)
     assert line == "[user text omitted]"
+
+
+# ------------------------------------------------------------- Franco-Arabic (phase 3 update)
+
+from app.shield.normalize import detect_input_language, is_franco  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "text,kind",
+    [
+        ("raqamy 29001011234567", "national_id"),
+        ("ana esmy Ahmed w 3andy warsha", "name"),
+        ("esmi mahmoud", "name"),
+        ("kalemny 3ala 01012345678", "phone"),
+        ("ra2m el tasgeel 123-456-789", "tax_id"),
+        ("fe 2 29001011234567", "national_id"),  # stray digit before the ID
+    ],
+)
+def test_franco_pii(text, kind):
+    red, f = redact(text)
+    assert kind in {x.type for x in f}
+
+
+def test_franco_text_kept_intact_except_pii():
+    red, _ = redact("ana 3andy warsha w raqamy 29001011234567 momken a3raf el tashilat?")
+    assert red.startswith("ana 3andy warsha w raqamy ") and red.endswith(" momken a3raf el tashilat?")
+
+
+def test_franco_name_cue_ignores_stopword():
+    _, f = redact("esmy 3andy warsha")
+    assert f == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "الإيرادات 2,500,000 جنيه",
+        "دخلي 2,500,000",
+        "حجم أعمالي ٢٥٠٠٠٠٠",
+        "حجم الأعمال 250000000",
+        "دخلي السنوي 150000000",
+        "dakhly 250000000 fel sana",
+        "turnover 999999999",
+        "الشريحة من 500,000 إلى 2,000,000",
+    ],
+)
+def test_turnover_numbers_not_redacted(text):
+    assert redact(text)[1] == [], text
+
+
+def test_id_cue_beats_amount_context():
+    _, f = redact("دخلي كويس بس رقم التسجيل 123456789")
+    assert {x.type for x in f} == {"tax_id"}
+
+
+@pytest.mark.parametrize(
+    "text,lang",
+    [
+        ("عندي ورشة نجارة فيه تسهيلات ليا؟", "ar"),
+        ("ana 3andy warsha, fe tashilat leya?", "franco"),
+        ("momken a3raf el darayeb", "franco"),
+        ("What incentives exist for foreign investors?", "en"),
+        ("Is there a law for small shops?", "en"),
+        ("عندي ورشة and I want to know", "ar"),
+    ],
+)
+def test_detect_input_language(text, lang):
+    assert detect_input_language(text) == lang
+
+
+def test_is_franco_false_for_plain_english():
+    assert not is_franco("I would like to know about tax facilitation for my company")

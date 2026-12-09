@@ -72,10 +72,20 @@ class Citation(BaseModel):
     paragraph: str | None = None
 
 
+class AlternativeRef(BaseModel):
+    rule_id: str
+    rule_version: int
+    title_ar: str
+    title_en: str
+    why_ar: str | None
+    why_en: str | None
+
+
 class RuleEvaluation(BaseModel):
     rule_id: str
     rule_version: int
     is_sample: bool
+    regime: str
     title_ar: str
     title_en: str
     topic: str | None
@@ -90,6 +100,10 @@ class RuleEvaluation(BaseModel):
     steps_en: list[str]
     citation: Citation
     official_service_url: str | None
+    # Filled when the rule or its deadline has expired; only currently-effective alternatives are listed.
+    alternatives: list[AlternativeRef] = []
+    amended_by: list[str] = []
+    supersedes: str | None = None
 
 
 class EvaluationResult(BaseModel):
@@ -227,7 +241,37 @@ def _deadline(rule: Rule, as_of: date) -> DeadlineInfo:
     )
 
 
-def evaluate_rule(rule: Rule, facts: dict[str, Any], as_of: date, expired: bool = False) -> RuleEvaluation:
+def resolve_alternatives(rule: Rule, all_rules: list[Rule], as_of: date) -> list[AlternativeRef]:
+    if not rule.alternatives:
+        return []
+    effective = {r.id: r for r, exp in select_versions(all_rules, as_of) if not exp}
+    out = []
+    for alt_id in rule.alternatives:  # keep the author's order
+        alt = effective.get(alt_id)
+        if alt is None:
+            continue
+        if alt.deadline is not None and alt.deadline < as_of:
+            continue
+        out.append(
+            AlternativeRef(
+                rule_id=alt.id,
+                rule_version=alt.version,
+                title_ar=alt.title_ar,
+                title_en=alt.title_en,
+                why_ar=rule.alternatives_note_ar,
+                why_en=rule.alternatives_note_en,
+            )
+        )
+    return out
+
+
+def evaluate_rule(
+    rule: Rule,
+    facts: dict[str, Any],
+    as_of: date,
+    expired: bool = False,
+    all_rules: list[Rule] | None = None,
+) -> RuleEvaluation:
     conds = [evaluate_condition(c, facts) for c in rule.conditions]
     excls = [evaluate_condition(c, facts, is_exclusion=True) for c in rule.exclusions]
     missing: list[str] = []
@@ -238,10 +282,15 @@ def evaluate_rule(rule: Rule, facts: dict[str, Any], as_of: date, expired: bool 
     for f in rule.required_facts:
         if (f not in facts or _is_unknown(facts.get(f))) and f not in missing:
             missing.append(f)
+    deadline = _deadline(rule, as_of)
+    alternatives = (
+        resolve_alternatives(rule, all_rules or [rule], as_of) if (expired or deadline.expired) else []
+    )
     return RuleEvaluation(
         rule_id=rule.id,
         rule_version=rule.version,
         is_sample=rule.is_sample,
+        regime=rule.regime,
         title_ar=rule.title_ar,
         title_en=rule.title_en,
         topic=rule.topic,
@@ -249,7 +298,7 @@ def evaluate_rule(rule: Rule, facts: dict[str, Any], as_of: date, expired: bool 
         expired=expired,
         conditions=conds + excls,
         missing_facts=missing,
-        deadline=_deadline(rule, as_of),
+        deadline=deadline,
         documents_ar=rule.documents_ar,
         documents_en=rule.documents_en,
         steps_ar=rule.steps_ar,
@@ -262,6 +311,9 @@ def evaluate_rule(rule: Rule, facts: dict[str, Any], as_of: date, expired: bool 
             paragraph=rule.source.paragraph,
         ),
         official_service_url=rule.official_service_url,
+        alternatives=alternatives,
+        amended_by=rule.amended_by,
+        supersedes=rule.supersedes,
     )
 
 
@@ -313,7 +365,7 @@ def evaluate(
     if rule_ids is not None:
         wanted = set(rule_ids)
         selected = [(r, e) for r, e in selected if r.id in wanted]
-    results = [evaluate_rule(r, facts, as_of, expired=e) for r, e in selected]
+    results = [evaluate_rule(r, facts, as_of, expired=e, all_rules=rules) for r, e in selected]
     return EvaluationResult(
         as_of=as_of,
         input_hash=input_hash(facts, as_of, [(r.id, r.version) for r, _ in selected]),

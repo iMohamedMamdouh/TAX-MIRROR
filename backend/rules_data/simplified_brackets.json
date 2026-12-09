@@ -1,0 +1,21 @@
+[
+  {
+    "id": "SAMPLE-SIMPLIFIED-BRACKETS",
+    "version": 1,
+    "status": "published",
+    "note": "[SAMPLE] Placeholder numbers for engine tests only. NOT the brackets of Law 6/2025. Replace with values filled by the tax reviewer from the official text.",
+    "source": {"title": "مصدر تجريبي — SAMPLE SOURCE", "article": "مادة تجريبية", "url": "https://example.invalid/sample-brackets"},
+    "effective_from": "2025-01-01",
+    "effective_to": null,
+    "regime_ceiling_egp": "1000000",
+    "basis": "حجم الأعمال السنوي",
+    "brackets": [
+      {"from_egp": "0", "to_egp": "250000", "rate_percent": "1"},
+      {"from_egp": "250000", "to_egp": "500000", "rate_percent": "2"},
+      {"from_egp": "500000", "to_egp": "1000000", "rate_percent": "3"}
+    ],
+    "exclusions_ar": ["[تجريبي] استثناء وهمي"],
+    "reviewed_by": null,
+    "reviewed_at": null
+  }
+]

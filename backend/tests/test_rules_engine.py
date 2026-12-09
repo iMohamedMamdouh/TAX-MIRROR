@@ -19,6 +19,7 @@ def make_rule(**over) -> Rule:
         "id": "T-1",
         "version": 1,
         "status": "published",
+        "regime": "simplified",
         "title_ar": "اختبار",
         "title_en": "Test",
         "source": {"title": "src", "article": "a1", "url": "https://example.invalid"},
@@ -292,13 +293,13 @@ def test_schema_rejects_duplicate_condition_ids():
 
 
 def test_loader_reads_sample_rules():
-    reg = load_rules(BACKEND_DIR / "rules_data")
+    reg = load_rules(BACKEND_DIR / "rules_data" / "rules")
     assert "SAMPLE-SME-001" in reg.ids()
     assert [r.version for r in reg.versions("SAMPLE-DEADLINE-002")] == [1, 2]
 
 
 def test_loader_can_exclude_samples():
-    reg = load_rules(BACKEND_DIR / "rules_data", include_samples=False)
+    reg = load_rules(BACKEND_DIR / "rules_data" / "rules", include_samples=False)
     assert not any(r.is_sample for r in reg.rules)
 
 
@@ -318,7 +319,80 @@ def test_loader_rejects_duplicate_versions(tmp_path):
 
 
 def test_sample_deadline_rule_extended_in_v2():
-    reg = load_rules(BACKEND_DIR / "rules_data")
+    reg = load_rules(BACKEND_DIR / "rules_data" / "rules")
     facts = {"business_start_period": "2025", "registration_status": "unregistered", "has_pending_dispute": False}
     r = evaluate(reg.rules, facts, date(2026, 6, 1), rule_ids=["SAMPLE-DEADLINE-002"]).results[0]
     assert r.rule_version == 2 and r.status is OverallStatus.likely_applies and not r.expired
+    assert r.amended_by == ["SAMPLE-DECREE"]
+
+
+# ------------------------------------------------------------- alternatives
+
+def _alt_pair(alt_over=None, base_over=None):
+    base = make_rule(id="OLD", effective_to="2026-01-01", alternatives=["NEW"],
+                     alternatives_note_ar="البديل المتاح", **(base_over or {}))
+    alt = make_rule(id="NEW", title_ar="بديل", **(alt_over or {}))
+    return [base, alt]
+
+
+def test_expired_rule_lists_effective_alternative():
+    res = {r.rule_id: r for r in evaluate(_alt_pair(), {}, TODAY).results}
+    assert res["OLD"].expired
+    assert [a.rule_id for a in res["OLD"].alternatives] == ["NEW"]
+    assert res["OLD"].alternatives[0].why_ar == "البديل المتاح"
+    assert res["NEW"].alternatives == []  # not expired → no alternatives block
+
+
+def test_expired_rule_whose_alternative_is_also_expired():
+    res = {r.rule_id: r for r in evaluate(_alt_pair(alt_over={"effective_to": "2026-02-01"}), {}, TODAY).results}
+    assert res["OLD"].expired and res["OLD"].alternatives == []
+
+
+def test_alternative_with_passed_deadline_is_dropped():
+    res = {r.rule_id: r for r in evaluate(_alt_pair(alt_over={"deadline": "2026-05-01"}), {}, TODAY).results}
+    assert res["OLD"].alternatives == []
+
+
+def test_alternative_not_yet_effective_is_dropped():
+    res = {r.rule_id: r for r in evaluate(_alt_pair(alt_over={"effective_from": "2027-01-01"}), {}, TODAY).results}
+    assert res["OLD"].alternatives == []
+
+
+def test_deadline_expired_in_window_also_lists_alternatives():
+    rules = [make_rule(id="OLD", deadline="2026-05-01", alternatives=["NEW"]), make_rule(id="NEW")]
+    old = next(r for r in evaluate(rules, {}, TODAY).results if r.rule_id == "OLD")
+    assert not old.expired and old.deadline.expired
+    assert [a.rule_id for a in old.alternatives] == ["NEW"]
+
+
+def test_rule_cannot_be_its_own_alternative():
+    with pytest.raises(ValidationError):
+        make_rule(alternatives=["T-1"])
+
+
+def test_amended_rule_versioning():
+    v1 = make_rule(version=1, effective_to="2025-12-31")
+    v2 = make_rule(version=2, effective_from="2026-01-01", amended_by=["DECREE-420-2025"], changelog="amended")
+    before = evaluate([v1, v2], {}, date(2025, 12, 31)).results[0]
+    after = evaluate([v1, v2], {}, date(2026, 1, 1)).results[0]
+    assert (before.rule_version, before.amended_by) == (1, [])
+    assert (after.rule_version, after.amended_by) == (2, ["DECREE-420-2025"])
+
+
+def test_loader_rejects_unknown_alternative(tmp_path):
+    (tmp_path / "a.json").write_text(json.dumps(make_rule(alternatives=["GHOST"]).model_dump(mode="json")), encoding="utf-8")
+    with pytest.raises(RuleLoadError, match="GHOST"):
+        load_rules(tmp_path)
+
+
+def test_loader_rejects_unknown_supersedes(tmp_path):
+    (tmp_path / "a.json").write_text(json.dumps(make_rule(supersedes="GHOST").model_dump(mode="json")), encoding="utf-8")
+    with pytest.raises(RuleLoadError, match="supersedes"):
+        load_rules(tmp_path)
+
+
+def test_schema_requires_regime():
+    data = make_rule().model_dump(mode="json")
+    del data["regime"]
+    with pytest.raises(ValidationError):
+        Rule.model_validate(data)

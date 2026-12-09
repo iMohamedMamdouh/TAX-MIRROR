@@ -12,6 +12,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from app.rules.facts import FactVocabulary
 from app.rules.schema import Rule
 
 
@@ -50,15 +51,36 @@ def parse_rule_file(path: Path) -> list[Rule]:
     return out
 
 
-def load_rules(directory: Path, include_samples: bool = True) -> RuleRegistry:
+def validate_references(registry: RuleRegistry) -> list[str]:
+    """alternatives / supersedes must point at rule ids present in the registry."""
+    known = set(registry.ids())
+    errors = []
+    for r in registry.rules:
+        for alt in r.alternatives:
+            if alt not in known:
+                errors.append(f"{r.id}@v{r.version}: alternative '{alt}' is not a loaded rule")
+        if r.supersedes and r.supersedes not in known:
+            errors.append(f"{r.id}@v{r.version}: supersedes unknown rule '{r.supersedes}'")
+    return errors
+
+
+def load_rules(directory: Path, include_samples: bool = True, facts: FactVocabulary | None = None) -> RuleRegistry:
+    """Load every *.json rule file. Fails if a rule uses a fact/value missing from facts.json
+    or references an unknown alternative."""
     registry = RuleRegistry()
     if not directory.exists():
         return registry
+    errors: list[str] = []
     for path in sorted(directory.glob("*.json")):
-        if path.name.startswith("_"):  # templates, e.g. _TEMPLATE.json
+        if path.name.startswith("_"):
             continue
         for rule in parse_rule_file(path):
             if rule.is_sample and not include_samples:
                 continue
+            if facts is not None:
+                errors += [f"{path.name}: {e}" for e in facts.validate_rule(rule)]
             registry.add(rule)
+    errors += validate_references(registry)
+    if errors:
+        raise RuleLoadError("\n".join(errors))
     return registry

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "note": "Canonical fact vocabulary. The understanding layer may ONLY output these facts and values. 'unknown' always means the user does not know / did not say.",
+  "facts": [
+    {
+      "id": "activity_type",
+      "type": "enum",
+      "values": ["workshop", "retail", "services", "manufacturing", "trade", "professional", "agriculture", "other", "unknown"],
+      "label_ar": "نوع النشاط",
+      "label_en": "Business activity",
+      "question_ar": "ما نوع نشاطك؟",
+      "question_en": "What is your business activity?",
+      "colloquial_examples": ["عندي ورشة نجارة", "محل بقالة", "بشتغل فريلانسر", "مصنع صغير"],
+      "franco_examples": ["3andy warsha", "ma7al", "bashta3'al freelancer"]
+    },
+    {
+      "id": "annual_revenue_range",
+      "type": "enum",
+      "values": ["below_simplified_ceiling", "above_simplified_ceiling", "unknown"],
+      "label_ar": "حجم الأعمال السنوي",
+      "label_en": "Annual turnover",
+      "question_ar": "حجم أعمالك (إيراداتك) السنوي تقريبًا:",
+      "question_en": "Your approximate annual turnover:",
+      "colloquial_examples": ["دخلي مش كبير", "بنبيع بحوالي 3 مليون في السنة", "مش عارف"],
+      "franco_examples": ["da5ly msh kbeer", "mesh 3aref"]
+    },
+    {
+      "id": "business_start_period",
+      "type": "enum",
+      "values": ["before_2024", "2024", "2025", "2026", "not_started", "unknown"],
+      "label_ar": "تاريخ بدء النشاط التقريبي",
+      "label_en": "Approximate business start",
+      "question_ar": "بدأت نشاطك تقريبًا امتى؟",
+      "question_en": "When did your business start, approximately?",
+      "colloquial_examples": ["فاتحها من سنتين", "لسه هفتح", "من 2019"],
+      "franco_examples": ["fat7ha men santeen", "lessa hafta7"]
+    },
+    {
+      "id": "registration_status",
+      "type": "enum",
+      "values": ["registered", "unregistered", "registered_late", "unknown"],
+      "label_ar": "حالة التسجيل الضريبي",
+      "label_en": "Tax registration status",
+      "question_ar": "هل نشاطك مسجّل في مصلحة الضرائب؟",
+      "question_en": "Is your business registered with the Tax Authority?",
+      "colloquial_examples": ["مش متسجل", "عندي بطاقة ضريبية", "اتسجلت متأخر"],
+      "franco_examples": ["msh metsagel", "3andy beta2a dareebeya"]
+    },
+    {
+      "id": "legal_form",
+      "type": "enum",
+      "values": ["sole_proprietor", "partnership", "company", "unknown"],
+      "label_ar": "الشكل القانوني",
+      "label_en": "Legal form",
+      "question_ar": "الشكل القانوني لنشاطك:",
+      "question_en": "Legal form of your business:",
+      "colloquial_examples": ["منشأة فردية", "شركة أشخاص", "شركة"],
+      "franco_examples": ["sherka", "monsha2a fardeya"]
+    },
+    {
+      "id": "has_pending_dispute",
+      "type": "boolean",
+      "values": [true, false, "unknown"],
+      "label_ar": "وجود نزاع ضريبي قائم",
+      "label_en": "Pending tax dispute",
+      "question_ar": "هل عندك نزاع ضريبي قائم مع المصلحة؟",
+      "question_en": "Do you have a pending tax dispute?",
+      "colloquial_examples": ["عندي قضية مع الضرائب", "مفيش مشاكل"],
+      "franco_examples": ["3andy 2adeya ma3 el darayeb"],
+      "note": "Placeholder fact used by SAMPLE rules; keep only if a real rule needs it."
+    }
+  ]
+}

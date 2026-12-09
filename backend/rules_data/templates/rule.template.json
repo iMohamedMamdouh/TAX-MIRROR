@@ -1,0 +1,78 @@
+{
+  "id": "SME-XXX-001",
+  "version": 1,
+  "status": "draft",
+  "regime": "simplified | general | settlement | procedural",
+  "title_ar": "يُستكمل من النص الرسمي",
+  "title_en": "To be filled from official text",
+  "summary_ar": "شرح مبسط بالفصحى",
+  "summary_en": "Plain-language summary",
+  "topic": "sme_simplified",
+  "source": {
+    "title": "قانون رقم ... لسنة ...",
+    "article": "المادة (...)",
+    "paragraph": null,
+    "url": "https://...",
+    "accessed_at": "YYYY-MM-DD"
+  },
+  "published_date": "YYYY-MM-DD",
+  "effective_from": "YYYY-MM-DD",
+  "effective_to": null,
+  "deadline": null,
+  "required_facts": [
+    "activity_type",
+    "annual_revenue_range",
+    "business_start_period"
+  ],
+  "conditions": [
+    {
+      "id": "C1",
+      "label_ar": "نص الشرط بلغة مبسطة",
+      "label_en": "Condition in plain English",
+      "explanation_ar": "لماذا هذا الشرط وما الذي يثبته",
+      "logic": {
+        "fact": "annual_revenue_range",
+        "op": "in",
+        "value": [
+          "below_simplified_ceiling"
+        ]
+      },
+      "on_unknown": "unknown",
+      "needs_review": false,
+      "documents_ar": [
+        "المستند الذي يثبت هذا الشرط"
+      ]
+    }
+  ],
+  "exclusions": [],
+  "documents_ar": [
+    "..."
+  ],
+  "documents_en": [
+    "..."
+  ],
+  "steps_ar": [
+    "..."
+  ],
+  "steps_en": [
+    "..."
+  ],
+  "official_service_url": "https://...",
+  "reviewed_by": "الدور/الصفة",
+  "reviewed_at": "YYYY-MM-DD",
+  "changelog": null,
+  "alternatives": [
+    "RULE-ID-..."
+  ],
+  "alternatives_note_ar": "يُستكمل من النص الرسمي",
+  "alternatives_note_en": "To be filled from the official text",
+  "supersedes": null,
+  "amended_by": [],
+  "source_spans": [
+    {
+      "source_id": "LAW-6-2025",
+      "article": "...",
+      "quote_ar": "نص قصير من المادة"
+    }
+  ]
+}

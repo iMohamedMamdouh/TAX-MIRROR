@@ -89,12 +89,32 @@ class Source(BaseModel):
     accessed_at: date | None = None
 
 
+class SourceSpan(BaseModel):
+    """Short quote from the official text backing this rule (validated against the corpus in phase 4)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    article: str
+    quote_ar: str
+
+
+def iter_facts(logic: "Logic"):
+    """Yield every FactLogic leaf in a logic tree."""
+    if isinstance(logic, FactLogic):
+        yield logic
+    else:
+        for c in logic.conditions:
+            yield from iter_facts(c)
+
+
 class Rule(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
     version: int = Field(ge=1)
     status: RuleStatus
+    regime: Literal["simplified", "general", "settlement", "procedural"]
     title_ar: str
     title_en: str
     summary_ar: str | None = None
@@ -116,6 +136,13 @@ class Rule(BaseModel):
     reviewed_by: str | None = None
     reviewed_at: date | None = None
     changelog: str | None = None
+    # Shown when this rule (or its deadline) has expired; resolved only if the alternative is effective.
+    alternatives: list[str] = []
+    alternatives_note_ar: str | None = None
+    alternatives_note_en: str | None = None
+    supersedes: str | None = None  # rule id this rule replaces
+    amended_by: list[str] = []  # ids of amending rules/decisions (source ids)
+    source_spans: list[SourceSpan] = []
 
     @property
     def is_sample(self) -> bool:
@@ -125,6 +152,8 @@ class Rule(BaseModel):
     def _check(self) -> "Rule":
         if self.effective_to and self.effective_to < self.effective_from:
             raise ValueError("effective_to is before effective_from")
+        if self.id in self.alternatives:
+            raise ValueError("a rule cannot be its own alternative")
         ids = [c.id for c in self.conditions + self.exclusions]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate condition id")
