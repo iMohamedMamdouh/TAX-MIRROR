@@ -30,8 +30,24 @@ class Settings(BaseSettings):
     anthropic_model_main: str = "claude-sonnet-5-5"
 
     stt_mode: str = "api"  # api | local
-    stt_provider: str = "groq"
+    stt_provider: str = "groq"  # groq | openai | openai_compatible (api mode)
     stt_api_key: str = ""
+    stt_base_url: str = ""  # default per provider; required for openai_compatible
+    stt_model: str = ""  # default per provider (groq: whisper-large-v3, openai: whisper-1)
+    stt_local_model: str = "medium"  # faster-whisper size or path (local mode; audio never leaves the server)
+    stt_local_compute_type: str = "int8"
+    stt_timeout_s: float = 60.0
+
+    # Voice notes and documents (phase 6). Originals are processed in memory / a private temp dir and
+    # deleted immediately; nothing is kept.
+    max_audio_mb: int = 10
+    max_audio_seconds: int = 120
+    max_document_pages: int = 5
+    max_image_pixels: int = 40_000_000
+    media_tmp_dir: str = ""  # empty → system temp dir
+    media_rate_limit_per_minute: int = 10
+    # Behind Caddy: take the client address from X-Forwarded-For (only enable behind a trusted proxy).
+    trust_proxy_headers: bool = False
 
     sentry_dsn: str = ""
 

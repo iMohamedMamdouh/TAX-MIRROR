@@ -207,7 +207,7 @@ def handle_estimate(db, req: EstimateIn, deps: Deps, as_of: date, now: datetime)
         intent="estimate_tax", language=lang, input_language=lang, status=answer.status,
         gate=f"estimate_{r.status.value}", topics=[], rule_ids=answer.rule_ids, redacted_types=[],
         degraded=degraded, validator_fallback=validator_fallback, understanding_source="form",
-        retrieval_top_score=None, latency_ms=int((time.perf_counter() - started) * 1000),
+        retrieval_top_score=None, latency_ms=int((time.perf_counter() - started) * 1000), input_mode="form",
     ))
     db.commit()
     return answer

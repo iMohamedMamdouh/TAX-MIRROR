@@ -46,4 +46,5 @@ class InsightEvent(Base):
     understanding_source: Mapped[str] = mapped_column(String(20))
     retrieval_top_score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # x1000
     latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    input_mode: Mapped[str] = mapped_column(String(10), default="text")  # text | voice | document | form
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)

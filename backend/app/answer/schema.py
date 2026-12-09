@@ -80,3 +80,9 @@ class Answer(BaseModel):
     rule_ids: list[str] = []
     # Understood intent; the UI shows the estimator card (numeric turnover field) for "estimate_tax".
     intent: str | None = None
+    # confirm_transcript / confirm_document: the shielded text to show, edit and confirm (then sent to /api/ask
+    # with input_source), a masked preview of the page (PII boxes blacked out; data URL, never stored) and
+    # extraction details (method, pages, mean_confidence, masked_boxes, truncated, warnings).
+    extracted_text: str | None = None
+    masked_preview: str | None = None
+    extraction: dict[str, Any] | None = None

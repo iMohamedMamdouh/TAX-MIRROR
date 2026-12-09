@@ -9,16 +9,17 @@
 | LLM provider layer (`app/llm/`) | ✅ implemented, tested with mocks | OpenAI-compatible (open-source primary) + Claude fallback; usage records hold no text. Not yet called against a real endpoint |
 | PII shield (text) | ✅ implemented, tested | regex + cue-based names/addresses, Arabic & Franco cues, turnover-amount guards; no NER model yet |
 | Franco-Arabic detection | ✅ heuristic | word list + digit-letters; to be measured on the golden set |
-| PII shield (images) | ✅ helper implemented | needs OCR word boxes (phase 6) |
+| PII shield (images) | ✅ implemented | PII word boxes blacked out on the document preview |
 | Log scrubbing | ✅ implemented | filter on every handler |
-| DB schema | ✅ migrations 0001–0003 | rules, evaluations, audit_log, knowledge_sources, knowledge_chunks (pgvector + HNSW), chat_sessions, insight_events; 0001–0002 verified on PostgreSQL 16 |
+| DB schema | ✅ migrations 0001–0004 | rules, evaluations, audit_log, knowledge_sources, knowledge_chunks (pgvector + HNSW), chat_sessions, insight_events; 0001–0002 verified on PostgreSQL 16 |
 | Legal rules & brackets | ⚠️ SAMPLE only | placeholders; real values await the tax researcher |
 | Sources manifest + corpus | ✅ 21 official PDFs + 3 web snapshots | from eta.gov.eg / mof.gov.eg, sha256-pinned; 3 announcements still to collect; effective dates await the researcher |
 | RAG / knowledge (`app/knowledge/`) | ✅ implemented, tested | article-aware chunking, bge-m3 + BM25 hybrid search, pgvector (verified on PG16), admin upload + live ingest, source_spans checker |
 | OCR of scanned sources | 🟡 words good, numbers unreliable | OCR chunks flagged `numbers_reliable=false`; verified transcripts override |
 | Conversation (`/api/ask`) | ✅ implemented, tested with a mocked LLM | shield → understanding → clarify → engine → retrieval → trust gate → composer → number/date validator → template fallback; sessions 2h, no PII; anonymized insight events; degraded mode. Not yet run against a real LLM |
 | Estimator (`/api/estimate`) | ✅ implemented, tested | deterministic Decimal math, eligibility via the rules engine, version by date; turnover never stored/logged/sent to the LLM. ⚠️ runs on SAMPLE brackets until the reviewer fills Law 6/2025 + the 10-case manual table |
-| Voice / OCR | ⏳ phase 6 | |
+| Voice (`/api/ask/voice`) | ✅ implemented, tested | Whisper API (Groq/OpenAI/self-hosted) or local faster-whisper; transcript shielded → confirm → `/api/ask`; loop/no-speech warnings. ⚠️ Egyptian-Arabic accuracy not yet measured on real voice notes (needs recordings) |
+| Documents (`/api/ask/document`) | ✅ implemented, tested | photo/PDF → deskew + OCR (ara+eng) → shielded text + masked preview → confirm → `/api/ask`; originals never kept; MIME + magic-byte checks, size/page/pixel limits, rate limit |
 | Chat UI | 🟡 placeholder page | RTL, AR/EN toggle, health check |
 | Privacy / terms pages | ⏳ phase 7 | |
 | Staff console, handoff | ⏳ phase 8 | |

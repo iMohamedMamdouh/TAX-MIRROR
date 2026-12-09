@@ -19,7 +19,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -62,6 +62,9 @@ class AskIn(BaseModel):
     lang: str | None = Field(None, pattern="^(ar|en)$")
     # Structured reply to a clarifying question (chosen option), so no free text is needed.
     answer: ClarifyAnswer | None = None
+    # Where the text came from: typed, a confirmed voice transcript, or confirmed text read from an upload.
+    # Uploaded-document text is wrapped as data for the LLM (prompt-injection defense).
+    input_source: Literal["text", "voice", "document"] = "text"
 
 
 @dataclass
@@ -170,7 +173,8 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
     # 2. understanding
     degraded = deps.llm is None
     if clean:
-        und, und_degraded = understand(clean, deps.vocab, topics, deps.llm, req.lang)
+        und, und_degraded = understand(clean, deps.vocab, topics, deps.llm, req.lang,
+                                      source=req.input_source)
         degraded = degraded or und_degraded
     else:
         und = Understanding("conditions", "en" if (req.lang or session.language) == "en" else "ar",
@@ -189,6 +193,7 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
     picked = und.topics or ([] if und.intent in ("greeting", "out_of_scope") else list(session.topics or []))
 
     ctx = _Ctx(db, session, deps, lang, input_lang, und, findings, degraded, started, facts, asked, now)
+    ctx.input_mode = req.input_source
 
     if und.intent == "greeting" and not picked:
         return ctx.finish(Answer(status="answered", language=lang, summary=tpl.tr(lang, "greeting"),
@@ -305,6 +310,7 @@ class _Ctx:
         self.db, self.session, self.deps, self.lang, self.input_lang = db, session, deps, lang, input_lang
         self.und, self.findings, self.degraded, self.started = und, findings, degraded, started
         self.facts, self.asked, self.now = facts, asked, now
+        self.input_mode = "text"
 
     def evals_for(self, by_topic: dict[str, list[Rule]], topics: list[TopicInfo], as_of: date) -> list[RuleEvaluation]:
         ids = [r.id for t in topics for r in by_topic.get(t.topic, [])]
@@ -333,7 +339,7 @@ class _Ctx:
             redacted_types=sorted({f.type for f in self.findings}), degraded=self.degraded,
             validator_fallback=validator_fallback, understanding_source=self.und.source,
             retrieval_top_score=int(top * 1000) if top is not None else None,
-            latency_ms=int((time.perf_counter() - self.started) * 1000),
+            latency_ms=int((time.perf_counter() - self.started) * 1000), input_mode=self.input_mode,
         ))
         self.db.commit()
         return answer

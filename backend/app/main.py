@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ask, estimate, health, knowledge, rules
+from app.api import ask, estimate, health, knowledge, media, rules
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(knowledge.router, prefix="/api")
     app.include_router(ask.router, prefix="/api")
     app.include_router(estimate.router, prefix="/api")
+    app.include_router(media.router, prefix="/api")
     app.include_router(knowledge.admin_router)
     return app
 

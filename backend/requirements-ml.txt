@@ -2,3 +2,7 @@
 # which use EMBEDDING_BACKEND=hashing. Install CPU-only torch first:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
 sentence-transformers>=3.0
+# Local speech-to-text (STT_MODE=local): audio never leaves the server.
+faster-whisper>=1.1
+# faster-whisper 1.2 passes an argument PyAV 16+ removed.
+av>=11,<16

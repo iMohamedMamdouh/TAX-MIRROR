@@ -100,6 +100,19 @@ neither the turnover nor the amount). The rules engine first checks eligibility 
 fact is missing, the reply is a clarifying question. Above the ceiling, or when the conditions are not met, there
 is no estimate, only an explanation with a citation. Invalid input returns 422 without echoing the value.
 
+## Voice notes and documents
+
+```bash
+curl -s localhost:8000/api/ask/voice -F file=@note.webm            # → status confirm_transcript
+curl -s localhost:8000/api/ask/document -F file=@letter.jpg        # → status confirm_document
+```
+
+Both return `extracted_text` already passed through the PII shield. Documents also return a `masked_preview`
+with PII boxes blacked out. The user checks and edits the text, then the client sends it to `/api/ask` with
+`input_source: "voice" | "document"`. Uploads are checked by type and magic bytes, size, duration, pages and
+pixels, and are rate-limited. Originals are processed in memory or in a private temp file that is deleted at
+once. `STT_MODE=local` runs faster-whisper on the server (`requirements-ml.txt`), so audio never leaves it.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,
