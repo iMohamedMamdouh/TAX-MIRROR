@@ -17,6 +17,9 @@ export default function App() {
   if (path === '/staff' || path.startsWith('/staff/')) {
     return <Suspense fallback={null}><StaffApp /></Suspense>
   }
+  if (path === '/dashboard') {
+    return <Suspense fallback={null}><StaffApp initialTab="dashboard" /></Suspense>
+  }
   return <PublicApp path={path} />
 }
 

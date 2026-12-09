@@ -41,7 +41,9 @@ from app.answer.session import load_session, merge_facts
 from app.handoff.service import CaseInput, create_case
 from app.knowledge.embeddings import Embedder
 from app.knowledge.search import KnowledgeIndex, SearchHit
+from app.insights.models import QuestionSample, mask_sample
 from app.llm.base import LLMProvider
+from app.llm.usage import collect_usage, current_usage, summarize_usage
 from app.rules.brackets import BracketTable, select_table
 from app.shield.normalize import to_ascii_digits
 from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
@@ -183,6 +185,11 @@ def _engine_parts(ev: RuleEvaluation, lang: str, explanations: dict[str, str]) -
 # ---------------------------------------------------------------- main entry
 
 def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) -> Answer:
+    with collect_usage():  # tokens per request, stored on the insight event (no text)
+        return _handle_ask(db, req, deps, as_of, now)
+
+
+def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) -> Answer:
     started = time.perf_counter()
     session = load_session(db, req.session_id, now)
 
@@ -216,6 +223,7 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
 
     ctx = _Ctx(db, session, deps, lang, input_lang, und, findings, degraded, started, facts, asked, now)
     ctx.input_mode = req.input_source
+    ctx.clean = clean
 
     # A bare amount typed in reply to a pending range question ("240,000") is an answer attempt, not an
     # off-topic message: ask again with the options. The amount is never mapped to a range (legal limits).
@@ -301,7 +309,7 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
             return ctx.finish(Answer(status="clarify", language=lang, summary=q.text, clarifying_question=q,
                                      suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
                                      disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals]),
-                              gate="clarify_fact", topics=picked, hits=hits)
+                              gate="clarify_fact", topics=picked, hits=hits, evals=evals)
 
     # 7–8. compose + validate (or template)
     summary, explanations, validator_fallback = _compose_validated(ctx, primary, strong_hits, clean or query, lang)
@@ -322,7 +330,8 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
                     suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
                     disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals],
                     offer_estimator=estimator_ready)
-    return ctx.finish(answer, gate="answered", topics=picked, hits=hits, validator_fallback=validator_fallback)
+    return ctx.finish(answer, gate="answered", topics=picked, hits=hits, validator_fallback=validator_fallback,
+                      evals=evals)
 
 
 def _compose_validated(ctx: "_Ctx", ev: RuleEvaluation, hits: list[SearchHit], question: str,
@@ -334,6 +343,14 @@ def _compose_validated(ctx: "_Ctx", ev: RuleEvaluation, hits: list[SearchHit], q
     return summary, explanations, fallback
 
 
+# Gates whose (shielded, digit-masked) question is kept as a sample for the dashboard clusters.
+SAMPLE_GATES = ("answered", "clarify_fact", "no_match", "handoff", "out_of_scope")
+
+
+def condition_results(evals: list[RuleEvaluation] | None) -> list[list[str]]:
+    return [[ev.rule_id, c.id, c.result.value] for ev in (evals or []) for c in ev.conditions]
+
+
 class _Ctx:
     def __init__(self, db: Session, session: ChatSession, deps: Deps, lang: str, input_lang: str,
                  und: Understanding, findings, degraded: bool, started: float, facts: dict, asked: list,
@@ -342,13 +359,15 @@ class _Ctx:
         self.und, self.findings, self.degraded, self.started = und, findings, degraded, started
         self.facts, self.asked, self.now = facts, asked, now
         self.input_mode = "text"
+        self.clean = ""
 
     def evals_for(self, by_topic: dict[str, list[Rule]], topics: list[TopicInfo], as_of: date) -> list[RuleEvaluation]:
         ids = [r.id for t in topics for r in by_topic.get(t.topic, [])]
         return evaluate(self.deps.registry.rules, {}, as_of, rule_ids=ids).results if ids else []
 
     def finish(self, answer: Answer, gate: str, topics: list[str], hits: list[SearchHit] | None = None,
-               keep_failures: bool = False, validator_fallback: bool = False) -> Answer:
+               keep_failures: bool = False, validator_fallback: bool = False,
+               evals: list[RuleEvaluation] | None = None) -> Answer:
         s = self.session
         s.facts = self.facts
         s.asked_facts = self.asked
@@ -364,13 +383,20 @@ class _Ctx:
         answer.degraded_mode = self.degraded
         answer.redaction_notice = redaction_notice(self.findings, self.lang)
         top = max((h.vector_score for h in hits), default=None) if hits else None
-        self.db.add(InsightEvent(
+        event = InsightEvent(
             intent=self.und.intent, language=self.lang, input_language=self.input_lang, status=answer.status,
             gate=gate, topics=topics, rule_ids=answer.rule_ids,
             redacted_types=sorted({f.type for f in self.findings}), degraded=self.degraded,
             validator_fallback=validator_fallback, understanding_source=self.und.source,
             retrieval_top_score=int(top * 1000) if top is not None else None,
             latency_ms=int((time.perf_counter() - self.started) * 1000), input_mode=self.input_mode,
-        ))
+            condition_results=condition_results(evals) if gate == "answered" else [],
+            llm_usage=summarize_usage(current_usage()),
+        )
+        self.db.add(event)
+        if self.clean.strip() and gate in SAMPLE_GATES and self.input_mode in ("text", "voice"):
+            self.db.flush()
+            self.db.add(QuestionSample(event_id=event.id, text_masked=mask_sample(self.clean), language=self.lang,
+                                       intent=self.und.intent, gate=gate, topics=list(topics)))
         self.db.commit()
         return answer

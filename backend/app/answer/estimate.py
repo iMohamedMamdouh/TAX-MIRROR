@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from app.answer import templates as tpl
 from app.answer.models import InsightEvent
+from app.llm.usage import collect_usage, current_usage, summarize_usage
 from app.answer.orchestrator import Deps, _clarify_question, _engine_parts
 from app.answer.schema import DISCLAIMER, ESTIMATE_NOTICE, Answer, CitationOut, EstimateOut
 from app.answer.session import load_session, merge_facts
@@ -125,6 +126,11 @@ def _failed_labels(r: EstimateResult, lang: str, results: set[str]) -> str:
 
 def handle_estimate(db, req: EstimateIn, deps: Deps, as_of: date, now: datetime) -> Answer:
     """Raises app.rules.estimator.TurnoverError on bad input (the API turns it into 422 without the value)."""
+    with collect_usage():
+        return _handle_estimate(db, req, deps, as_of, now)
+
+
+def _handle_estimate(db, req: EstimateIn, deps: Deps, as_of: date, now: datetime) -> Answer:
     started = time.perf_counter()
     turnover = parse_turnover(req.annual_turnover)  # in memory only
 
@@ -208,6 +214,7 @@ def handle_estimate(db, req: EstimateIn, deps: Deps, as_of: date, now: datetime)
         gate=f"estimate_{r.status.value}", topics=[], rule_ids=answer.rule_ids, redacted_types=[],
         degraded=degraded, validator_fallback=validator_fallback, understanding_source="form",
         retrieval_top_score=None, latency_ms=int((time.perf_counter() - started) * 1000), input_mode="form",
+        llm_usage=summarize_usage(current_usage()),  # tokens only; the turnover is never part of an event
     ))
     db.commit()
     return answer

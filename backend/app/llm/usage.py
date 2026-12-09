@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextvars
 import logging
 import threading
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
@@ -26,8 +28,39 @@ class UsageRecord:
     at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+_request_bucket: contextvars.ContextVar[list | None] = contextvars.ContextVar("llm_usage_bucket", default=None)
+
+
+@contextmanager
+def collect_usage():
+    """Collect the usage records made inside this block (one user request) so they can be stored with its
+    anonymized insight event. Tokens, model and latency only."""
+    bucket: list[UsageRecord] = []
+    token = _request_bucket.set(bucket)
+    try:
+        yield bucket
+    finally:
+        _request_bucket.reset(token)
+
+
+def current_usage() -> list[UsageRecord]:
+    return list(_request_bucket.get() or [])
+
+
+def summarize_usage(records: list[UsageRecord]) -> dict[str, list[int]]:
+    """{model: [calls, input_tokens, output_tokens, failed_calls]}"""
+    out: dict[str, list[int]] = {}
+    for r in records:
+        row = out.setdefault(r.model, [0, 0, 0, 0])
+        row[0] += 1
+        row[1] += r.input_tokens
+        row[2] += r.output_tokens
+        row[3] += 0 if r.ok else 1
+    return out
+
+
 class UsageRecorder:
-    """In-memory ring buffer + structured log line. A DB sink is added in phase 9."""
+    """In-memory ring buffer + structured log line. Per-request totals are stored on insight events."""
 
     def __init__(self, maxlen: int = 5000):
         self._buf: deque[UsageRecord] = deque(maxlen=maxlen)
@@ -36,6 +69,9 @@ class UsageRecorder:
     def record(self, rec: UsageRecord) -> None:
         with self._lock:
             self._buf.append(rec)
+        bucket = _request_bucket.get()
+        if bucket is not None:
+            bucket.append(rec)
         log.info("llm_usage %s", asdict(rec))
 
     def records(self) -> list[UsageRecord]:

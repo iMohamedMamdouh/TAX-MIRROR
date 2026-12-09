@@ -28,7 +28,7 @@
 | Privacy / terms pages | ⏳ phase 7 | |
 | Handoff cases | ✅ done | Created by the pipeline (2 failed matches) or on the user's request; summary from structured data + shielded question (LLM fixed 4-line template, number-checked, else deterministic template); reply shown in the same browser (session id stored hashed) |
 | Staff console `/staff` | ✅ done | Email/password (scrypt), JWT with roles staff/reviewer/admin, admin seeded from env; inbox with filters + 5 s refresh, quick search (simplified ↔ original text), case checklist (live engine), cited reply template (copy), ratings → reviewer queue, user management |
-| Dashboard + operations/cost panel | ⏳ phase 9 | usage records already captured in memory |
+| Dashboard + operations/cost panel | ✅ implemented, tested | `/dashboard`: KPIs, trend, language/channel split, top-10 question groups (embedding clusters, general paraphrase, never raw text), uncovered topics, friction conditions; min group 5; synthetic seed labelled «بيانات تجريبية». Admin ops panel: requests/day, tokens/answer, cost per 1000 (needs `LLM_PRICES`), degraded %, p95, estimator count |
 | Rule update workflow | ⏳ phase 10 | |
 | PDF report, .ics, widget, letter decoder | ⏳ phase 11 | |
 | Evaluation harness | ⏳ phase 12 | golden set seeded with placeholder rows |

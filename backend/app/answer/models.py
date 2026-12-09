@@ -47,4 +47,9 @@ class InsightEvent(Base):
     retrieval_top_score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # x1000
     latency_ms: Mapped[int] = mapped_column(Integer, default=0)
     input_mode: Mapped[str] = mapped_column(String(10), default="text")  # text | voice | document | form
+    # Final answers only: [[rule_id, condition_id, result], ...] — the "ambiguity radar" (no facts, no text).
+    condition_results: Mapped[list] = mapped_column(JSONType, default=list)
+    # {model: [calls, input_tokens, output_tokens, failed_calls]} for this request — cost tracking, no text.
+    llm_usage: Mapped[dict] = mapped_column(JSONType, default=dict)
+    synthetic: Mapped[bool] = mapped_column(Boolean, default=False, index=True)  # seed data, labelled in the UI
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)

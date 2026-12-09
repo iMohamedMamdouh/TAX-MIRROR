@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { api, getToken, login, onUnauthorized, ROLE_LABEL, roleAtLeast, setToken, type StaffUser } from './api'
 import { Checklist } from './Checklist'
 import { Inbox } from './Inbox'
@@ -7,7 +7,10 @@ import { Search } from './Search'
 import { btnPrimary, ErrorNote, input } from './ui'
 import { Users } from './Users'
 
-type Tab = 'inbox' | 'search' | 'checklist' | 'reviews' | 'users'
+// Recharts is heavy: only load it when the dashboard tab opens.
+const Dashboard = lazy(() => import('./Dashboard'))
+
+type Tab = 'inbox' | 'search' | 'checklist' | 'reviews' | 'users' | 'dashboard'
 
 function Login({ onDone }: { onDone: (u: StaffUser) => void }) {
   const [email, setEmail] = useState('')
@@ -44,10 +47,10 @@ function Login({ onDone }: { onDone: (u: StaffUser) => void }) {
   )
 }
 
-export default function StaffApp() {
+export default function StaffApp({ initialTab = 'inbox' }: { initialTab?: Tab }) {
   const [user, setUser] = useState<StaffUser | null>(null)
   const [checking, setChecking] = useState(() => getToken() !== null)
-  const [tab, setTab] = useState<Tab>('inbox')
+  const [tab, setTab] = useState<Tab>(initialTab)
 
   useEffect(() => {
     document.documentElement.lang = 'ar'
@@ -64,6 +67,7 @@ export default function StaffApp() {
   const logout = () => { setToken(null); setUser(null) }
 
   const tabs: { id: Tab; label: string; show: boolean }[] = user ? [
+    { id: 'dashboard', label: 'لوحة المؤشرات', show: true },
     { id: 'inbox', label: 'الطلبات الواردة', show: true },
     { id: 'search', label: 'بحث سريع', show: true },
     { id: 'checklist', label: 'فحص الحالة وقالب الرد', show: true },
@@ -102,6 +106,7 @@ export default function StaffApp() {
           : tab === 'search' ? <Search />
           : tab === 'checklist' ? <Checklist />
           : tab === 'reviews' ? <Reviews />
+          : tab === 'dashboard' ? <Suspense fallback={<p className="text-sm text-slate-600">…</p>}><Dashboard role={user.role} /></Suspense>
           : <Users me={user} />}
       </main>
     </div>

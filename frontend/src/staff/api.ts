@@ -129,3 +129,38 @@ export const ROLE_LABEL: Record<Role, string> = { staff: 'موظف', reviewer: '
 
 export const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+
+// ---------------------------------------------------------------- dashboard (anonymized aggregates only)
+export interface Bucket { key: string; count: number }
+export interface Split { buckets: Bucket[]; hidden: number }
+export interface DayRow {
+  day: string; total: number; answered: number | null; clarify: number | null; handoff: number | null
+  out_of_scope: number | null; synthetic: boolean
+}
+export interface QuestionGroup {
+  label: string; label_source: 'llm' | 'keywords' | 'topic'; count: number; share_pct: number; topics: string[]
+  intent: string; keywords: string[]; synthetic: boolean
+}
+export interface FrictionPoint {
+  rule_id: string; rule_title: string; condition_id: string; condition_label: string; evaluated: number
+  unknown: number; not_met: number; needs_review: number; friction_pct: number; synthetic: boolean
+}
+export interface Dashboard {
+  window_days: number; since: string; min_group: number; synthetic_events: number; real_events: number
+  kpis: { total_questions: number; answered_pct: number; clarify_pct: number; handoff_pct: number
+    out_of_scope_pct: number; avg_latency_ms: number; estimator_uses: number }
+  trend: DayRow[]; languages: Split; channels: Split
+  top_questions: QuestionGroup[]; uncovered: QuestionGroup[]; friction: FrictionPoint[]
+}
+export interface Ops {
+  window_days: number; requests: number; requests_per_day: Bucket[]; avg_tokens_per_answer: number
+  cost_per_1000_questions_usd: number | null; unpriced_models: string[]; degraded_pct: number
+  validator_fallback_pct: number; llm_error_pct: number; avg_latency_ms: number; p95_latency_ms: number
+  estimator_uses: number; synthetic_events: number
+  models: { model: string; calls: number; failed_calls: number; input_tokens: number; output_tokens: number; cost_usd: number | null }[]
+}
+export const LANGUAGE_LABEL: Record<string, string> = { ar: 'عربي', franco: 'فرانكو', en: 'إنجليزي' }
+export const CHANNEL_LABEL: Record<string, string> = { text: 'نص', voice: 'صوت', document: 'مستند' }
+export const LABEL_SOURCE: Record<QuestionGroup['label_source'], string> = {
+  llm: 'صياغة عامة بالذكاء الاصطناعي', keywords: 'كلمات مشتركة', topic: 'نية + موضوع',
+}

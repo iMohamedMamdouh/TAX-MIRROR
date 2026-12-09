@@ -138,6 +138,23 @@ created at startup. Open `/staff`, sign in, and add staff/reviewer accounts unde
 - Console tabs: inbox (filters, auto-refresh), quick search (plain explanation beside the official text), case
   checklist + cited reply template (copy), review queue for thumbs-down ratings (reviewer), users (admin).
 
+## Dashboard («رادار الغموض»)
+
+Open `/dashboard` (any staff role) or the «لوحة المؤشرات» tab in `/staff`. It is built only from anonymized
+insight events (no text): KPIs, daily trend, language and channel split, the 10 most frequent question groups,
+uncovered topics, and the conditions most often «غير معروف» / «غير مستوفى». Groups are made by clustering the
+shielded, digit-masked question samples with the embedding model; each group shows a general paraphrase (checked:
+no digits, no PII, never a member's own text) or shared keywords. Nothing smaller than `INSIGHT_MIN_GROUP` (5) is
+shown. Admins also see the operations panel: requests/day, tokens per answer, cost per 1000 questions (from
+`LLM_PRICES`), degraded-mode rate, p95 latency, estimator use count (never amounts).
+
+Demo data, clearly labelled «بيانات تجريبية» in the UI and removable at any time:
+
+```bash
+cd backend && .venv/bin/alembic upgrade head && .venv/bin/python -m app.insights.seed
+.venv/bin/python -m app.insights.seed --clear
+```
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

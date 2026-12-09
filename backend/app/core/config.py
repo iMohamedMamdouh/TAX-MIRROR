@@ -83,6 +83,13 @@ class Settings(BaseSettings):
     login_rate_limit_per_minute: int = 10
     handoff_rate_limit_per_minute: int = 5
 
+    # Dashboard (phase 9)
+    insight_min_group: int = 5  # nothing is shown for a group smaller than this
+    insight_sample_retention_days: int = 90
+    insight_cluster_threshold: float = 0.0  # 0 = default for the embedding backend
+    # Per-model prices in USD per million tokens, JSON: {"model-id": [input, output]}. Empty → no cost shown.
+    llm_prices: str = ""
+
     rules_dir: str = "rules_data"
     load_sample_rules: bool = True
 
