@@ -1,0 +1,4 @@
+# Local embedding model (bge-m3). Installed in the Docker image; not needed for unit tests/CI,
+# which use EMBEDDING_BACKEND=hashing. Install CPU-only torch first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers>=3.0

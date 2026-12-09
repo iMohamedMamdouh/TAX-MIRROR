@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
 
     embedding_model: str = "BAAI/bge-m3"
+    # sentence_transformers (bge-m3, local CPU) | hashing (deterministic offline fallback for tests/CI)
+    embedding_backend: str = "sentence_transformers"
+    embedding_preload: bool = True  # load the model once at startup
+    ocr_dpi: int = 300
+    corpus_dir: str = "corpus"
+
+    # Shared secret for /admin/* until staff auth lands (phase 8). Empty => admin endpoints disabled.
+    admin_api_token: str = ""
+    max_upload_mb: int = 15
 
     jwt_secret: str = "dev-only-secret"
     admin_email: str = "admin@example.com"
@@ -63,7 +72,12 @@ class Settings(BaseSettings):
 
     @property
     def corpus_path(self) -> Path:
-        return BACKEND_DIR / "corpus"
+        p = Path(self.corpus_dir)
+        return p if p.is_absolute() else BACKEND_DIR / p
+
+    @property
+    def manifest_path(self) -> Path:
+        return self.corpus_path / "sources.json"
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -12,6 +12,7 @@
 | قراءة الإجابة بصوت (اختياري) | محرك TTS عربي | للشمول وكبار السن |
 | الـ Embeddings | BAAI/bge-m3 محلي | بيدعم العربي ومجاني |
 | OCR | Tesseract (عربي + إنجليزي) + OpenCV | محلي |
+| استخراج نص الـ PDF | Poppler (`pdftotext` و`pdftoppm`) | بيحافظ على ترتيب الأرقام العربية. PyMuPDF كان بيقلبها (2025 → 5202)، ورخصته AGPL |
 | قاعدة البيانات | PostgreSQL 16 + pgvector | |
 | الـ Backend | Python 3.12 + FastAPI | |
 | الـ Frontend | React + TypeScript + Vite + Tailwind | واجهة RTL |

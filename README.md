@@ -52,6 +52,28 @@ curl -s localhost:8000/api/rules/evaluate -H 'content-type: application/json' \
 
 Every rule currently loaded is a `SAMPLE-*` fixture with placeholder values. They are not law.
 
+## Knowledge base (official sources)
+
+The official PDFs live in `backend/corpus/`, listed in `sources.json`.
+
+```bash
+cd backend
+python -m app.knowledge.ingest            # extract, chunk by article, embed, store. Idempotent.
+python -m app.knowledge.ingest --no-ocr   # fast: skip scanned PDFs
+python -m app.knowledge.spans             # check rule source_spans against the corpus
+curl -s 'localhost:8000/api/knowledge/search?q=الاستشارات%20المهنية&k=3'
+```
+
+- Text layer: poppler `pdftotext`. Scanned pages: Tesseract (ara+eng) after OpenCV cleanup.
+  OCR chunks are flagged `numbers_reliable=false`.
+- A human-verified transcript in `corpus/transcripts/<ID>.txt` overrides both.
+- Embeddings: local `BAAI/bge-m3` on CPU, loaded once at startup. Weights are cached in the `models` volume
+  (`HF_HOME`). `EMBEDDING_BACKEND=hashing` is an offline deterministic fallback, used by tests and CI.
+- Search: hybrid. Cosine similarity plus BM25 over normalized Arabic (light stemming), with an exact-phrase
+  bonus. Embeddings are stored in pgvector with an HNSW index.
+- `POST /admin/corpus` (header `X-Admin-Token: $ADMIN_API_TOKEN`) uploads a PDF, HTML or TXT file, updates the
+  manifest, and ingests it immediately with no restart. It is disabled while `ADMIN_API_TOKEN` is empty.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,
@@ -62,7 +84,8 @@ With no model configured the app runs in template-only degraded mode.
 
 ```
 backend/   FastAPI app (app/rules = the Mirror, app/shield = PII shield, app/llm = providers),
-           rules_data/ (facts.json, rules/, simplified_brackets.json, templates/), corpus/ (sources.json), tests/
+           app/knowledge = corpus ingest + hybrid search, rules_data/ (facts.json, rules/,
+           simplified_brackets.json, templates/), corpus/ (official PDFs + sources.json), tests/
 frontend/  React + TS + Vite + Tailwind, RTL-first
 eval/      golden set + evaluation harness (phase 12)
 docs/      status, researcher guide

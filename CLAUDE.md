@@ -89,13 +89,16 @@ Two paths:
   the tax researcher fills them from the official text (`docs/RESEARCHER_GUIDE.md`).
 - Module map (backend/app): `core/` config, db, logging · `rules/` schema, facts, loader, evaluator (pure),
   brackets, service, models · `shield/` normalize (+ Franco detection), redact, image, logging_filter ·
-  `llm/` base, openai_compatible, anthropic_provider, chain, factory, usage.
+  `llm/` base, openai_compatible, anthropic_provider, chain, factory, usage · `knowledge/` manifest, extract
+  (pdftotext → OCR fallback; verified transcripts win), chunk (by article), embeddings (bge-m3 | hashing),
+  models, search (hybrid, in-memory index + pgvector storage), ingest (CLI), spans (source_spans checker).
+- Corpus: OCR text is `numbers_reliable=false` — never take numbers/dates for answers or citations from it.
 - Engine semantics: conditions are `met | not_met | unknown | needs_review`; a missing fact or `"unknown"` is
   never `not_met`. Overall: exclusion met / any not_met → `not_supported`; else needs_review → `needs_review`;
   else unknown → `needs_info`; else `likely_applies` (not a legal decision). Only `published` versions are
   evaluated; alternatives are listed only when the rule or its deadline has expired and only if the
   alternative is effective on `as_of`. Loading fails if a rule uses a fact/value missing from facts.json.
-- Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [ ] 4 RAG ·
+- Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
   [ ] 5 orchestrator · [ ] 5.5 estimator · [ ] 6 voice/OCR · [ ] 7 chat UI · [ ] 8 handoff/staff ·
   [ ] 9 dashboard · [ ] 10 rule updates · [ ] 11 P1 · [ ] 12 eval · [ ] 13 deploy · [ ] 14 TTS (opt) ·
   [ ] 15 LoRA (opt)

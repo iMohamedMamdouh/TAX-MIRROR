@@ -15,9 +15,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests
       - run: pytest -m "not integration"
+        env:
+          EMBEDDING_BACKEND: hashing
 
   frontend:
     runs-on: ubuntu-latest

@@ -11,10 +11,11 @@
 | Franco-Arabic detection | ✅ heuristic | word list + digit-letters; to be measured on the golden set |
 | PII shield (images) | ✅ helper implemented | needs OCR word boxes (phase 6) |
 | Log scrubbing | ✅ implemented | filter on every handler |
-| DB schema (rules, evaluations, audit_log) | ✅ migration 0001 | verified on PostgreSQL 16 |
+| DB schema | ✅ migrations 0001–0002 | rules, evaluations, audit_log, knowledge_sources, knowledge_chunks (pgvector + HNSW); verified on PostgreSQL 16 |
 | Legal rules & brackets | ⚠️ SAMPLE only | placeholders; real values await the tax researcher |
-| Sources manifest | 🟡 15 entries | URLs only where given in the project docs; rest to collect |
-| RAG / knowledge | ⏳ phase 4 | |
+| Sources manifest + corpus | ✅ 21 official PDFs + 3 web snapshots | from eta.gov.eg / mof.gov.eg, sha256-pinned; 3 announcements still to collect; effective dates await the researcher |
+| RAG / knowledge (`app/knowledge/`) | ✅ implemented, tested | article-aware chunking, bge-m3 + BM25 hybrid search, pgvector (verified on PG16), admin upload + live ingest, source_spans checker |
+| OCR of scanned sources | 🟡 words good, numbers unreliable | OCR chunks flagged `numbers_reliable=false`; verified transcripts override |
 | Conversation (`/api/ask`) | ⏳ phase 5 | |
 | Estimator | ⏳ phase 5.5 | |
 | Voice / OCR | ⏳ phase 6 | |
