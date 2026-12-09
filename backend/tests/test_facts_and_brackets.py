@@ -126,7 +126,29 @@ def test_select_table_by_date_and_status():
     assert select_table([v1], date(2026, 6, 1)) is None
 
 
-def test_sources_manifest_has_15_entries():
+REQUIRED_SOURCES = {
+    "LAW-6-2025", "DECREE-420-2025", "LAW-5-2025", "ANN-TEMP-TAX-CARD", "ANN-WHITELIST",
+    "LAW-148-2026", "LAW-149-2026", "LAW-150-2026", "LAW-151-2026", "LAW-152-2026",
+    "LAW-153-2026", "ETA-INCENTIVES-PAGE", "ETA-FAQ", "ETA-NEWS-PROCEDURES-AMENDMENTS",
+    "MOF-SECOND-PACKAGE",
+}
+
+
+def test_sources_manifest_lists_required_sources_once():
     data = json.loads((BACKEND_DIR / "corpus" / "sources.json").read_text(encoding="utf-8"))
     ids = [s["id"] for s in data["sources"]]
-    assert len(ids) == 15 == len(set(ids))
+    assert len(ids) == len(set(ids))
+    assert REQUIRED_SOURCES <= set(ids)
+
+
+def test_collected_sources_match_their_files():
+    import hashlib
+
+    corpus = BACKEND_DIR / "corpus"
+    data = json.loads((corpus / "sources.json").read_text(encoding="utf-8"))
+    for s in data["sources"]:
+        if s["status"] in ("collected", "reviewed"):
+            path = corpus / s["file"]
+            assert path.is_file(), s["id"]
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == s["sha256"], s["id"]
+            assert s["url"] and s["accessed_date"], s["id"]
