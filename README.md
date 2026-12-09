@@ -23,6 +23,14 @@ docker compose up --build
 
 ## Run without Docker
 
+After the one-time setup below (venv, `backend/.env`, `npm install`), one command starts both parts.
+Press Ctrl+C to stop them:
+
+```bash
+./start.sh
+```
+
+
 Backend (Python 3.12+):
 
 ```bash

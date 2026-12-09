@@ -29,6 +29,8 @@ T = {
                         "ومواعيدها، وتقديم تقدير استرشادي للنظام المبسط فقط. لتقديم الإقرارات أو السداد أو "
                         "الاستعلام عن ملفك يُرجى استخدام البوابة الإلكترونية لمصلحة الضرائب أو زيارة المأمورية المختصة.",
         "no_match": "عذرًا، لم أجد في المصادر الرسمية المتاحة لدي ما يجيب عن سؤالك بدقة. هل سؤالك عن أحد هذه الموضوعات؟",
+        "pick_option": "لا أحتاج رقمًا دقيقًا هنا، ولا أحوّل الأرقام إلى شرائح بنفسي حتى لا أخطئ في حدود القانون. "
+                       "اختر من فضلك الخيار الأقرب لحالتك، أو «لا أعرف»:",
         "handoff": "عذرًا، لم أتمكن من الإجابة بدقة. أرسلتُ ملخصًا لسؤالك إلى موظف مختص دون أي بيانات شخصية، "
                    "وسيظهر رده في هذه الصفحة عند توفره.",
         "estimate_prompt": "للحصول على تقدير استرشادي لضريبة النظام المبسط، أدخل حجم أعمالك السنوي بالجنيه في خانة "
@@ -80,6 +82,8 @@ T = {
                         "filing, payment or your own file, please use the Tax Authority's portal or your tax office.",
         "no_match": "Sorry, I could not find an answer in the official sources I have. Is your question about one "
                     "of these topics?",
+        "pick_option": "I don't need an exact number here, and I don't convert numbers into ranges myself so I don't "
+                       "get the legal limits wrong. Please choose the option closest to your case, or \"I don't know\":",
         "handoff": "Sorry, I could not answer this precisely. I sent a summary of your question, without any personal "
                    "data, to a specialist; their reply will appear on this page when available.",
         "estimate_prompt": "For an indicative simplified-regime tax estimate, enter your annual turnover in EGP in "

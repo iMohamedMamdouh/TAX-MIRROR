@@ -16,6 +16,7 @@ templates (degraded_mode=true).
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -42,6 +43,7 @@ from app.knowledge.embeddings import Embedder
 from app.knowledge.search import KnowledgeIndex, SearchHit
 from app.llm.base import LLMProvider
 from app.rules.brackets import BracketTable, select_table
+from app.shield.normalize import to_ascii_digits
 from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
 from app.rules.facts import FactVocabulary
 from app.rules.loader import RuleRegistry
@@ -99,6 +101,26 @@ def _rules_from_hits(hits: list[SearchHit], by_topic: dict[str, list[Rule]], min
     """Topics whose rules cite (source_spans) a strongly retrieved source."""
     strong = {h.source_id for h in hits if h.phrase_match or h.vector_score >= min_score}
     return [t for t, rules in by_topic.items() if any(s.source_id in strong for r in rules for s in r.source_spans)]
+
+
+_AMOUNT_WORDS = {"جنيه", "ج", "جم", "ج.م", "الف", "ألف", "الاف", "آلاف", "مليون", "مليار", "حوالي", "تقريبا",
+                 "تقريبًا", "في", "حدود", "egp", "le", "k", "about", "around", "approx", "approximately", "pounds"}
+
+
+def looks_like_bare_amount(text: str) -> bool:
+    """True for a reply that is just an amount ("240,000", "حوالي ٢٤٠ ألف جنيه", "about 240k")."""
+    norm = to_ascii_digits(text or "").strip().lower()
+    if not re.search(r"\d", norm):
+        return False
+    words = re.sub(r"\d+(?:[.,]\d+)*", " ", norm).split()
+    return all(w.strip("؟?.!,،") in _AMOUNT_WORDS or not w.strip("؟?.!,،") for w in words) and len(words) <= 4
+
+
+def _pending_fact(session) -> str | None:
+    """The last fact we asked about and still have no value for."""
+    asked = list(session.asked_facts or [])
+    known = session.facts or {}
+    return asked[-1] if asked and asked[-1] not in known else None
 
 
 def _clarify_question(fact_id: str, vocab: FactVocabulary, lang: str) -> ClarifyingQuestion | None:
@@ -194,6 +216,19 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
 
     ctx = _Ctx(db, session, deps, lang, input_lang, und, findings, degraded, started, facts, asked, now)
     ctx.input_mode = req.input_source
+
+    # A bare amount typed in reply to a pending range question ("240,000") is an answer attempt, not an
+    # off-topic message: ask again with the options. The amount is never mapped to a range (legal limits).
+    pending = _pending_fact(session)
+    if pending and req.answer is None and pending not in new_facts and looks_like_bare_amount(clean):
+        q = _clarify_question(pending, deps.vocab, lang)
+        if q is not None:
+            return ctx.finish(Answer(status="clarify", language=lang, summary=f"{tpl.tr(lang, 'pick_option')} {q.text}",
+                                     clarifying_question=q,
+                                     suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                         lang, "conditions"),
+                                     disclaimer=DISCLAIMER[lang]), gate="clarify_repeat",
+                              topics=list(session.topics or []))
 
     if und.intent == "greeting" and not picked:
         return ctx.finish(Answer(status="answered", language=lang, summary=tpl.tr(lang, "greeting"),

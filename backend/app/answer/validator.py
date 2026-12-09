@@ -49,3 +49,22 @@ def find_violations(texts: list[str], allowed: set[str]) -> list[str]:
             if m.group(0) not in allowed:
                 bad.append(m.group(0))
     return bad
+
+
+# Engine internals that must never reach the user: condition ids (C1), status/result codes, field names.
+_INTERNAL_CODES = ("not_met", "needs_review", "needs_info", "likely_applies", "not_supported", "is_exclusion",
+                   "missing_information", "engine_result", "official_explanation", "rule_title", "effective_to")
+_CONDITION_ID = re.compile(r"(?<![A-Za-z0-9])[CE]\d{1,2}(?![A-Za-z0-9])")
+_AR_LEAK = re.compile(r"\b(?:met|unknown|result|status)\b", re.I)
+
+
+def find_internal_terms(texts: list[str], lang: str) -> list[str]:
+    """Internal ids/codes in the model's text. In Arabic text any of met/unknown/result/status is a leak."""
+    bad: list[str] = []
+    for t in texts:
+        low = t.lower()
+        bad += [c for c in _INTERNAL_CODES if c in low]
+        bad += _CONDITION_ID.findall(t)
+        if lang != "en":
+            bad += [m.group(0) for m in _AR_LEAK.finditer(t)]
+    return list(dict.fromkeys(bad))

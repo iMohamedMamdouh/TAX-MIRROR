@@ -404,3 +404,62 @@ def test_real_llm_end_to_end(db):
     a = ask(db, deps(llm), "انا عندي ورشة نجارة صغيرة ومش متسجل، ينفع أستفيد من النظام المبسط؟")
     assert_contract(a)
     assert a.status in ("clarify", "answered")
+
+
+# ---------------------------------------------------------------- amount typed instead of choosing a range
+
+@pytest.mark.parametrize("text", ["240,000", "٢٤٠٠٠٠", "حوالي 240 ألف جنيه", "about 240k", "1.5 مليون"])
+def test_bare_amount_detection(text):
+    from app.answer.orchestrator import looks_like_bare_amount
+
+    assert looks_like_bare_amount(text)
+
+
+@pytest.mark.parametrize("text", ["عندي ورشة", "عندي 3 عمال في الورشة", "", "ورشتي فاتحة من 2024 وعايز اعرف"])
+def test_not_a_bare_amount(text):
+    from app.answer.orchestrator import looks_like_bare_amount
+
+    assert not looks_like_bare_amount(text)
+
+
+def test_amount_reply_to_range_question_asks_again(db):
+    # The understanding step reads "240,000" as off-topic; the pending range question is asked again instead,
+    # and the amount is never turned into a range or stored.
+    def und(user):
+        if "240" in user:
+            return LLMUnderstanding(intent="out_of_scope")
+        return sme_understanding(user)
+
+    llm = FakeLLM(understand_fn=und)
+    first = ask(db, deps(llm), "عندي ورشة نجارة صغيرة، فيه تسهيلات ليا؟")
+    assert first.status == "clarify" and first.clarifying_question.fact == "annual_revenue_range"
+    second = ask(db, deps(llm), "240,000", session_id=first.session_id)
+    assert second.status == "clarify"
+    assert second.clarifying_question.fact == "annual_revenue_range"
+    assert second.summary.startswith("لا أحتاج رقمًا دقيقًا")
+    assert_contract(second)
+    stored = db.get(ChatSession, first.session_id).facts
+    assert "annual_revenue_range" not in stored and "240" not in str(stored)
+    third = ask(db, deps(llm), session_id=first.session_id,
+                answer={"fact": "annual_revenue_range", "value": "below_simplified_ceiling"})
+    assert third.status == "answered"
+
+
+def test_composer_internal_codes_are_rewritten(db):
+    llm = FakeLLM(understand_fn=deadline_understanding, compose_outputs=[
+        ComposedAnswer(summary="الشرط C2 متحقق (result met) والشرط الآخر unknown."),
+        ComposedAnswer(summary="تبدو الشروط متحققة، ومتبقٍ 394 يومًا."),
+    ])
+    a = ask(db, deps(llm), "آخر ميعاد التسوية؟")
+    assert a.summary == "تبدو الشروط متحققة، ومتبقٍ 394 يومًا."
+    retry = [p for p in llm.prompts if "<engine_result>" in p][1]
+    assert "internal ids or codes" in retry and "C2" in retry
+
+
+def test_internal_terms_units():
+    from app.answer.validator import find_internal_terms
+
+    assert find_internal_terms(["الشرط C2 (result met)"], "ar") == ["C2", "result", "met"]
+    assert find_internal_terms(["الحالة needs_info"], "ar") == ["needs_info"]
+    assert find_internal_terms(["The conditions appear to be met."], "en") == []
+    assert find_internal_terms(["تبدو الشروط متحققة."], "ar") == []
