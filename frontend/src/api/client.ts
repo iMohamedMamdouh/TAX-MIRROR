@@ -1,0 +1,94 @@
+import type { Answer, InputSource, Lang } from './types'
+
+/** Error with a server-provided, user-safe message (never contains what the user sent). */
+export class ApiError extends Error {
+  status: number
+  code: string
+  messages: Partial<Record<Lang, string>>
+  constructor(status: number, code: string, messages: Partial<Record<Lang, string>> = {}) {
+    super(code)
+    this.status = status
+    this.code = code
+    this.messages = messages
+  }
+}
+
+async function parse(res: Response): Promise<Answer> {
+  if (res.ok) return (await res.json()) as Answer
+  let code = `http_${res.status}`
+  let messages: Partial<Record<Lang, string>> = {}
+  try {
+    const body = await res.json()
+    const d = body?.detail
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
+      code = d.code ?? code
+      messages = { ar: d.message_ar, en: d.message_en }
+    }
+  } catch {
+    /* non-JSON error body */
+  }
+  throw new ApiError(res.status, code, messages)
+}
+
+async function post(url: string, init: RequestInit): Promise<Answer> {
+  let res: Response
+  try {
+    res = await fetch(url, init)
+  } catch {
+    throw new ApiError(0, 'network')
+  }
+  return parse(res)
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export function ask(params: {
+  sessionId: string | null
+  text?: string
+  answer?: { fact: string; value: string | boolean }
+  inputSource?: InputSource
+  lang?: Lang
+}): Promise<Answer> {
+  return post('/api/ask', json({
+    session_id: params.sessionId,
+    text: params.text ?? '',
+    answer: params.answer ?? null,
+    input_source: params.inputSource ?? 'text',
+    lang: params.lang ?? null,
+  }))
+}
+
+/** The exact turnover goes only to this endpoint; the server never stores or logs it. */
+export function estimate(params: {
+  sessionId: string | null
+  annualTurnover: string
+  lang: Lang
+  facts?: Record<string, string | boolean>
+}): Promise<Answer> {
+  return post('/api/estimate', json({
+    session_id: params.sessionId,
+    annual_turnover: params.annualTurnover,
+    lang: params.lang,
+    facts: params.facts ?? {},
+  }))
+}
+
+function upload(url: string, file: Blob, filename: string, sessionId: string | null, lang: Lang): Promise<Answer> {
+  const form = new FormData()
+  form.append('file', file, filename)
+  if (sessionId) form.append('session_id', sessionId)
+  form.append('lang', lang)
+  return post(url, { method: 'POST', body: form })
+}
+
+export const sendVoice = (audio: Blob, sessionId: string | null, lang: Lang) => {
+  const ext = audio.type.includes('ogg') ? 'ogg' : audio.type.includes('mp4') ? 'm4a' : 'webm'
+  return upload('/api/ask/voice', audio, `voice.${ext}`, sessionId, lang)
+}
+
+export const sendDocument = (file: File, sessionId: string | null, lang: Lang) =>
+  upload('/api/ask/document', file, file.name || 'document', sessionId, lang)

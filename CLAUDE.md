@@ -101,6 +101,10 @@ Two paths:
   `media/` validate (MIME + magic bytes, header-only image size), tempfiles (0600, deleted in `finally`), stt
   (Whisper API | faster-whisper; no prompt — it gets echoed), ocr (deskew, OCR word boxes, shield, masked preview)
   · `core/ratelimit` (in-memory, hashed client keys).
+- Frontend (frontend/src): `api/` typed client · `i18n/strings.ts` (ar/en) · `chat/` Chat, InputBar (text, mic,
+  file/camera), ConfirmCard, AnswerCard, EstimatorCard (turnover kept only in component state / one request) ·
+  `pages/Legal.tsx` (/privacy, /terms) · brand assets in `public/` (logo.svg, logo-light.svg, favicon, icons;
+  source PDF in `docs/brand/`). Backend sets `offer_estimator` so the UI never guesses from text.
 - Brackets: each table states `method` (whole_turnover|marginal), `boundary` (upper_inclusive|lower_inclusive)
   and `eligibility_rule_ids` — all legal facts from the reviewer. No eligibility rule → no estimate. Acceptance
   cases: `rules_data/estimator_reference.json` (a published real table needs ≥10 reviewed cases or tests fail).
@@ -111,6 +115,6 @@ Two paths:
   evaluated; alternatives are listed only when the rule or its deadline has expired and only if the
   alternative is effective on `as_of`. Loading fails if a rule uses a fact/value missing from facts.json.
 - Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
-  [x] 5 orchestrator · [x] 5.5 estimator · [x] 6 voice/OCR · [ ] 7 chat UI · [ ] 8 handoff/staff ·
+  [x] 5 orchestrator · [x] 5.5 estimator · [x] 6 voice/OCR · [x] 7 chat UI · [ ] 8 handoff/staff ·
   [ ] 9 dashboard · [ ] 10 rule updates · [ ] 11 P1 · [ ] 12 eval · [ ] 13 deploy · [ ] 14 TTS (opt) ·
   [ ] 15 LoRA (opt)

@@ -243,10 +243,13 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
 
     # A tax calculation for a non-simplified regime is refused, not clarified (organizer rule).
     other_regime_estimate = und.intent == "estimate_tax" and primary.regime != "simplified"
+    # The estimator asks its own eligibility questions and takes the exact turnover, so no range question here.
+    estimator_ready = (und.intent == "estimate_tax" and not other_regime_estimate
+                       and select_table(deps.brackets, as_of) is not None)
 
     # 3. one clarifying question for the first missing fact not asked before
     if (primary.status is OverallStatus.needs_info and not (primary.expired or primary.deadline.expired)
-            and not other_regime_estimate):
+            and not other_regime_estimate and not estimator_ready):
         for fid in primary.missing_facts:
             if fid in asked or facts.get(fid) == "unknown":
                 continue
@@ -276,7 +279,8 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
                            if c not in parts["citations"]]
     answer = Answer(status="answered", language=lang, summary=summary, **parts,
                     suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
-                    disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals])
+                    disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals],
+                    offer_estimator=estimator_ready)
     return ctx.finish(answer, gate="answered", topics=picked, hits=hits, validator_fallback=validator_fallback)
 
 

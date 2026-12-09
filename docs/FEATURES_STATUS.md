@@ -20,7 +20,10 @@
 | Estimator (`/api/estimate`) | ✅ implemented, tested | deterministic Decimal math, eligibility via the rules engine, version by date; turnover never stored/logged/sent to the LLM. ⚠️ runs on SAMPLE brackets until the reviewer fills Law 6/2025 + the 10-case manual table |
 | Voice (`/api/ask/voice`) | ✅ implemented, tested | Whisper API (Groq/OpenAI/self-hosted) or local faster-whisper; transcript shielded → confirm → `/api/ask`; loop/no-speech warnings. ⚠️ Egyptian-Arabic accuracy not yet measured on real voice notes (needs recordings) |
 | Documents (`/api/ask/document`) | ✅ implemented, tested | photo/PDF → deskew + OCR (ara+eng) → shielded text + masked preview → confirm → `/api/ask`; originals never kept; MIME + magic-byte checks, size/page/pixel limits, rate limit |
-| Chat UI | 🟡 placeholder page | RTL, AR/EN toggle, health check |
+| Chat UI | ✅ done | RTL-first, AR/EN toggle, mobile-first; text, voice (MediaRecorder → transcript confirm), file/camera (masked preview → text confirm); conditions chips, deadline badge, alternatives, citations, clarify options, 3 suggestions, handoff card, degraded and redaction banners |
+| Estimator card | ✅ done | Numeric turnover field (Arabic or Latin digits), not saved; bracket, rate, amount, citation, non-binding notice |
+| Privacy / terms pages | ✅ done | `/privacy`, `/terms`, linked in footer and welcome card |
+| Brand / logo | ✅ done | SVG logo from the brand PDF; favicon, apple-touch and PWA icons, web manifest |
 | Privacy / terms pages | ⏳ phase 7 | |
 | Staff console, handoff | ⏳ phase 8 | |
 | Dashboard + operations/cost panel | ⏳ phase 9 | usage records already captured in memory |

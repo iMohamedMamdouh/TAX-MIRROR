@@ -113,6 +113,12 @@ with PII boxes blacked out. The user checks and edits the text, then the client 
 pixels, and are rate-limited. Originals are processed in memory or in a private temp file that is deleted at
 once. `STT_MODE=local` runs faster-whisper on the server (`requirements-ml.txt`), so audio never leaves it.
 
+## Chat UI
+
+`cd frontend && npm install && npm run dev` (proxies `/api` to `VITE_BACKEND_URL`, default `http://localhost:8000`).
+The public chat is Arabic RTL with an English toggle and works on phone and desktop. Routes: `/` chat, `/privacy`, `/terms`.
+Without an LLM the UI shows a subtle "simplified mode" banner and answers come from engine templates.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

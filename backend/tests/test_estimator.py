@@ -415,13 +415,21 @@ def test_ask_estimate_intent_points_to_estimator(db):
         facts=[{"fact": "activity_type", "value": "workshop"},
                {"fact": "annual_revenue_range", "value": "below_simplified_ceiling"}]))
     a = handle_ask(db, AskIn(text="عندي ورشة، هدفع كام ضريبة؟"), deps(llm), as_of=AS_OF, now=NOW)
-    assert a.intent == "estimate_tax" and "خانة الحاسبة" in a.summary
+    assert a.intent == "estimate_tax" and "خانة الحاسبة" in a.summary and a.offer_estimator
+
+
+def test_ask_estimate_intent_skips_range_question(db):
+    llm = FakeLLM(understand_fn=lambda u: LLMUnderstanding(intent="estimate_tax", topics=["sme_simplified"]))
+    a = handle_ask(db, AskIn(text="هدفع كام ضريبة؟"), deps(llm), as_of=AS_OF, now=NOW)
+    assert a.status == "answered" and a.offer_estimator and a.clarifying_question is None
+    b = handle_ask(db, AskIn(text="هدفع كام ضريبة؟"), deps(llm, tables=[]), as_of=AS_OF, now=NOW)
+    assert not b.offer_estimator and b.status == "clarify"  # no table → normal flow asks the range
 
 
 def test_ask_estimate_for_other_regime_refused(db):
     llm = FakeLLM(understand_fn=lambda u: LLMUnderstanding(intent="estimate_tax", topics=["time_limited"]))
     a = handle_ask(db, AskIn(text="هدفع كام في التسوية؟"), deps(llm), as_of=AS_OF, now=NOW)
-    assert "للنظام المبسط فقط" in a.summary
+    assert "للنظام المبسط فقط" in a.summary and not a.offer_estimator
 
 
 # ---------------------------------------------------------------- API
