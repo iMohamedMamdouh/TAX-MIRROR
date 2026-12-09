@@ -31,7 +31,25 @@ T = {
         "no_match": "عذرًا، لم أجد في المصادر الرسمية المتاحة لدي ما يجيب عن سؤالك بدقة. هل سؤالك عن أحد هذه الموضوعات؟",
         "handoff": "عذرًا، لم أتمكن من الإجابة بدقة. يمكنك طلب تحويل سؤالك إلى موظف خدمة المستثمرين بمصلحة الضرائب "
                    "دون إرسال أي بيانات شخصية.",
-        "estimate_pending": "الحاسبة الاسترشادية للنظام المبسط ستتاح هنا قريبًا. يمكنني الآن شرح شروط النظام المبسط.",
+        "estimate_prompt": "للحصول على تقدير استرشادي لضريبة النظام المبسط، أدخل حجم أعمالك السنوي بالجنيه في خانة "
+                           "الحاسبة. الرقم لا يُحفظ ولا يُرسل إلى أي نموذج ذكاء اصطناعي.",
+        "estimate_unavailable": "الحاسبة الاسترشادية غير متاحة حاليًا لأن جدول شرائح النظام المبسط لهذا التاريخ لم "
+                                "يُعتمد بعد من المراجع الضريبي.",
+        "estimate_other_regime": "التقدير الاسترشادي متاح للنظام المبسط فقط، ولا أستطيع حساب الضريبة في الأنظمة "
+                                 "الأخرى. يمكنني شرح الشروط والمستندات والمواعيد.",
+        "est_bracket": "وفقًا لجدول شرائح النظام المبسط ({source}، {article})، يقع حجم أعمالك السنوي في الشريحة "
+                       "{bracket}، وسعرها {rate}.",
+        "est_method_whole": "يُطبَّق سعر الشريحة على كامل حجم الأعمال.",
+        "est_method_marginal": "يُحسب كل جزء من حجم الأعمال بسعر الشريحة التي يقع فيها.",
+        "est_amount": "الضريبة التقديرية: {amount} جنيه.",
+        "est_above_ceiling": "حجم الأعمال الذي أدخلته يتجاوز سقف النظام المبسط ({ceiling} جنيه)، لذلك لا تنطبق "
+                             "الحاسبة الاسترشادية. يخضع هذا الحجم من الأعمال لنظام آخر لا أقدم له حسابًا تفصيليًا.",
+        "est_not_met": "لا يمكن تقديم تقدير لأن شروط النظام المبسط لا تبدو متحققة: {failed}.",
+        "est_expired": "لا يمكن تقديم تقدير لأن العمل بـ«{title}» انتهى في هذا التاريخ.",
+        "est_needs_info": "قبل التقدير نحتاج أن نتأكد من شروط النظام المبسط. {question}",
+        "est_needs_review": "لا يمكن تقديم تقدير الآن لأن بعض شروط النظام المبسط تحتاج مراجعة مختص: {review}.",
+        "est_sample": "(ملاحظة: جدول الشرائح الحالي تجريبي بأرقام وهمية للاختبار وليس من نص القانون.)",
+        "q_estimate": "كم الضريبة التقديرية في النظام المبسط؟",
         "unknown_option": "لا أعرف",
         "other_topic": "موضوع آخر",
         "q_conditions": "ما شروط «{title}»؟",
@@ -64,8 +82,26 @@ T = {
                     "of these topics?",
         "handoff": "Sorry, I could not answer this precisely. You can ask to forward your question to a Tax Authority "
                    "investor-services employee, without sending any personal data.",
-        "estimate_pending": "The simplified-regime estimator will be available here soon. I can explain the "
-                            "simplified regime's conditions now.",
+        "estimate_prompt": "For an indicative simplified-regime tax estimate, enter your annual turnover in EGP in "
+                           "the estimator field. The number is not stored and is never sent to an AI model.",
+        "estimate_unavailable": "The estimator is not available yet: the simplified-regime brackets for this date "
+                                "have not been approved by the tax reviewer.",
+        "estimate_other_regime": "The indicative estimate covers the simplified regime only; I cannot calculate tax "
+                                 "under other regimes. I can explain conditions, documents and deadlines.",
+        "est_bracket": "According to the simplified-regime brackets ({source}, {article}), your annual turnover falls "
+                       "in the bracket {bracket}, at a rate of {rate}.",
+        "est_method_whole": "The bracket's rate applies to the whole turnover.",
+        "est_method_marginal": "Each part of the turnover is taxed at the rate of the bracket it falls in.",
+        "est_amount": "Estimated tax: EGP {amount}.",
+        "est_above_ceiling": "The turnover you entered is above the simplified-regime ceiling (EGP {ceiling}), so "
+                             "the estimator does not apply. That turnover falls under another regime, for which I "
+                             "do not give detailed calculations.",
+        "est_not_met": "No estimate: the simplified regime's conditions do not appear to be met: {failed}.",
+        "est_expired": "No estimate: “{title}” is no longer in force on this date.",
+        "est_needs_info": "Before estimating, we need to check the simplified regime's conditions. {question}",
+        "est_needs_review": "No estimate yet: some simplified-regime conditions need a specialist's review: {review}.",
+        "est_sample": "(Note: the current bracket table is a test table with placeholder numbers, not the law.)",
+        "q_estimate": "How much is the estimated simplified-regime tax?",
         "unknown_option": "I don't know",
         "other_topic": "Something else",
         "q_conditions": "What are the conditions of “{title}”?",

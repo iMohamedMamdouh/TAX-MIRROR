@@ -4,7 +4,7 @@
 |---|---|---|
 | Rules engine (the Mirror) | ✅ implemented, tested | deterministic, versioned, 4-state conditions, deadlines, exclusions, alternatives for expired rules, amended/supersedes links |
 | Fact vocabulary (`facts.json`) | ✅ implemented | rules failing vocabulary validation do not load; `GET /api/facts` |
-| Brackets schema (`simplified_brackets.json`) | ✅ schema + version selection | estimator itself is phase 5.5 |
+| Brackets schema (`simplified_brackets.json`) | ✅ schema + version selection | method, boundary, eligibility rules and rounding declared per table |
 | Rules API (`/api/rules`, `/api/rules/evaluate`) | ✅ implemented | |
 | LLM provider layer (`app/llm/`) | ✅ implemented, tested with mocks | OpenAI-compatible (open-source primary) + Claude fallback; usage records hold no text. Not yet called against a real endpoint |
 | PII shield (text) | ✅ implemented, tested | regex + cue-based names/addresses, Arabic & Franco cues, turnover-amount guards; no NER model yet |
@@ -17,7 +17,7 @@
 | RAG / knowledge (`app/knowledge/`) | ✅ implemented, tested | article-aware chunking, bge-m3 + BM25 hybrid search, pgvector (verified on PG16), admin upload + live ingest, source_spans checker |
 | OCR of scanned sources | 🟡 words good, numbers unreliable | OCR chunks flagged `numbers_reliable=false`; verified transcripts override |
 | Conversation (`/api/ask`) | ✅ implemented, tested with a mocked LLM | shield → understanding → clarify → engine → retrieval → trust gate → composer → number/date validator → template fallback; sessions 2h, no PII; anonymized insight events; degraded mode. Not yet run against a real LLM |
-| Estimator | ⏳ phase 5.5 | |
+| Estimator (`/api/estimate`) | ✅ implemented, tested | deterministic Decimal math, eligibility via the rules engine, version by date; turnover never stored/logged/sent to the LLM. ⚠️ runs on SAMPLE brackets until the reviewer fills Law 6/2025 + the 10-case manual table |
 | Voice / OCR | ⏳ phase 6 | |
 | Chat UI | 🟡 placeholder page | RTL, AR/EN toggle, health check |
 | Privacy / terms pages | ⏳ phase 7 | |

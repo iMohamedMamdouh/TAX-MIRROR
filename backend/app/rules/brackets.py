@@ -1,7 +1,16 @@
 """Versioned simplified-regime brackets (rules_data/simplified_brackets.json).
 
-Schema + loading + version selection only. The estimator (phase 5.5) uses this.
+Schema + loading + version selection. The estimator (app/rules/estimator.py) computes with it.
 All money values are Decimal (given as strings in JSON) — never floats.
+
+How the law applies the rates is a legal fact, so the tax reviewer states it explicitly per table:
+- `method`: "whole_turnover" (the rate of the bracket the turnover falls in applies to the whole turnover)
+  or "marginal" (each slice of turnover is taxed at its own bracket's rate).
+- `boundary`: "upper_inclusive" (a value exactly at a bracket's to_egp belongs to that bracket, and the
+  ceiling itself is inside the regime) or "lower_inclusive" (it belongs to the next bracket; the ceiling
+  itself is outside the regime).
+- `eligibility_rule_ids`: the rules (rules_data/rules) that decide who may use the simplified regime.
+  Without them the estimator refuses to estimate.
 """
 
 from __future__ import annotations
@@ -10,6 +19,7 @@ import json
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -44,6 +54,11 @@ class BracketTable(BaseModel):
     effective_to: date | None = None
     regime_ceiling_egp: Decimal
     basis: str
+    method: Literal["whole_turnover", "marginal"]
+    boundary: Literal["upper_inclusive", "lower_inclusive"]
+    eligibility_rule_ids: list[str] = []
+    # Display rounding of the estimated amount (ROUND_HALF_UP), e.g. "0.01" (piasters) or "1" (pounds).
+    amount_rounding_egp: Decimal = Decimal("0.01")
     brackets: list[Bracket]
     exclusions_ar: list[str] = []
     reviewed_by: str | None = None
@@ -64,6 +79,8 @@ class BracketTable(BaseModel):
                 raise ValueError("brackets must be contiguous (to_egp == next from_egp)")
         if self.brackets[-1].to_egp != self.regime_ceiling_egp:
             raise ValueError("last bracket must end at regime_ceiling_egp")
+        if self.amount_rounding_egp <= 0:
+            raise ValueError("amount_rounding_egp must be positive")
         if self.effective_to and self.effective_to < self.effective_from:
             raise ValueError("effective_to is before effective_from")
         return self

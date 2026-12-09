@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.rules.brackets import BracketTable, load_bracket_tables
 from app.rules.evaluator import EvaluationResult, evaluate
 from app.rules.facts import FactVocabulary, load_facts
 from app.rules.loader import RuleRegistry, load_rules
@@ -27,9 +28,16 @@ def get_registry() -> RuleRegistry:
     return load_rules(s.rules_path, include_samples=s.load_sample_rules, facts=get_facts())
 
 
+@lru_cache
+def get_brackets() -> list[BracketTable]:
+    s = get_settings()
+    return load_bracket_tables(s.brackets_path, include_samples=s.load_sample_rules)
+
+
 def reload_registry() -> RuleRegistry:
     get_facts.cache_clear()
     get_registry.cache_clear()
+    get_brackets.cache_clear()
     return get_registry()
 
 

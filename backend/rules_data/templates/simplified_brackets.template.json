@@ -7,6 +7,10 @@
   "effective_to": null,
   "regime_ceiling_egp": "يُستكمل من النص",
   "basis": "حجم الأعمال السنوي",
+  "method": "whole_turnover أو marginal — من نص القانون",
+  "boundary": "upper_inclusive أو lower_inclusive — من نص القانون",
+  "eligibility_rule_ids": ["رقم قاعدة أهلية النظام المبسط"],
+  "amount_rounding_egp": "0.01",
   "brackets": [
     {"from_egp": "0", "to_egp": "؟", "rate_percent": "؟"}
   ],

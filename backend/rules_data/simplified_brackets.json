@@ -9,6 +9,10 @@
     "effective_to": null,
     "regime_ceiling_egp": "1000000",
     "basis": "حجم الأعمال السنوي",
+    "method": "whole_turnover",
+    "boundary": "upper_inclusive",
+    "eligibility_rule_ids": ["SAMPLE-SME-001"],
+    "amount_rounding_egp": "0.01",
     "brackets": [
       {"from_egp": "0", "to_egp": "250000", "rate_percent": "1"},
       {"from_egp": "250000", "to_egp": "500000", "rate_percent": "2"},

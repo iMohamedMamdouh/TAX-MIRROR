@@ -87,6 +87,7 @@ def table(**over):
         "id": "B", "version": 1, "status": "published",
         "source": {"title": "s", "article": "a", "url": "https://example.invalid"},
         "effective_from": "2025-01-01", "regime_ceiling_egp": "300", "basis": "turnover",
+        "method": "whole_turnover", "boundary": "upper_inclusive",
         "brackets": [{"from_egp": "0", "to_egp": "100", "rate_percent": "1"},
                      {"from_egp": "100", "to_egp": "300", "rate_percent": "2.5"}],
     }

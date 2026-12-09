@@ -17,7 +17,7 @@ templates (degraded_mode=true).
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
@@ -41,6 +41,7 @@ from app.answer.validator import allowed_numbers, find_violations
 from app.knowledge.embeddings import Embedder
 from app.knowledge.search import KnowledgeIndex, SearchHit
 from app.llm.base import LLMError, LLMProvider
+from app.rules.brackets import BracketTable, select_table
 from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
 from app.rules.facts import FactVocabulary
 from app.rules.loader import RuleRegistry
@@ -72,6 +73,7 @@ class Deps:
     vocab: FactVocabulary
     min_retrieval_score: float = 0.5
     retrieval_k: int = 4
+    brackets: list[BracketTable] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------- helpers
@@ -234,8 +236,12 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
     evals = sorted(result.results, key=lambda e: order.get(e.rule_id, 999))
     primary, others = evals[0], evals[1:]
 
+    # A tax calculation for a non-simplified regime is refused, not clarified (organizer rule).
+    other_regime_estimate = und.intent == "estimate_tax" and primary.regime != "simplified"
+
     # 3. one clarifying question for the first missing fact not asked before
-    if primary.status is OverallStatus.needs_info and not (primary.expired or primary.deadline.expired):
+    if (primary.status is OverallStatus.needs_info and not (primary.expired or primary.deadline.expired)
+            and not other_regime_estimate):
         for fid in primary.missing_facts:
             if fid in asked or facts.get(fid) == "unknown":
                 continue
@@ -251,7 +257,14 @@ def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) 
     # 7–8. compose + validate (or template)
     summary, explanations, validator_fallback = _compose_validated(ctx, primary, strong_hits, clean or query, lang)
     if und.intent == "estimate_tax":
-        summary = f"{tpl.tr(lang, 'estimate_pending')} {summary}"
+        # The estimate itself comes from POST /api/estimate (numeric field, never through chat or the LLM).
+        if other_regime_estimate:
+            key = "estimate_other_regime"
+        elif select_table(deps.brackets, as_of) is None:
+            key = "estimate_unavailable"
+        else:
+            key = "estimate_prompt"
+        summary = f"{tpl.tr(lang, key)} {summary}"
 
     parts = _engine_parts(primary, lang, explanations)
     parts["citations"] += [c for c in _source_citations(strong_hits, deps.min_retrieval_score)
@@ -310,6 +323,7 @@ class _Ctx:
             s.failures = 0
         s.updated_at = self.now
         answer.session_id = s.id
+        answer.intent = self.und.intent
         answer.degraded_mode = self.degraded
         answer.redaction_notice = redaction_notice(self.findings, self.lang)
         top = max((h.vector_score for h in hits), default=None) if hits else None

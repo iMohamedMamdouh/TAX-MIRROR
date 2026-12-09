@@ -78,3 +78,5 @@ class Answer(BaseModel):
     # Extensions beyond the CLAUDE.md contract
     session_id: str | None = None
     rule_ids: list[str] = []
+    # Understood intent; the UI shows the estimator card (numeric turnover field) for "estimate_tax".
+    intent: str | None = None

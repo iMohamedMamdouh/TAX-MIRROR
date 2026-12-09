@@ -87,6 +87,19 @@ The LLM only extracts facts and explains. Eligibility, deadlines, alternatives, 
 from the rules engine. Numbers or dates the engine and the sources don't contain are rejected, and the answer
 falls back to a template.
 
+## Simplified-regime estimate (guided, non-binding)
+
+```bash
+curl -s localhost:8000/api/estimate -H 'content-type: application/json' \
+  -d '{"annual_turnover": "400000", "facts": {"activity_type": "workshop"}}'
+curl -s localhost:8000/api/estimate/brackets
+```
+
+The exact turnover stays in request memory: it is not stored, not logged and not sent to the LLM (the model gets
+neither the turnover nor the amount). The rules engine first checks eligibility for the simplified regime. If a
+fact is missing, the reply is a clarifying question. Above the ceiling, or when the conditions are not met, there
+is no estimate, only an explanation with a citation. Invalid input returns 422 without echoing the value.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

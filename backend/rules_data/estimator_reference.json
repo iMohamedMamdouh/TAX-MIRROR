@@ -1,0 +1,15 @@
+{
+  "_readme": "Manual reference table for the simplified-regime estimator (acceptance test). The tax reviewer computes each expected value BY HAND from the official text, for the table version named here. tests/test_estimator.py checks the estimator against every case, and fails if a published non-SAMPLE table has fewer than 10 cases. The SAMPLE-* cases below are computed on the placeholder table and are NOT law.",
+  "cases": [
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "0", "facts": {"activity_type": "workshop"}, "expected_status": "estimated", "expected_bracket_index": 1, "expected_amount": "0.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "100000", "facts": {"activity_type": "workshop"}, "expected_status": "estimated", "expected_bracket_index": 1, "expected_amount": "1000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "250000", "facts": {"activity_type": "workshop"}, "expected_status": "estimated", "expected_bracket_index": 1, "expected_amount": "2500.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "250000.01", "facts": {"activity_type": "workshop"}, "expected_status": "estimated", "expected_bracket_index": 2, "expected_amount": "5000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "400000", "facts": {"activity_type": "retail"}, "expected_status": "estimated", "expected_bracket_index": 2, "expected_amount": "8000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "500000", "facts": {"activity_type": "services"}, "expected_status": "estimated", "expected_bracket_index": 2, "expected_amount": "10000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "500001", "facts": {"activity_type": "services"}, "expected_status": "estimated", "expected_bracket_index": 3, "expected_amount": "15000.03", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "999999.99", "facts": {"activity_type": "manufacturing"}, "expected_status": "estimated", "expected_bracket_index": 3, "expected_amount": "30000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "1000000", "facts": {"activity_type": "workshop"}, "expected_status": "estimated", "expected_bracket_index": 3, "expected_amount": "30000.00", "reviewed_by": "SAMPLE"},
+    {"table_id": "SAMPLE-SIMPLIFIED-BRACKETS", "table_version": 1, "as_of": "2026-06-01", "turnover": "1000000.01", "facts": {"activity_type": "workshop"}, "expected_status": "not_eligible", "expected_bracket_index": null, "expected_amount": null, "reviewed_by": "SAMPLE"}
+  ]
+}
