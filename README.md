@@ -8,6 +8,7 @@
 - Project context and non-negotiable rules: [`CLAUDE.md`](CLAUDE.md)
 - What is implemented vs. pending: [`docs/FEATURES_STATUS.md`](docs/FEATURES_STATUS.md)
 - Tax researcher guide (Arabic): [`docs/RESEARCHER_GUIDE.md`](docs/RESEARCHER_GUIDE.md)
+- Tools and accounts: [`docs/TOOLS.md`](docs/TOOLS.md)
 
 ## Run locally with Docker
 
@@ -51,10 +52,17 @@ curl -s localhost:8000/api/rules/evaluate -H 'content-type: application/json' \
 
 Every rule currently loaded is a `SAMPLE-*` fixture with placeholder values. They are not law.
 
+## LLM configuration
+
+The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,
+`LLM_MODEL_MAIN`). Claude is an optional fallback (`LLM_FALLBACK_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`).
+With no model configured the app runs in template-only degraded mode.
+
 ## Layout
 
 ```
-backend/   FastAPI app (app/rules = the Mirror, app/shield = PII shield), rules_data/, corpus/, tests/
+backend/   FastAPI app (app/rules = the Mirror, app/shield = PII shield, app/llm = providers),
+           rules_data/ (facts.json, rules/, simplified_brackets.json, templates/), corpus/ (sources.json), tests/
 frontend/  React + TS + Vite + Tailwind, RTL-first
 eval/      golden set + evaluation harness (phase 12)
 docs/      status, researcher guide
