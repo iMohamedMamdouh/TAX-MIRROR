@@ -350,7 +350,10 @@ def test_same_facts_same_answer(db):
     ("آخر ميعاد امتى؟", "deadline"),
     ("هدفع كام ضريبة؟", "estimate_tax"),
     ("المهلة خلصت اعمل ايه دلوقتي", "alternatives"),
-    ("عايز اسدد الضريبة", "discover"),
+    ("عايز اسدد الضريبة", "out_of_scope"),
+    ("احسبلي ضريبة القيمة المضافة", "out_of_scope"),
+    ("Calculate corporate income tax for my company", "out_of_scope"),
+    ("احسبلي الضريبة في النظام المبسط", "estimate_tax"),
     ("عايز ادفع الضريبة", "out_of_scope"),
     ("akher me3ad emta?", "deadline"),
 ])

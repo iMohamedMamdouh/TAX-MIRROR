@@ -198,6 +198,17 @@ Nothing is published without a reviewer's approval.
   It opens the chat in an iframe bubble. Allow the host site in `EMBED_ALLOWED_ORIGINS` (space-separated
   origins; Caddy sends them as CSP `frame-ancestors`). Example page: `/embed-demo`.
 
+## Evaluation (one command)
+
+```bash
+cd backend && .venv/bin/python ../eval/run_eval.py
+```
+
+Runs the golden set (`eval/golden_set.jsonl`) through `/api/ask` for every configured LLM provider and with the LLM
+off. It checks status, rule match, citations, refusals, language, expired facilitations, prompt injection, PII and
+turnover leakage (captured prompts, logs, database), estimator boundaries and latency, and writes `eval/report.md`
++ `eval/report.json`. Add `--load http://localhost:8000` for a 50-user Locust test. Details: `eval/README.md`.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

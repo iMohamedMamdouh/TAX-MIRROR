@@ -52,6 +52,9 @@ _FRANCO_WORDS = {
     "law", "lw", "wala", "walla", "tab", "tayeb", "7aga", "haga", "ma3", "m3", "bta3", "beta3", "betaa",
     "darayeb", "dareeba", "dariba", "dareebeya", "tashilat", "tasheelat", "warsha", "ma7al", "sherka",
     "esmy", "esmi", "ismi", "ra2am", "ra2my", "raqamy", "rakamy", "3enwany", "da5ly", "dakhly",
+    "akher", "akhir", "emta", "imta", "lel", "lil", "taswiya", "taswya", "nezam", "nizam", "mobasat", "mubasat",
+    "shroot", "shorot", "soghayar", "soghayara", "sogayar", "metsagel", "mesagel", "negara", "nagara", "wara2",
+    "ma3ad", "me3ad", "mi3ad", "yenfa3", "yenfa3ny", "a2adem", "aqadem", "ezzay", "dlwa2ty", "delwa2ty",
 }
 
 
@@ -64,9 +67,12 @@ def is_franco(text: str) -> bool:
     return hits >= 2 or (hits == 1 and len(words) <= 3)
 
 
+_MASK = re.compile(r"\[[^\[\]]{0,40}مخفي[^\[\]]{0,10}\]")
+
+
 def detect_input_language(text: str) -> str:
     """'ar' for Arabic script, 'franco' for Arabizi, 'en' otherwise. Answer language: ar for ar/franco."""
-    t = normalize(text)
+    t = _MASK.sub(" ", normalize(text))  # the shield's Arabic masks ("[رقم قومي مخفي]") are not the user's language
     arabic_words = len(re.findall(r"[\u0621-\u064A]{2,}", t))
     latin = sum(len(w) for w in _LATIN_WORD.findall(t) if not w.isdigit())
     # Egyptians often mix English words into Arabic; foreign investors rarely type Arabic script.

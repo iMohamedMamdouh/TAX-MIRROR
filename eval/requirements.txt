@@ -1,0 +1,2 @@
+# Evaluation extras (install into backend/.venv): the load test.
+locust>=2.32

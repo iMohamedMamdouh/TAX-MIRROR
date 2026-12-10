@@ -35,7 +35,7 @@
 | Deadline calendar (.ics) | ✅ implemented, tested | `GET /api/export/deadline.ics?rule_id=` or `?date=` (letter dates); all-day event, reminders 7 days and 1 day before; passed dates refused |
 | Embeddable widget | ✅ implemented | One `<script src=".../widget.js">` tag → chat bubble + iframe (shadow DOM, lazy load, Esc/close, mobile full screen); `/embed-demo`; host sites allowed via `EMBED_ALLOWED_ORIGINS` (CSP frame-ancestors) |
 | English journey | ✅ checked | Automated test (greeting → clarify → answer → out-of-scope in English) + browser run inside the widget: no Arabic text in English answers except official source titles |
-| Evaluation harness | ⏳ phase 12 | golden set seeded with placeholder rows |
+| Evaluation harness | ✅ implemented, tested | `eval/run_eval.py`: one command → `eval/report.md` + `report.json`; golden set (32 questions / 76 variants on SAMPLE rules) through `/api/ask` per provider + LLM off; status, rule match, citations, refusals, language, expired, injection, PII + turnover leaks (prompt capture hook, logs, DB dump), estimator reference cases + invalid input, latency p95; Locust 50 users. ⚠️ Provider comparison needs the keys in `.env` (run locally); measured here with the LLM off only: 74/76 variants, 0 PII/turnover leaks, load 0% errors p95 13 ms |
 | Production deploy, Sentry, LICENSES.md | 🟡 Caddyfile + Dockerfiles drafted | phase 13 |
 | TTS, LoRA | ⏳ optional phases 14–15 | |
 

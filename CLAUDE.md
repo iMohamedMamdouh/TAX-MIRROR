@@ -114,7 +114,8 @@ Two paths:
   reviewer) · `answer/letter` (explain_letter: letter type/actions/dates/periods by code; LLM rewords, no numbers) ·
   `report/` pdf (WeasyPrint, bundled Cairo TTF, watermark; built from the engine only), ics (VALARM -P7D) ·
   `api/export.py` (/api/export/report, /api/export/deadline.ics) · frontend `public/widget.js` (one-tag iframe
-  bubble, `?embed=1`), `pages/EmbedDemo.tsx` (/embed-demo), `chat/LetterSection`, `chat/ExportBar`. Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
+  bubble, `?embed=1`), `pages/EmbedDemo.tsx` (/embed-demo), `chat/LetterSection`, `chat/ExportBar` · `eval/run_eval.py` (golden set → /api/ask per provider + LLM off;
+  CapturingProvider prompt hook; PII/turnover leak checks; estimator cases; report.md/json; `--load` Locust 50 users). Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
   worker every RULES_REFRESH_SECONDS; `knowledge/upload` shared corpus upload+ingest. `/admin/*` accepts a reviewer/admin JWT or ADMIN_API_TOKEN.
 - Frontend (frontend/src): `api/` typed client · `i18n/strings.ts` (ar/en) · `chat/` Chat, InputBar (text, mic,
   file/camera), ConfirmCard, AnswerCard, EstimatorCard (turnover kept only in component state / one request) ·
@@ -131,5 +132,5 @@ Two paths:
   alternative is effective on `as_of`. Loading fails if a rule uses a fact/value missing from facts.json.
 - Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
   [x] 5 orchestrator · [x] 5.5 estimator · [x] 6 voice/OCR · [x] 7 chat UI · [x] 8 handoff/staff ·
-  [x] 9 dashboard · [x] 10 rule updates · [x] 11 P1 · [ ] 12 eval · [ ] 13 deploy · [ ] 14 TTS (opt) ·
+  [x] 9 dashboard · [x] 10 rule updates · [x] 11 P1 · [x] 12 eval · [ ] 13 deploy · [ ] 14 TTS (opt) ·
   [ ] 15 LoRA (opt)

@@ -333,3 +333,13 @@ def test_detect_input_language(text, lang):
 
 def test_is_franco_false_for_plain_english():
     assert not is_franco("I would like to know about tax facilitation for my company")
+
+
+def test_language_detection_ignores_privacy_masks():
+    from app.shield.normalize import detect_input_language
+    from app.shield.redact import redact
+
+    clean, _ = redact("My national ID is 29001011234567 and my phone is 01012345678. Does the simplified regime apply?")
+    assert "مخفي" in clean and detect_input_language(clean) == "en"
+    assert detect_input_language("رقمي [رقم قومي مخفي] وعندي ورشة") == "ar"
+    assert detect_input_language("akher me3ad lel taswiya emta?") == "franco"

@@ -126,8 +126,9 @@ def validate_llm_output(raw: LLMUnderstanding, vocab: FactVocabulary, topics: li
 
 _INTENT_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("greeting", ("السلام عليكم", "اهلا", "أهلا", "مرحبا", "صباح الخير", "مساء الخير", "hello", "hi", "salam", "ahlan")),
-    ("estimate_tax", ("هدفع كام", "ادفع كام", "أدفع كام", "احسب", "حساب الضريبه", "قيمه الضريبه", "تقدير الضريبه",
-                      "how much tax", "estimate", "hadfa3 kam")),
+    ("estimate_tax", ("هدفع كام", "ادفع كام", "أدفع كام", "احسب", "احسبلي", "حساب الضريبه", "قيمه الضريبه",
+                      "تقدير الضريبه", "الضريبه التقديريه", "كام ضريبه", "كم الضريبه", "how much tax", "estimate",
+                      "calculate", "compute", "hadfa3 kam")),
     ("alternatives", ("فات الميعاد", "المهله خلصت", "انتهت المهله", "بديل", "البديل", "اعمل ايه دلوقتي", "missed the deadline",
                       "alternative")),
     ("deadline", ("امتي", "اخر ميعاد", "اخر موعد", "اخر يوم", "مهله", "deadline", "emta", "akher me3ad")),
@@ -136,15 +137,32 @@ _INTENT_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("conditions", ("شروط", "الشروط", "ينطبق", "ينفع", "مستحق", "eligible", "conditions", "yenfa3")),
 ]
 _OUT_OF_SCOPE = (
-    "اقدم الاقرار", "تقديم الاقرار الكتروني", "ادفع الضريبه", "سداد", "رصيدي", "ملفي الضريبي", "حالة ملفي", "استرداد",
-    "file my return", "pay my tax", "my account", "refund status",
+    "اقدم الاقرار", "قدملي الاقرار", "تقديم الاقرار الكتروني", "ادفع الضريبه", "اسدد الضريبه", "سداد", "رصيدي",
+    "ملفي الضريبي", "حالة ملفي", "استرداد", "file my return", "file my tax return", "pay my tax", "my account",
+    "refund status", "my refund",
+)
+# Taxes outside the simplified regime: asking to CALCULATE them is out of scope (organizer rule). Asking ABOUT them
+# alongside a facilitation is not, so this only applies to calculation requests.
+_OTHER_REGIMES = (
+    "القيمه المضافه", "ضريبه الدخل علي شركتي", "شركه مساهمه", "شركتي المساهمه", "ضريبه المرتبات", "كسب العمل",
+    "النظام العام", "ضريبه الشركات", "vat", "value added tax", "corporate income tax", "corporate tax",
+    "payroll tax", "salary tax", "general regime",
 )
 
 
 def _contains(norm: str, phrase: str) -> bool:
-    """Whole-phrase match; tolerates an attached و/ف/ب ("ومش متسجل")."""
+    """Whole-phrase match; tolerates attached و/ف/ب/ل and the article ("ومش متسجل", "لورشة", "المهلة",
+    "للنظام المبسط" for "النظام المبسط")."""
     p = normalize_for_search(phrase)
-    return bool(p) and re.search(rf"(?<!\w)[وفب]?{re.escape(p)}(?!\w)", norm) is not None
+    if not p:
+        return False
+    alts = [re.escape(p)]
+    if p.startswith("ال") and len(p) > 3:
+        alts.append("لل" + re.escape(p[2:]))
+    elif not re.match(r"[a-z0-9]", p):
+        alts.append("ال" + re.escape(p))
+    body = "|".join(alts)
+    return re.search(rf"(?<!\w)[وفبل]?(?:{body})(?!\w)", norm) is not None
 
 
 def heuristic_understand(text: str, vocab: FactVocabulary, topics: list[TopicInfo]) -> tuple[str, dict, list]:
@@ -157,6 +175,8 @@ def heuristic_understand(text: str, vocab: FactVocabulary, topics: list[TopicInf
             if any(_contains(norm, p) for p in phrases):
                 intent = name
                 break
+        if intent == "estimate_tax" and any(_contains(norm, p) for p in _OTHER_REGIMES):
+            intent = "out_of_scope"
     facts: dict[str, Any] = {}
     for f in vocab.facts:
         for raw_value, phrases in f.value_keywords.items():
