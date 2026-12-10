@@ -46,6 +46,12 @@ Press Ctrl+C to stop them:
 ./start.sh
 ```
 
+System tools the Docker image already has (install once on a Mac): ffmpeg for voice notes, Tesseract and Poppler
+for scanned letters, Pango for the PDF report:
+
+```bash
+brew install ffmpeg tesseract tesseract-lang poppler pango
+```
 
 Backend (Python 3.12+):
 

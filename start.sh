@@ -22,6 +22,11 @@ if ! command -v npm >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v ffprobe >/dev/null 2>&1; then
+  echo "warning: ffmpeg is not installed. Voice notes still work, but their length is only checked after"
+  echo "         transcription. Install it once:  brew install ffmpeg   (Ubuntu: sudo apt install ffmpeg)"
+fi
+
 cd "$BACKEND"
 echo "→ database migrations"
 .venv/bin/alembic upgrade head >/dev/null

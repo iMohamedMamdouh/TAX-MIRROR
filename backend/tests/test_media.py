@@ -362,6 +362,40 @@ def test_api_voice_errors(client, monkeypatch, private_tmp):
     assert not any(p.is_file() for p in leftovers(private_tmp))
 
 
+def test_api_voice_without_ffmpeg_still_transcribes(client, monkeypatch, private_tmp):
+    """A local run without ffmpeg/ffprobe/PyAV must not reject every recording as unreadable: the length is
+    checked from the transcript instead (the size limit still applies)."""
+    webm = b"\x1a\x45\xdf\xa3" + b"\x00" * 100
+    monkeypatch.setattr(stt_mod, "audio_duration", lambda p: None)
+    monkeypatch.setattr(stt_mod, "can_measure_duration", lambda: False)
+    fake = FakeSTT()
+    monkeypatch.setattr(stt_mod, "get_stt", lambda: fake)
+    r = client.post("/api/ask/voice", files={"file": ("r.webm", webm, "audio/webm")})
+    assert r.status_code == 200 and r.json()["status"] == "confirm_transcript" and len(fake.calls) == 1
+
+    class LongSTT(FakeSTT):
+        def _transcribe(self, audio, filename, language):
+            return stt_mod.Transcript("كلام", "ar", 600.0)
+
+    monkeypatch.setattr(stt_mod, "get_stt", lambda: LongSTT())
+    r = client.post("/api/ask/voice", files={"file": ("r.webm", webm, "audio/webm")})
+    assert r.status_code == 413 and r.json()["detail"]["code"] == "audio_too_long"
+    assert not any(p.is_file() for p in leftovers(private_tmp))
+
+
+def test_audio_duration_without_ffmpeg_uses_pyav(private_tmp, monkeypatch):
+    pytest.importorskip("av")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg to build the test file")
+    data = tone_webm(private_tmp, 2.0)
+    monkeypatch.setattr(stt_mod.shutil, "which", lambda name: None)
+    assert stt_mod.can_measure_duration()
+    with ephemeral_file(data, ".webm") as p:
+        assert 1.8 <= stt_mod.audio_duration(p) <= 2.3
+    with ephemeral_file(b"not audio", ".webm") as p:
+        assert stt_mod.audio_duration(p) is None
+
+
 def test_api_media_rate_limited(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "media_rate_limit_per_minute", 2)
     codes = [client.post("/api/ask/document", files={"file": ("x.png", b"%PDF-1", "image/png")}).status_code

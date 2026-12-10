@@ -11,6 +11,8 @@ edits) the text, the client sends it to POST /api/ask with input_source "voice" 
 
 from __future__ import annotations
 
+import logging
+
 import time
 from datetime import datetime, timezone
 
@@ -33,6 +35,7 @@ from app.media.validate import AUDIO_TYPES, DOCUMENT_TYPES, SUFFIX, UploadReject
 from app.shield.normalize import detect_input_language
 from app.shield.redact import redact, redaction_notice
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["media"])
 
 MESSAGES = {
@@ -121,13 +124,20 @@ def _transcribe(data: bytes, fmt: str, lang: str | None) -> stt_mod.Transcript:
     with ephemeral_file(data, SUFFIX[fmt]) as path:  # deleted when the block ends
         duration = stt_mod.audio_duration(path)
     if duration is None:
-        raise _fail("unreadable_audio", 422)
-    if duration > s.max_audio_seconds + 1:
+        if stt_mod.can_measure_duration():
+            raise _fail("unreadable_audio", 422)
+        # No ffmpeg/ffprobe/PyAV on this machine (e.g. a local run without `brew install ffmpeg`): do not reject
+        # every recording; the size limit still applies and the length is checked from the transcript below.
+        log.warning("audio length unknown: install ffmpeg to check it before transcription")
+    elif duration > s.max_audio_seconds + 1:
         raise _fail("audio_too_long", 413)
     try:
-        return provider.transcribe(data, f"audio{SUFFIX[fmt]}", language=lang or get_settings().stt_language)
+        transcript = provider.transcribe(data, f"audio{SUFFIX[fmt]}", language=lang or get_settings().stt_language)
     except stt_mod.STTError:
         raise _fail("stt_failed", 502) from None
+    if duration is None and transcript.duration_s and transcript.duration_s > s.max_audio_seconds + 1:
+        raise _fail("audio_too_long", 413)
+    return transcript
 
 
 @router.post("/ask/voice", response_model=Answer, dependencies=[Depends(limit_media)],

@@ -172,11 +172,27 @@ def get_stt() -> STTProvider | None:
 
 # ---------------------------------------------------------------- duration
 
+def can_measure_duration() -> bool:
+    """True when some tool can read audio length: ffprobe/ffmpeg (Docker image, `brew install ffmpeg`) or PyAV."""
+    if shutil.which("ffprobe") or shutil.which("ffmpeg"):
+        return True
+    try:
+        import av  # noqa: F401 — optional (requirements-ml.txt)
+    except ImportError:
+        return False
+    return True
+
+
 def audio_duration(path: Path) -> float | None:
-    """Duration in seconds via ffprobe, or None when it cannot be determined."""
+    """Duration in seconds via ffprobe (then a full decode, then PyAV), or None when it cannot be determined."""
     exe = shutil.which("ffprobe")
     if exe is None:
-        return None
+        if shutil.which("ffmpeg"):
+            try:
+                return _decode_duration(path)
+            except (subprocess.TimeoutExpired, OSError):
+                return None
+        return _av_duration(path)
     try:
         out = subprocess.run(
             [exe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
@@ -184,6 +200,26 @@ def audio_duration(path: Path) -> float | None:
         value = out.stdout.strip()
         return float(value) if value and value != "N/A" else _decode_duration(path)
     except (subprocess.TimeoutExpired, ValueError, OSError):
+        return None
+
+
+def _av_duration(path: Path) -> float | None:
+    """PyAV fallback (bundles its own FFmpeg libraries): container duration, else the last decoded frame."""
+    try:
+        import av
+    except ImportError:
+        return None
+    try:
+        with av.open(str(path)) as container:
+            if container.duration:
+                return container.duration / 1_000_000
+            stream = container.streams.audio[0]
+            end = 0.0
+            for frame in container.decode(stream):
+                if frame.time is not None:
+                    end = frame.time + frame.samples / (frame.sample_rate or 1)
+            return end or None
+    except Exception:  # noqa: BLE001 — unreadable file
         return None
 
 
