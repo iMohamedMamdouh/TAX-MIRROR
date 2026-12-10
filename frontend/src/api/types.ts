@@ -45,6 +45,15 @@ export interface Letter {
   account_specific: boolean
 }
 
+/** What the listen button reads (built on the server from this answer). */
+export interface Speech {
+  text: string
+  lang: Lang
+  /** server: POST /api/tts returns audio · browser: the device's own voice reads `text` */
+  mode: 'server' | 'browser'
+  token: string | null
+}
+
 export interface Answer {
   status: AnswerStatus
   language: Lang
@@ -70,6 +79,7 @@ export interface Answer {
   masked_preview: string | null
   extraction: Extraction | null
   letter: Letter | null
+  speech?: Speech | null
 }
 
 export type InputSource = 'text' | 'voice' | 'document'

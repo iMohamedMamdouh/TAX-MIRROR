@@ -1,4 +1,4 @@
-import type { Answer, InputSource, Lang } from './types'
+import type { Answer, InputSource, Lang, Speech } from './types'
 
 /** Error with a server-provided, user-safe message (never contains what the user sent). */
 export class ApiError extends Error {
@@ -158,4 +158,18 @@ export async function downloadReport(ruleId: string, sessionId: string | null, l
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+// ---------------------------------------------------------------- listen (text-to-speech)
+
+/** Audio for a server-signed answer text. Throws ApiError (503 tts_unavailable → use the device voice). */
+export async function fetchSpeech(speech: Speech): Promise<Blob> {
+  let res: Response
+  try {
+    res = await fetch('/api/tts', json({ text: speech.text, lang: speech.lang, token: speech.token }))
+  } catch {
+    throw new ApiError(0, 'network')
+  }
+  if (!res.ok) await parse(res)
+  return res.blob()
 }

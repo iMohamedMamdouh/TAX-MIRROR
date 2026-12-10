@@ -33,6 +33,16 @@ Notes (checked 2026-12-09):
 - The licenses above cover the model weights. They do not cover the content of answers, which comes from the
   rules engine and official sources.
 
+## Text-to-speech (listen button, phase 14)
+
+| Option | Where the voice runs | License / terms |
+|---|---|---|
+| Device voice (default, `TTS_PROVIDER=browser`) | the user's browser (Web Speech API); the text never leaves the device | the voices belong to the user's operating system or browser vendor; the project ships none |
+| Piper (`TTS_PROVIDER=piper`) | this server, local CLI | **TO BE VERIFIED before use**: the original `rhasspy/piper` code is MIT, its successor `OHF-Voice/piper1-gpl` is GPL-3.0 (run as a separate program, not linked); each voice model has its own license on its model card |
+| Any OpenAI-compatible speech server (`TTS_PROVIDER=openai_compatible`) | the configured host | the license of the model it serves and the host's terms; record them here before production use |
+
+No TTS model is bundled or downloaded by the project.
+
 ## Fonts and libraries bundled for the PDF report
 
 | Item | Use | License | Source |

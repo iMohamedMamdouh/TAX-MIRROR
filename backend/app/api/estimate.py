@@ -18,6 +18,7 @@ from app.core.db import get_db
 from app.rules.brackets import select_table
 from app.rules.estimator import TurnoverError
 from app.rules.service import get_brackets
+from app.tts.service import attach_speech
 
 router = APIRouter(tags=["estimate"])
 
@@ -42,7 +43,7 @@ def estimate(req: EstimateIn = Depends(_parse), db: Session = Depends(get_db)) -
     """Body: `{session_id?, annual_turnover, lang?, facts?}`. Only for the simplified regime. Returns the Answer
     contract with `estimate` filled when the rules engine finds the regime likely applies."""
     try:
-        return handle_estimate(db, req, build_deps(db), as_of=today(), now=datetime.now(timezone.utc))
+        return attach_speech(handle_estimate(db, req, build_deps(db), as_of=today(), now=datetime.now(timezone.utc)))
     except TurnoverError:
         raise HTTPException(422, INVALID) from None
 

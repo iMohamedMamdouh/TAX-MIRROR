@@ -4,6 +4,7 @@ import { ClockIcon, InfoIcon, LinkIcon, ShieldIcon, UserIcon } from './Icons'
 import { ExportBar } from './ExportBar'
 import { HandoffStatus } from './HandoffStatus'
 import { LetterSection } from './LetterSection'
+import { ListenButton } from './ListenButton'
 
 const CHIP: Record<ConditionResult, string> = {
   met: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
@@ -83,6 +84,8 @@ export function AnswerCard({ answer: a, interactive, onOption, onSuggested }: Pr
       <p className={`leading-relaxed text-[1.02rem] whitespace-pre-line ${isOut ? 'text-slate-700' : ''}`}>
         {a.summary}
       </p>
+
+      {a.speech && <ListenButton key={a.speech.token ?? a.speech.text} speech={a.speech} />}
 
       {a.letter && <LetterSection letter={a.letter} lang={a.language} />}
 

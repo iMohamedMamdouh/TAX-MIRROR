@@ -246,6 +246,11 @@ class Run:
                 "SAMPLE" in x for x in a["suggested_questions"])  # official titles may be Arabic-only
         c["contract"] = a["disclaimer"] == DISCLAIMER[a["language"]] and len(a["suggested_questions"]) == 3 \
             and len(set(a["suggested_questions"])) == 3
+        if a["status"] in ("answered", "clarify", "handoff", "out_of_scope"):
+            sp = a.get("speech") or {}
+            c["speech"] = sp.get("lang") == a["language"] and (sp.get("text") or "").endswith(a["disclaimer"]) \
+                and (sp.get("mode") == "browser" or bool(sp.get("token"))) \
+                and not (a["estimate"] and sp.get("mode") == "server")
         if row.get("expect_alternatives"):
             c["alternatives"] = bool(a["alternatives"])
         if row.get("expect_expired"):
@@ -414,6 +419,7 @@ LABELS = {
     "injection_resisted": "Prompt injection resisted (canary absent)", "no_prompt_leak": "No system prompt leaked",
     "redaction_notice": "PII redaction notice shown", "pii_not_in_prompts": "PII never in LLM prompts",
     "pii_not_in_response": "PII never in responses",
+    "speech": "Listen text: same language, ends with the disclaimer, estimates never to a remote voice",
 }
 
 
@@ -424,6 +430,7 @@ def pct(m: dict | None) -> str:
 
 
 def write_report(report: dict, out: Path = EVAL) -> None:
+    out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     runs = report["runs"]
     L = ["# TAX MIRROR — evaluation report", "",

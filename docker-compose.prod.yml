@@ -51,6 +51,8 @@ services:
       # Only Caddy talks to the backend, so X-Forwarded-For is trustworthy here.
       TRUST_PROXY_HEADERS: "true"
       MEDIA_TMP_DIR: /tmp/media
+      # Answer audio (listen button) shared by all workers; only used when a server voice is configured.
+      TTS_CACHE_DIR: /data/tts-cache
     command:
       - gunicorn
       - app.main:app
@@ -71,6 +73,7 @@ services:
     volumes:
       - models:/models
       - corpus:/data/corpus
+      - tts_cache:/data/tts-cache
     tmpfs:
       - /tmp/media:mode=0700,uid=1000,gid=1000,size=200m
     networks: [dbnet, app]
@@ -124,5 +127,6 @@ volumes:
   pgdata:
   models:
   corpus:
+  tts_cache:
   caddy_data:
   caddy_config:

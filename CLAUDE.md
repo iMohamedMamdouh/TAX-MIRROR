@@ -80,7 +80,8 @@ Two paths:
   "redaction_notice": str|null,
   "handoff_id": str|null,
   "degraded_mode": bool,
-  "disclaimer": str
+  "disclaimer": str,
+  "speech": {"text": str, "lang": "ar"|"en", "mode": "server"|"browser", "token": str|null} | null
 }
 
 ## Repo notes (implementation state)
@@ -119,7 +120,11 @@ Two paths:
   gunicorn, `web` = `deploy/caddy.Dockerfile` static build + Caddy), `deploy.sh`, `deploy/backup.sh` (+ crontab),
   `DEPLOY.md`; `core/monitoring` (Sentry, send_default_pii=False, shield before_send); `api/health` `/health` +
   `/ready` (db + rules, 503); `knowledge/seed` (image corpus → CORPUS_DIR volume, uploads kept);
-  `updates/export_registry` (approved versions as JSON, used by backups). Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
+  `updates/export_registry` (approved versions as JSON, used by backups) · `tts/` (phase 14): text (speakable
+  text from the answer only, dates as words, shielded, HMAC-signed), providers (openai_compatible /audio/speech,
+  piper local; default browser = device voice), cache (LRU bytes + shared dir), service (attach_speech in
+  /api/ask + /api/estimate; estimates never to a remote voice) · `api/tts.py` (POST /api/tts, signed text only,
+  rate limit on misses) · frontend `chat/ListenButton` (server audio → device-voice fallback, live region, Esc). Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
   worker every RULES_REFRESH_SECONDS; `knowledge/upload` shared corpus upload+ingest. `/admin/*` accepts a reviewer/admin JWT or ADMIN_API_TOKEN.
 - Frontend (frontend/src): `api/` typed client · `i18n/strings.ts` (ar/en) · `chat/` Chat, InputBar (text, mic,
   file/camera), ConfirmCard, AnswerCard, EstimatorCard (turnover kept only in component state / one request) ·
@@ -136,5 +141,5 @@ Two paths:
   alternative is effective on `as_of`. Loading fails if a rule uses a fact/value missing from facts.json.
 - Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
   [x] 5 orchestrator · [x] 5.5 estimator · [x] 6 voice/OCR · [x] 7 chat UI · [x] 8 handoff/staff ·
-  [x] 9 dashboard · [x] 10 rule updates · [x] 11 P1 · [x] 12 eval · [x] 13 deploy · [ ] 14 TTS (opt) ·
+  [x] 9 dashboard · [x] 10 rule updates · [x] 11 P1 · [x] 12 eval · [x] 13 deploy · [x] 14 TTS (opt) ·
   [ ] 15 LoRA (opt)

@@ -214,6 +214,23 @@ Nothing is published without a reviewer's approval.
   It opens the chat in an iframe bubble. Allow the host site in `EMBED_ALLOWED_ORIGINS` (space-separated
   origins; Caddy sends them as CSP `frame-ancestors`). Example page: `/embed-demo`.
 
+## Listen button (text-to-speech, phase 14)
+
+Every answer card has a «استمع» / "Listen" button that reads the summary, the clarifying question and its
+options, the steps, the estimate notice and the disclaimer (dates spoken as words). The server builds that text
+from its own answer and returns it as `speech: {text, lang, mode, token}`:
+
+- `mode: "browser"` (default, `TTS_PROVIDER=browser`): the device's voice reads it; nothing leaves the device.
+  If the device has no voice for the language, the button says so instead of reading with a wrong voice.
+- `mode: "server"` (`TTS_PROVIDER=openai_compatible` or `piper`): `POST /api/tts {text, lang, token}` returns
+  audio. Only server-signed text is accepted (HMAC), so the endpoint cannot read arbitrary text. Audio is cached
+  per text and voice (memory + optional `TTS_CACHE_DIR`), and the browser keeps each answer's audio for replays.
+  If the server voice fails, the device voice reads the same text.
+- Answers with an estimate are never sent to a remote voice (the amount could reveal the turnover).
+
+Keyboard: Tab to the button, Enter/Space to start or stop, Esc to stop. Screen readers hear the progress
+through a polite live region. One reading plays at a time.
+
 ## Evaluation (one command)
 
 ```bash

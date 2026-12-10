@@ -78,6 +78,18 @@ class LetterOut(BaseModel):
     account_specific: bool = False  # payment/assessment/penalty: the assistant cannot check the user's file
 
 
+class SpeechOut(BaseModel):
+    """What the «استمع» button reads (phase 14), built by the server from this answer.
+
+    mode "server": POST /api/tts {text, lang, token} returns audio (cached per text).
+    mode "browser": the device's own voice reads `text` (no server voice for this language)."""
+
+    text: str
+    lang: Lang
+    mode: Literal["server", "browser"]
+    token: str | None = None
+
+
 class Answer(BaseModel):
     status: AnswerStatus
     language: Lang
@@ -110,3 +122,5 @@ class Answer(BaseModel):
     extraction: dict[str, Any] | None = None
     # explain_letter: what the uploaded letter asks, its dates and periods (deterministic), see LetterOut.
     letter: LetterOut | None = None
+    # Listen button (phase 14); None when there is nothing to read or TTS_PROVIDER=none.
+    speech: SpeechOut | None = None

@@ -57,6 +57,26 @@ class Settings(BaseSettings):
     # Behind Caddy: take the client address from X-Forwarded-For (only enable behind a trusted proxy).
     trust_proxy_headers: bool = False
 
+    # Text-to-speech for answers (phase 14). browser = the user's device reads the text (default: no cost, the
+    # text never leaves the device) | openai_compatible = POST {TTS_BASE_URL}/audio/speech (a self-hosted
+    # open-source TTS server or a host) | piper = local Piper CLI | none = no listen button.
+    tts_provider: str = "browser"
+    tts_base_url: str = ""
+    tts_api_key: str = ""
+    tts_model: str = ""
+    tts_voice_ar: str = ""  # empty → Arabic answers fall back to the device's voice
+    tts_voice_en: str = ""
+    tts_format: str = "mp3"  # mp3 | wav (openai_compatible); piper always writes wav
+    tts_timeout_s: float = 30.0
+    tts_piper_bin: str = "piper"
+    tts_piper_model_ar: str = ""  # path to a Piper .onnx voice
+    tts_piper_model_en: str = ""
+    tts_max_chars: int = 1500
+    tts_cache_mb: int = 64  # in-memory audio cache per worker
+    tts_cache_dir: str = ""  # optional disk cache shared by workers (production: a volume)
+    tts_rate_limit_per_minute: int = 20  # syntheses per client (cache hits are free)
+    tts_signing_key: str = ""  # empty → derived from JWT_SECRET
+
     sentry_dsn: str = ""
     app_release: str = ""  # set by deploy.sh (git commit) so Sentry groups errors per release
 

@@ -17,6 +17,7 @@ from app.knowledge.embeddings import get_embedder
 from app.knowledge.search import get_index
 from app.llm.factory import build_llm
 from app.rules.service import get_brackets, get_facts, get_registry
+from app.tts.service import attach_speech
 
 router = APIRouter(tags=["ask"])
 
@@ -49,4 +50,4 @@ def ask(req: AskIn, db: Session = Depends(get_db)) -> Answer:
     stored or logged. Reply to a clarifying question with `answer: {fact, value}`."""
     if not req.text.strip() and req.answer is None:
         raise HTTPException(422, "text or answer is required")
-    return handle_ask(db, req, build_deps(db), as_of=today(), now=datetime.now(timezone.utc))
+    return attach_speech(handle_ask(db, req, build_deps(db), as_of=today(), now=datetime.now(timezone.utc)))
