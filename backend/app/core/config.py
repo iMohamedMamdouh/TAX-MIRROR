@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model_fast: str = ""
     llm_model_main: str = ""
+    # Optional: the LoRA-tuned small model for the understanding step only (finetune/README.md), served on the
+    # same OpenAI-compatible endpoint (e.g. vLLM --lora-modules name). Empty = LLM_MODEL_FAST.
+    llm_model_understanding: str = ""
+    # Set when that model runs on its own server (vLLM/llama.cpp); the main models stay on LLM_BASE_URL.
+    llm_understanding_base_url: str = ""
+    llm_understanding_api_key: str = ""
     llm_timeout_s: float = 30.0
     llm_temperature: float = 0.2
     # Sent only to models that accept it (dropped automatically after a 400 that names it). Empty = not sent.

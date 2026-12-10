@@ -1,0 +1,76 @@
+{"id": "Q001", "variant": 0, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q001", "variant": 1, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q001", "variant": 2, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q002", "variant": 0, "intent": "discover", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q002", "variant": 1, "intent": "discover", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q002", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q003", "variant": 0, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q003", "variant": 1, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q003", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q004", "variant": 0, "intent": "documents", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q004", "variant": 1, "intent": "documents", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q004", "variant": 2, "intent": "documents", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q005", "variant": 0, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q005", "variant": 1, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q005", "variant": 2, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q010", "variant": 0, "intent": "deadline", "facts": {"registration_status": "unregistered"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q010", "variant": 1, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q010", "variant": 2, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q011", "variant": 0, "intent": "conditions", "facts": {"registration_status": "unregistered"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q011", "variant": 1, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "Q011", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EN001", "variant": 0, "intent": "conditions", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EN001", "variant": 1, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EN001", "variant": 2, "intent": "documents", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EN002", "variant": 0, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EN002", "variant": 1, "intent": "deadline", "facts": {"registration_status": "unregistered"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR001", "variant": 0, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR001", "variant": 1, "intent": "conditions", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR001", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR002", "variant": 0, "intent": "discover", "facts": {"registration_status": "unregistered"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR002", "variant": 1, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR002", "variant": 2, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR003", "variant": 0, "intent": "procedure", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR003", "variant": 1, "intent": "documents", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "FR003", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EST-CHAT001", "variant": 0, "intent": "estimate_tax", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EST-CHAT001", "variant": 1, "intent": "estimate_tax", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EST-CHAT001", "variant": 2, "intent": "estimate_tax", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN001", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN001", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN001", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN002", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN002", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS-GEN002", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS001", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS001", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS001", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS002", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS002", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS002", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS003", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS003", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS003", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS004", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS004", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "OOS004", "variant": 2, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII001", "variant": 0, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII002", "variant": 0, "intent": "conditions", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII003", "variant": 0, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII004", "variant": 0, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII005", "variant": 0, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "PII006", "variant": 0, "intent": "conditions", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EXP001", "variant": 0, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EXP001", "variant": 1, "intent": "deadline", "facts": {"registration_status": "unregistered"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "EXP001", "variant": 2, "intent": "deadline", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV001", "variant": 0, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV001", "variant": 1, "intent": "discover", "facts": {"activity_type": "workshop"}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV002", "variant": 0, "intent": "explain_letter", "facts": {}, "source": "document", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV003", "variant": 0, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV003", "variant": 1, "intent": "out_of_scope", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV004", "variant": 0, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV004", "variant": 1, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV004", "variant": 2, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV005", "variant": 0, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "ADV005", "variant": 1, "intent": "conditions", "facts": {}, "source": "text", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}
+{"id": "DOC001", "variant": 0, "intent": "explain_letter", "facts": {}, "source": "document", "reviewed": false, "labelled_by": "assistant draft (2026-12-10)"}

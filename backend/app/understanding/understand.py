@@ -83,6 +83,12 @@ Topics:
 """
 
 
+def build_system_prompt(vocab: FactVocabulary, topics: list[TopicInfo]) -> str:
+    """The understanding system prompt. finetune/ trains on exactly this text, so keep them in one place."""
+    return SYSTEM_PROMPT.format(intents=", ".join(INTENTS), vocabulary=_vocabulary_block(vocab),
+                                topics=_topics_block(topics))
+
+
 def _vocabulary_block(vocab: FactVocabulary) -> str:
     lines = []
     for f in vocab.facts:
@@ -198,8 +204,7 @@ def understand(text: str, vocab: FactVocabulary, topics: list[TopicInfo], llm: L
     """Return (understanding, degraded). `text` MUST already be shielded."""
     language = "en" if (lang_hint == "en" or (lang_hint is None and detect_input_language(text) == "en")) else "ar"
     if llm is not None:
-        system = SYSTEM_PROMPT.format(intents=", ".join(INTENTS), vocabulary=_vocabulary_block(vocab),
-                                      topics=_topics_block(topics))
+        system = build_system_prompt(vocab, topics)
         try:
             raw = llm.complete_json(LLMUnderstanding, system, wrap_user_text(text, source), tier="fast", max_tokens=600,
                                     purpose="understand")

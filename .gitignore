@@ -15,3 +15,7 @@ backend/uploads_tmp/
 backend/*.db
 eval/report.json
 eval/report.md
+
+# fine-tuning outputs (datasets are rebuilt from data_src; adapters are exported deliberately)
+finetune/data/
+finetune/out/

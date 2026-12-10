@@ -1,0 +1,8 @@
+# Fine-tuning only (not needed by the app). Install into the backend venv:
+#   pip install -r backend/requirements.txt -r finetune/requirements.txt
+torch>=2.4
+transformers>=4.51
+peft>=0.13
+accelerate>=1.0
+# QLoRA (4-bit) on CUDA only:
+# bitsandbytes>=0.45

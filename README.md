@@ -237,6 +237,15 @@ from its own answer and returns it as `speech: {text, lang, mode, token}`:
 Keyboard: Tab to the button, Enter/Space to start or stop, Esc to stop. Screen readers hear the progress
 through a polite live region. One reading plays at a time.
 
+## Fine-tuning the understanding step (optional, phase 15)
+
+`finetune/` holds a LoRA/QLoRA pipeline for a small open-source model (≤4B parameters, default
+Qwen2.5-1.5B-Instruct) that only extracts the intent and facts.json facts. It covers the dataset builder
+(reviewed labels only, PII shield, group split), training, evaluation of base vs fine-tuned, and export to vLLM.
+To use the result, set `LLM_MODEL_UNDERSTANDING` (and `LLM_UNDERSTANDING_BASE_URL` for a separate server).
+Answers still come from the main model, and eligibility and numbers still come from the engine. See
+[`finetune/README.md`](finetune/README.md).
+
 ## Evaluation (one command)
 
 ```bash

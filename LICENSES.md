@@ -18,6 +18,8 @@ self-hosted on government infrastructure.
 | Whisper large-v3 | speech-to-text (`STT_MODEL`) | OpenAI | MIT (see note) | https://github.com/openai/whisper · https://huggingface.co/openai/whisper-large-v3 |
 | Whisper large-v3-turbo | speech-to-text, alternative (`STT_MODEL_ALT`) | OpenAI | MIT (see note) | https://github.com/openai/whisper · https://huggingface.co/openai/whisper-large-v3-turbo |
 | BAAI/bge-m3 | embeddings (search), runs locally | BAAI | MIT | https://huggingface.co/BAAI/bge-m3 |
+| Qwen2.5-1.5B-Instruct | optional LoRA base for the understanding step (phase 15, `finetune/`) | Qwen (Alibaba) | Apache 2.0 | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct |
+| Qwen2.5-0.5B-Instruct | CPU smoke tests of the fine-tuning pipeline only | Qwen (Alibaba) | Apache 2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct |
 | Qwen 3.8 27B | candidate only, not used yet | Qwen (Alibaba) | **TO BE VERIFIED** from its model card before use | https://huggingface.co/Qwen/Qwen3.8-27B |
 
 Notes (checked 2026-12-09):
@@ -26,6 +28,8 @@ Notes (checked 2026-12-09):
   file). The Hugging Face card for whisper-large-v3 lists `apache-2.0`, and the large-v3-turbo card lists no
   license. Both licenses are permissive. A reviewer should confirm which text applies before production.
 - bge-m3: the Hugging Face model card lists `license: mit`.
+- Qwen2.5-0.5B/1.5B-Instruct: the Hugging Face model cards list `license: apache-2.0` (checked 2026-12-10).
+  A LoRA adapter trained on them is a derivative of the base: keep the base's license and notice with it.
 - Qwen 3.8 27B: the model page exists, but its license was not checked. Do not use it until a reviewer
   records the license from the model card.
 - Hosting: when Groq serves a model, Groq's terms of service also apply to that use. Self-hosting removes
@@ -49,6 +53,16 @@ No TTS model is bundled or downloaded by the project.
 |---|---|---|---|
 | Cairo (Arabic + Latin subsets, regular/bold) | readiness report PDF (`backend/app/report/fonts/`, converted from the fontsource WOFF files to TTF and renamed "Cairo Arabic"/"Cairo Latin" internally so the two subsets do not collide) | SIL Open Font License 1.1 (text in `backend/app/report/fonts/OFL.txt`; no Reserved Font Name) | https://github.com/Gue3bara/Cairo |
 | WeasyPrint | HTML → PDF | BSD-3-Clause | https://github.com/Kozea/WeasyPrint |
+
+## Fine-tuning packages (`finetune/requirements.txt`, not used by the app)
+
+| Package | Version checked | License |
+|---|---|---|
+| PyTorch | 2.15 | BSD-3-Clause (bundled parts: Apache-2.0, MIT, BSL-1.0, Zlib and others per its metadata) |
+| Transformers | 5.27 | Apache 2.0 |
+| PEFT | 0.22 | Apache 2.0 |
+| Accelerate | 1.16 | Apache 2.0 |
+| bitsandbytes (optional, QLoRA on CUDA) | not installed here | MIT per its repository; re-check on install |
 
 ## Python packages (backend, `backend/requirements*.txt`)
 

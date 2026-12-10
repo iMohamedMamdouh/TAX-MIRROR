@@ -60,6 +60,7 @@ class OpenAICompatibleProvider(LLMProvider):
         max_retries: int = 3,
         retry_base_s: float = 0.5,
         sleep=time.sleep,
+        model_understanding: str = "",
     ):
         if not base_url or not model_fast or not model_main:
             raise ValueError("LLM_BASE_URL, LLM_MODEL_FAST and LLM_MODEL_MAIN are required")
@@ -68,6 +69,8 @@ class OpenAICompatibleProvider(LLMProvider):
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout_s, transport=transport
         )
         self._models = {"fast": model_fast, "main": model_main}
+        # Optional small model fine-tuned (LoRA) for the understanding step only (finetune/); empty = fast model.
+        self._understanding = model_understanding
         self._json_mode = json_mode
         self.temperature = temperature
         # Per tier: "low" | "medium" | "high" (gpt-oss) or "none"/"default" (some others); empty = not sent.
@@ -80,8 +83,13 @@ class OpenAICompatibleProvider(LLMProvider):
     def model_for(self, tier: Tier) -> str:
         return self._models[tier]
 
+    def model_for_purpose(self, purpose: str, tier: Tier) -> str:
+        if purpose == "understand" and self._understanding:
+            return self._understanding
+        return self.model_for(tier)
+
     def _effort_for(self, model: str) -> str:
-        if model in self._no_reasoning:
+        if model in self._no_reasoning or (self._understanding and model == self._understanding):
             return ""
         tier = "main" if model == self._models["main"] else "fast"
         return self._effort[tier]

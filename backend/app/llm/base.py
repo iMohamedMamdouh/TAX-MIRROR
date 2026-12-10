@@ -58,10 +58,14 @@ class LLMProvider(ABC):
     @abstractmethod
     def _text(self, system: str, user: str, model: str, max_tokens: int) -> tuple[str, int, int]: ...
 
+    def model_for_purpose(self, purpose: str, tier: Tier) -> str:
+        """A provider may route one purpose to its own model (e.g. a LoRA-tuned understanding model)."""
+        return self.model_for(tier)
+
     def complete_json(
         self, schema: type[T], system: str, user: str, tier: Tier = "fast", max_tokens: int = 2000, purpose: str = ""
     ) -> T:
-        model = self.model_for(tier)
+        model = self.model_for_purpose(purpose, tier)
         return self._timed("json", purpose, model, lambda: self._json(schema, system, user, model, max_tokens))
 
     def complete_text(self, system: str, user: str, tier: Tier = "main", max_tokens: int = 2000, purpose: str = "") -> str:

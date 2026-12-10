@@ -124,7 +124,11 @@ Two paths:
   text from the answer only, dates as words, shielded, HMAC-signed), providers (openai_compatible /audio/speech,
   piper local; default browser = device voice), cache (LRU bytes + shared dir), service (attach_speech in
   /api/ask + /api/estimate; estimates never to a remote voice) · `api/tts.py` (POST /api/tts, signed text only,
-  rate limit on misses) · frontend `chat/ListenButton` (server audio → device-voice fallback, live region, Esc). Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
+  rate limit on misses) · frontend `chat/ListenButton` (server audio → device-voice fallback, live region, Esc) · `finetune/` (phase 15):
+  common (serving prompt via `understand.build_system_prompt`, metrics), build_dataset (reviewed rows only, shield,
+  vocab-checked labels, group split, manifest + prompt hash), train_lora (PEFT LoRA/QLoRA, ≤4B params), evaluate
+  (base vs adapter vs heuristic vs endpoint), export_adapter, propose_paraphrases (LLM drafts, unreviewed);
+  serving: `LLM_MODEL_UNDERSTANDING` (+ `LLM_UNDERSTANDING_BASE_URL` → `llm/chain.RoutedProvider` with fallback). Registry = rule files + DB versions approved in the workflow (`rules.origin=workflow`), refreshed per
   worker every RULES_REFRESH_SECONDS; `knowledge/upload` shared corpus upload+ingest. `/admin/*` accepts a reviewer/admin JWT or ADMIN_API_TOKEN.
 - Frontend (frontend/src): `api/` typed client · `i18n/strings.ts` (ar/en) · `chat/` Chat, InputBar (text, mic,
   file/camera), ConfirmCard, AnswerCard, EstimatorCard (turnover kept only in component state / one request) ·
@@ -142,4 +146,4 @@ Two paths:
 - Phase status: [x] 1 scaffold · [x] 2 rules engine · [x] 3 PII shield (incl. Franco) · [x] 4 RAG ·
   [x] 5 orchestrator · [x] 5.5 estimator · [x] 6 voice/OCR · [x] 7 chat UI · [x] 8 handoff/staff ·
   [x] 9 dashboard · [x] 10 rule updates · [x] 11 P1 · [x] 12 eval · [x] 13 deploy · [x] 14 TTS (opt) ·
-  [ ] 15 LoRA (opt)
+  [x] 15 LoRA (opt)
