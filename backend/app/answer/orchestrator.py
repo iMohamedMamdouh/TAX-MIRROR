@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 
 from app.answer import templates as tpl
 from app.answer.compose import compose_validated
+from app.answer.letter import analyze_letter, explain_letter, related_line
 from app.answer.models import ChatSession, InsightEvent
 from app.answer.schema import (
     DISCLAIMER,
@@ -182,6 +183,9 @@ def _engine_parts(ev: RuleEvaluation, lang: str, explanations: dict[str, str]) -
     }
 
 
+engine_parts = _engine_parts  # public name for exports (report PDF)
+
+
 # ---------------------------------------------------------------- main entry
 
 def handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime) -> Answer:
@@ -237,6 +241,12 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
                                                                          lang, "conditions"),
                                      disclaimer=DISCLAIMER[lang]), gate="clarify_repeat",
                               topics=list(session.topics or []))
+
+    # An uploaded document is a letter to explain (explain_letter), whatever else the model thought it was.
+    letter_mode = bool(clean.strip()) and (und.intent == "explain_letter" or req.input_source == "document")
+    if letter_mode:
+        und.intent = "explain_letter"
+        return _handle_letter(ctx, deps, clean, picked, topics, by_topic, as_of, lang, req.input_source)
 
     if und.intent == "greeting" and not picked:
         return ctx.finish(Answer(status="answered", language=lang, summary=tpl.tr(lang, "greeting"),
@@ -334,6 +344,45 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
                       evals=evals)
 
 
+def _handle_letter(ctx: "_Ctx", deps: Deps, clean: str, picked: list[str], topics: list[TopicInfo],
+                   by_topic: dict[str, list[Rule]], as_of: date, lang: str, source: str) -> Answer:
+    """explain_letter: deterministic reading of the letter + the linked facilitation, if any (engine result).
+
+    No clarifying question here: the letter is explained in one answer; unknown conditions stay "unknown"."""
+    letter = analyze_letter(clean, as_of, lang, reliable=source != "document")
+    llm = None if ctx.degraded else deps.llm
+    explanation, failed = explain_letter(llm, clean, letter, lang)
+    if failed:
+        ctx.degraded = True
+    hits: list[SearchHit] = []
+    if deps.index is not None:
+        hits = deps.index.search(clean[:1000], deps.embedder, k=deps.retrieval_k)
+    if not picked:
+        picked = _rules_from_hits(hits, by_topic, deps.min_retrieval_score)
+    strong_hits = [h for h in hits if h.phrase_match or h.vector_score >= deps.min_retrieval_score]
+    rule_ids = [r.id for t in picked for r in by_topic.get(t, [])]
+    if not rule_ids:
+        summary = f"{explanation}\n\n{related_line(None, lang)}"
+        return ctx.finish(Answer(status="answered", language=lang, summary=summary, letter=letter,
+                                 citations=_source_citations(strong_hits, deps.min_retrieval_score),
+                                 suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
+                                                                     lang, "explain_letter"),
+                                 disclaimer=DISCLAIMER[lang]), gate="letter", topics=[], hits=hits)
+    result = evaluate(deps.registry.rules, ctx.facts, as_of, rule_ids=rule_ids)
+    order = {rid: i for i, rid in enumerate(rule_ids)}
+    evals = sorted(result.results, key=lambda e: order.get(e.rule_id, 999))
+    primary, others = evals[0], evals[1:]
+    rule_summary, explanations, validator_fallback = _compose_validated(ctx, primary, strong_hits, clean[:1000], lang)
+    parts = _engine_parts(primary, lang, explanations)
+    parts["citations"] += [c for c in _source_citations(strong_hits, deps.min_retrieval_score)
+                           if c not in parts["citations"]]
+    summary = f"{explanation}\n\n{related_line(tpl.title_of(primary, lang), lang)} {rule_summary}"
+    return ctx.finish(Answer(status="answered", language=lang, summary=summary, letter=letter, **parts,
+                             suggested_questions=tpl.suggestions(primary, others, lang, "explain_letter"),
+                             disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals]),
+                      gate="letter", topics=picked, hits=hits, validator_fallback=validator_fallback, evals=evals)
+
+
 def _compose_validated(ctx: "_Ctx", ev: RuleEvaluation, hits: list[SearchHit], question: str,
                        lang: str) -> tuple[str, dict[str, str], bool]:
     llm = None if ctx.degraded else ctx.deps.llm
@@ -390,7 +439,7 @@ class _Ctx:
             validator_fallback=validator_fallback, understanding_source=self.und.source,
             retrieval_top_score=int(top * 1000) if top is not None else None,
             latency_ms=int((time.perf_counter() - self.started) * 1000), input_mode=self.input_mode,
-            condition_results=condition_results(evals) if gate == "answered" else [],
+            condition_results=condition_results(evals) if gate in ("answered", "letter") else [],
             llm_usage=summarize_usage(current_usage()),
         )
         self.db.add(event)

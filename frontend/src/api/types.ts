@@ -33,6 +33,18 @@ export interface Extraction {
   warnings?: string[]
 }
 
+export interface LetterDate { raw: string; date: string; days_left: number | null; passed: boolean; context: string }
+export interface Letter {
+  kinds: string[]
+  labels: string[]
+  actions: string[]
+  dates: LetterDate[]
+  periods: string[]
+  reliable: boolean
+  notice: string
+  account_specific: boolean
+}
+
 export interface Answer {
   status: AnswerStatus
   language: Lang
@@ -57,6 +69,7 @@ export interface Answer {
   extracted_text: string | null
   masked_preview: string | null
   extraction: Extraction | null
+  letter: Letter | null
 }
 
 export type InputSource = 'text' | 'voice' | 'document'

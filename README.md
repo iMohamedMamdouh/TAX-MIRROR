@@ -176,6 +176,28 @@ table needs at least 10 hand-computed reference cases that the estimator must re
 `GET /api/staff/updates/export` returns every approved version as JSON (backups, or to commit to `rules_data/`).
 Nothing is published without a reviewer's approval.
 
+## Letters, reports, calendar and the widget (phase 11)
+
+- **Letter decoder**: upload a photo/PDF of a Tax Authority letter (or paste its text). After you confirm the
+  shielded text, the answer explains what the letter asks (type and recommended actions found by code), lists
+  the dates and periods it mentions (OCR dates are marked "check the original"; days left are computed by code),
+  and links a related facilitation when one matches, through the same pipeline and safeguards. The model only
+  rewords the reading and may not write any number or date.
+- **Readiness report PDF**: «تحميل تقرير الجاهزية» under an answer → `POST /api/export/report`
+  (`{rule_id, session_id, lang}`). The server rebuilds it from the rules engine and the session's categorical
+  facts; nothing typed by the user goes into it. Watermarked «تقرير استرشادي غير رسمي». Needs WeasyPrint +
+  Pango (in the Docker image; locally `pip install -r requirements.txt` and, on macOS, `brew install pango`).
+- **Calendar**: «أضف الموعد النهائي إلى التقويم» → `GET /api/export/deadline.ics?rule_id=…` (or `?date=…` for a
+  date in a letter): all-day event with reminders 7 days and 1 day before.
+- **Widget**: add one line to any site:
+
+  ```html
+  <script src="https://YOUR-HOST/widget.js" data-lang="ar" data-position="left" async></script>
+  ```
+
+  It opens the chat in an iframe bubble. Allow the host site in `EMBED_ALLOWED_ORIGINS` (space-separated
+  origins; Caddy sends them as CSP `frame-ancestors`). Example page: `/embed-demo`.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

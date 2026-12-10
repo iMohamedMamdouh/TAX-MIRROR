@@ -1,7 +1,9 @@
 import type { Answer, ConditionResult } from '../api/types'
 import { fmt, strings } from '../i18n/strings'
 import { ClockIcon, InfoIcon, LinkIcon, ShieldIcon, UserIcon } from './Icons'
+import { ExportBar } from './ExportBar'
 import { HandoffStatus } from './HandoffStatus'
+import { LetterSection } from './LetterSection'
 
 const CHIP: Record<ConditionResult, string> = {
   met: 'bg-emerald-50 text-emerald-800 ring-emerald-600/30',
@@ -81,6 +83,8 @@ export function AnswerCard({ answer: a, interactive, onOption, onSuggested }: Pr
       <p className={`leading-relaxed text-[1.02rem] whitespace-pre-line ${isOut ? 'text-slate-700' : ''}`}>
         {a.summary}
       </p>
+
+      {a.letter && <LetterSection letter={a.letter} lang={a.language} />}
 
       {a.estimate && (
         <section className="rounded-xl bg-gradient-to-br from-navy to-navy-700 text-white p-4">
@@ -193,6 +197,8 @@ export function AnswerCard({ answer: a, interactive, onOption, onSuggested }: Pr
           </div>
         </Section>
       )}
+
+      <ExportBar answer={a} />
 
       {a.suggested_questions.length > 0 && interactive && (
         <Section title={s.suggested}>

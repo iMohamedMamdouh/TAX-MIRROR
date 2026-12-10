@@ -129,3 +129,33 @@ export async function readHandoff(id: string, sessionId: string): Promise<Handof
   }
   return parseJson<HandoffInfo>(res)
 }
+
+// ---------------------------------------------------------------- exports (rebuilt on the server from the engine)
+
+/** Calendar file URL for a rule's deadline or a date read from a letter (no personal data in the file). */
+export function deadlineIcsUrl(params: { ruleId?: string; date?: string; lang: Lang }): string {
+  const q = new URLSearchParams({ lang: params.lang })
+  if (params.ruleId) q.set('rule_id', params.ruleId)
+  if (params.date) q.set('date', params.date)
+  return `/api/export/deadline.ics?${q.toString()}`
+}
+
+/** Readiness report PDF: the server builds it from the rule and the session's categorical facts only. */
+export async function downloadReport(ruleId: string, sessionId: string | null, lang: Lang): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch('/api/export/report', json({ rule_id: ruleId, session_id: sessionId, lang }))
+  } catch {
+    throw new ApiError(0, 'network')
+  }
+  if (!res.ok) await parse(res)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `tax-mirror-report-${ruleId}.pdf`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}

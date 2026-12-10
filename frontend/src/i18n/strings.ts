@@ -107,6 +107,24 @@ const ar = {
   disclaimer: 'هذه إجابة استرشادية ولا تُعد رأيًا ملزمًا لمصلحة الضرائب أو فتوى ضريبية.',
   back: 'العودة إلى المحادثة',
   newChat: 'محادثة جديدة',
+
+  letterTitle: 'ماذا يطلب الخطاب؟',
+  letterType: 'نوع الخطاب',
+  letterTypeUnknown: 'لم يتحدد نوع الخطاب بدقة.',
+  letterActions: 'ما الذي يُنصح بفعله',
+  letterDates: 'تواريخ وردت في الخطاب',
+  letterPeriods: 'مهلة مذكورة',
+  letterPassed: 'مضى',
+  letterDaysLeft: 'بعد {n} يومًا',
+  letterToday: 'اليوم',
+  addToCalendar: 'أضف إلى التقويم',
+  addDeadlineToCalendar: 'أضف الموعد النهائي إلى التقويم (تذكير قبل 7 أيام)',
+  downloadReport: 'تحميل تقرير الجاهزية (PDF)',
+  downloadingReport: 'جارٍ إنشاء التقرير…',
+  reportFailed: 'تعذر إنشاء التقرير الآن.',
+  embedClose: 'إغلاق المحادثة',
+  embedOpen: 'افتح مساعد الضرائب',
+  embedOpenFull: 'فتح في صفحة كاملة',
 }
 
 export type Strings = typeof ar
@@ -218,6 +236,24 @@ const en: Strings = {
   disclaimer: 'This answer is for guidance only and is not a binding opinion of the Tax Authority or a tax ruling.',
   back: 'Back to the chat',
   newChat: 'New chat',
+
+  letterTitle: 'What does the letter ask?',
+  letterType: 'Letter type',
+  letterTypeUnknown: 'The letter type could not be determined precisely.',
+  letterActions: 'What to do',
+  letterDates: 'Dates mentioned in the letter',
+  letterPeriods: 'Stated period',
+  letterPassed: 'Passed',
+  letterDaysLeft: 'in {n} days',
+  letterToday: 'Today',
+  addToCalendar: 'Add to calendar',
+  addDeadlineToCalendar: 'Add the deadline to your calendar (reminder 7 days before)',
+  downloadReport: 'Download readiness report (PDF)',
+  downloadingReport: 'Creating the report…',
+  reportFailed: 'The report could not be created right now.',
+  embedClose: 'Close the chat',
+  embedOpen: 'Open the tax assistant',
+  embedOpenFull: 'Open full page',
 }
 
 export const strings: Record<Lang, Strings> = { ar, en }

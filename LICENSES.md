@@ -26,3 +26,10 @@ Notes (checked 2026-12-09):
   that dependency.
 - The licenses above cover the model weights. They do not cover the content of answers, which comes from the
   rules engine and official sources.
+
+## Fonts and libraries bundled for the PDF report
+
+| Item | Use | License | Source |
+|---|---|---|---|
+| Cairo (Arabic + Latin subsets, regular/bold) | readiness report PDF (`backend/app/report/fonts/`, converted from the fontsource WOFF files to TTF and renamed "Cairo Arabic"/"Cairo Latin" internally so the two subsets do not collide) | SIL Open Font License 1.1 (text in `backend/app/report/fonts/OFL.txt`; no Reserved Font Name) | https://github.com/Gue3bara/Cairo |
+| WeasyPrint | HTML → PDF | BSD-3-Clause | https://github.com/Kozea/WeasyPrint |

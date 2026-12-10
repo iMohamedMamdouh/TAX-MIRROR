@@ -6,7 +6,8 @@
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
-		X-Frame-Options "SAMEORIGIN"
+		# Framing: only this site and the hosts allowed to embed the chat widget (space-separated origins).
+		Content-Security-Policy "frame-ancestors 'self' {$EMBED_ALLOWED_ORIGINS:}"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 		-Server
@@ -28,6 +29,9 @@
 	handle /openapi.json {
 		reverse_proxy backend:8000
 	}
+	# The widget script is fetched by other sites: short cache so updates reach them quickly.
+	header /widget.js Cache-Control "public, max-age=300"
+
 	handle {
 		root * /srv/frontend
 		try_files {path} /index.html

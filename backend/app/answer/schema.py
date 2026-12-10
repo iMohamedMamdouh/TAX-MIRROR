@@ -58,6 +58,26 @@ class ClarifyingQuestion(BaseModel):
     values: list[Any] = []
 
 
+class LetterDateOut(BaseModel):
+    raw: str  # as read from the letter (OCR text may be wrong)
+    date: str  # ISO
+    days_left: int | None = None  # computed by code against today, never by the model
+    passed: bool = False
+    context: str = ""
+
+
+class LetterOut(BaseModel):
+    """Deterministic reading of an uploaded letter (explain_letter). Nothing here is stored."""
+    kinds: list[str] = []  # keys from app.answer.letter.KINDS
+    labels: list[str] = []
+    actions: list[str] = []
+    dates: list[LetterDateOut] = []
+    periods: list[str] = []  # e.g. "خلال 30 يومًا", as written
+    reliable: bool = False  # False for OCR text: dates must be checked against the original
+    notice: str = ""
+    account_specific: bool = False  # payment/assessment/penalty: the assistant cannot check the user's file
+
+
 class Answer(BaseModel):
     status: AnswerStatus
     language: Lang
@@ -88,3 +108,5 @@ class Answer(BaseModel):
     extracted_text: str | None = None
     masked_preview: str | None = None
     extraction: dict[str, Any] | None = None
+    # explain_letter: what the uploaded letter asks, its dates and periods (deterministic), see LetterOut.
+    letter: LetterOut | None = None
