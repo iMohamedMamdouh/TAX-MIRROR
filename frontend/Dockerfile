@@ -1,4 +1,4 @@
-# Dev image: Vite dev server. Production build is served by Caddy (phase 13).
+# Dev image: Vite dev server. Production: deploy/caddy.Dockerfile builds static files served by Caddy.
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./

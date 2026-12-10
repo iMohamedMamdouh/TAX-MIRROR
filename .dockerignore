@@ -1,0 +1,8 @@
+# Build context for deploy/caddy.Dockerfile (repository root). The backend image uses ./backend and its own
+# .dockerignore. Only what the web image needs is sent; never .env, .git or local data.
+*
+!Caddyfile
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/.env*

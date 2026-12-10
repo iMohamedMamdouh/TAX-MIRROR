@@ -25,7 +25,8 @@ ENV OPENCV_IO_MAX_IMAGE_PIXELS=50000000
 
 COPY . .
 
-RUN useradd --create-home --uid 1000 app && mkdir -p /models && chown -R app /app /models
+# /data/corpus: production corpus volume (docker-compose.prod.yml); created here so the volume belongs to app.
+RUN useradd --create-home --uid 1000 app && mkdir -p /models /data/corpus && chown -R app /app /models /data
 USER app
 
 EXPOSE 8000

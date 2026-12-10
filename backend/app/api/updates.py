@@ -302,11 +302,6 @@ def audit_log(limit: int = Query(100, ge=1, le=500), entity_id: str | None = Que
 @router.get("/export")
 def export(_: StaffUser = Depends(reviewer), db: Session = Depends(get_db)) -> dict:
     """Every version approved in the workflow, as rule/bracket JSON (for backups or to commit to rules_data)."""
-    from app.rules.models import RuleVersion
-    from app.updates.models import BracketVersion
+    from app.updates.export_registry import export_workflow
 
-    rules = [r.payload for r in db.scalars(select(RuleVersion).where(RuleVersion.origin == "workflow")
-                                           .order_by(RuleVersion.rule_id, RuleVersion.version))]
-    tables = [t.payload for t in db.scalars(select(BracketVersion).order_by(BracketVersion.table_id,
-                                                                            BracketVersion.version))]
-    return {"exported_at": utcnow().isoformat(), "rules": rules, "bracket_tables": tables}
+    return export_workflow(db, utcnow())

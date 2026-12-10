@@ -1,39 +1,79 @@
-# Production reverse proxy (finalized in phase 13).
-# APP_DOMAIN comes from .env, e.g. taxmirror.yourdomain.com
+# Production web server: static React build + reverse proxy to the backend, automatic HTTPS.
+# APP_DOMAIN comes from .env (e.g. taxmirror.example.com); its DNS A record must point at this server
+# before the first start so Let's Encrypt can issue the certificate. Used by docker-compose.prod.yml.
+{
+	# Admin API stays on localhost inside the container (healthcheck only).
+	admin 127.0.0.1:2019
+	servers {
+		# Slow-client protection; the backend has its own timeouts for speech/OCR.
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 2m
+		}
+	}
+}
+
 {$APP_DOMAIN:localhost} {
-	encode gzip zstd
+	encode zstd gzip
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
-		# Framing: only this site and the hosts allowed to embed the chat widget (space-separated origins).
-		Content-Security-Policy "frame-ancestors 'self' {$EMBED_ALLOWED_ORIGINS:}"
+		# The app ships no inline scripts and loads nothing from other hosts. Framing: only this site and
+		# the hosts allowed to embed the chat widget (EMBED_ALLOWED_ORIGINS, space-separated origins).
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' {$EMBED_ALLOWED_ORIGINS:}"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
 		-Server
+		-Via
 	}
 
-	request_body {
-		max_size 15MB
+	# Request size limits: uploads (voice notes, scanned letters, official documents) up to 20 MB on the
+	# wire (the backend enforces the exact per-type limits); everything else 1 MB.
+	@uploads path /api/ask/voice /api/ask/document /admin/corpus /api/staff/updates/import
+	request_body @uploads {
+		max_size 20MB
+	}
+	@small not path /api/ask/voice /api/ask/document /admin/corpus /api/staff/updates/import
+	request_body @small {
+		max_size 1MB
 	}
 
+	# Uptime checks (UptimeRobot): /health = process alive, /ready = database + rules loaded.
+	handle /health {
+		reverse_proxy backend:8000
+	}
+	handle /ready {
+		reverse_proxy backend:8000
+	}
 	handle /api/* {
+		header Cache-Control "no-store"
 		reverse_proxy backend:8000
 	}
 	handle /admin/* {
+		header Cache-Control "no-store"
 		reverse_proxy backend:8000
 	}
+	# API docs (Swagger UI loads its assets from a CDN, so this path gets its own, looser policy).
 	handle /docs* {
+		header Content-Security-Policy "frame-ancestors 'self'"
 		reverse_proxy backend:8000
 	}
 	handle /openapi.json {
 		reverse_proxy backend:8000
 	}
-	# The widget script is fetched by other sites: short cache so updates reach them quickly.
-	header /widget.js Cache-Control "public, max-age=300"
 
 	handle {
 		root * /srv/frontend
+		# Hashed build assets never change; the HTML shell and the widget script must stay fresh.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# The widget script is fetched by other sites: short cache so updates reach them quickly.
+		header /widget.js Cache-Control "public, max-age=300"
+		@html path / /index.html
+		header @html Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}

@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     trust_proxy_headers: bool = False
 
     sentry_dsn: str = ""
+    app_release: str = ""  # set by deploy.sh (git commit) so Sentry groups errors per release
 
     embedding_model: str = "BAAI/bge-m3"
     # sentence_transformers (bge-m3, local CPU) | hashing (deterministic offline fallback for tests/CI)

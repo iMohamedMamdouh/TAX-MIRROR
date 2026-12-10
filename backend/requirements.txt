@@ -16,3 +16,5 @@ pytesseract==0.3.*
 opencv-python-headless>=4.10
 # Readiness report PDF (needs Pango; installed in the Docker image). Missing → the report endpoint returns 503.
 weasyprint>=62
+# Error monitoring (only when SENTRY_DSN is set). 2.x: send_default_pii / include_local_variables are used.
+sentry-sdk[fastapi]>=2.20,<3

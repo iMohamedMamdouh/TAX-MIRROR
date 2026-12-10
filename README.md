@@ -9,6 +9,8 @@
 - What is implemented vs. pending: [`docs/FEATURES_STATUS.md`](docs/FEATURES_STATUS.md)
 - Tax researcher guide (Arabic): [`docs/RESEARCHER_GUIDE.md`](docs/RESEARCHER_GUIDE.md)
 - Tools and accounts: [`docs/TOOLS.md`](docs/TOOLS.md)
+- Production deployment (Hostinger VPS, exact commands): [`DEPLOY.md`](DEPLOY.md)
+- Third-party components and model licenses: [`LICENSES.md`](LICENSES.md)
 
 ## Run locally with Docker
 
@@ -20,6 +22,20 @@ docker compose up --build
 - Frontend: http://localhost:5173
 - API health: http://localhost:8000/health
 - API docs (OpenAPI): http://localhost:8000/docs
+
+## Production
+
+One server, Docker Compose (`docker-compose.prod.yml`): Caddy with automatic HTTPS serving the built frontend
+and proxying `/api`, `/admin`, `/health`, `/ready`; the backend on Gunicorn + Uvicorn workers; PostgreSQL on
+an internal-only network. After the one-time setup in [`DEPLOY.md`](DEPLOY.md), every update is:
+
+```bash
+./deploy.sh
+```
+
+(git pull → build → back up → migrate → corpus sync → restart → wait for `/ready`). Nightly backups:
+`deploy/backup.sh` (cron, 7-day rotation). Uptime: `/health` (process) and `/ready` (database + rules), both
+UptimeRobot-compatible. Errors: Sentry when `SENTRY_DSN` is set, with personal data scrubbed before sending.
 
 ## Run without Docker
 

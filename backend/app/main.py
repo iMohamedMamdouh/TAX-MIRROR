@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import ask, estimate, export, handoff, health, insights, knowledge, media, rules, staff, updates
 from app.core.config import get_settings
 from app.core.logging import setup_logging
+from app.core.monitoring import init_sentry
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +49,8 @@ def _seed_admin() -> None:
 def create_app() -> FastAPI:
     setup_logging()
     settings = get_settings()
+    # Error monitoring only when SENTRY_DSN is set; personal data is scrubbed before anything is sent.
+    init_sentry(settings.sentry_dsn, settings.app_env, settings.app_release)
     app = FastAPI(
         title="TAX MIRROR API",
         version="4.0.0",
