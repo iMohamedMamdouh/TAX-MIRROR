@@ -119,6 +119,8 @@ class CaseOut(BaseModel):
     updated_at: datetime
     replied_at: datetime | None
     updated_by: int | None
+    stale_at: datetime | None = None  # a rule it relied on was updated after the reply (phase 10)
+    stale_reason: str | None = None
 
 
 class CaseList(BaseModel):
@@ -173,6 +175,7 @@ def update_handoff(case_id: str, body: CasePatch, user: StaffUser = Depends(curr
         reply = _shield(body.reply, 6000)
         if reply != case.reply:
             case.reply, case.replied_at = reply, (now if reply else None)
+            case.stale_at = case.stale_reason = None  # a new reply is written against the current rules
         if reply and body.status is None and case.status == "new":
             case.status = "answered"
     if body.staff_note is not None:
@@ -372,6 +375,8 @@ class RatingOut(BaseModel):
     reviewed_by: int | None
     reviewed_at: datetime | None
     created_at: datetime
+    stale_at: datetime | None = None
+    stale_reason: str | None = None
 
 
 @router.post("/ratings", response_model=RatingOut, status_code=201)

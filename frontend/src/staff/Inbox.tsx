@@ -57,6 +57,11 @@ function CaseDetail({ c, factLabels, onSaved }: {
     <div className="space-y-4" data-testid="case-detail">
       <Card title={<span>الحالة <bdi dir="ltr">{c.id}</bdi></span>}
         actions={<span className="text-xs text-slate-600">{fmtDate(c.created_at)} · {c.language === 'en' ? 'السائل يكتب بالإنجليزية' : 'عربي'}</span>}>
+        {c.stale_at && (
+          <p role="status" className="rounded-xl bg-amber-50 text-amber-900 ring-1 ring-amber-300 px-3 py-2 text-sm">
+            قد يكون الرد المرسل قديمًا: {c.stale_reason}. راجعه وأرسل ردًا محدّثًا إن لزم.
+          </p>
+        )}
         <p className="text-sm"><span className="font-semibold">سبب الإحالة:</span> {REASON_LABEL[c.reason]}</p>
         <div className="rounded-xl bg-surface p-3">
           <p className="text-xs font-semibold text-slate-600 mb-1">الملخص {c.summary_source === 'llm' ? '(صياغة آلية من بيانات منظّمة)' : '(قالب ثابت)'}</p>
@@ -207,7 +212,8 @@ export function Inbox() {
                   <bdi dir="ltr" className="font-mono">{c.id}</bdi>
                   <span>{fmtDate(c.created_at)}</span>
                 </span>
-                <span className="mt-1 block text-sm font-semibold">{REASON_LABEL[c.reason]} · {STATUS_LABEL[c.status]}</span>
+                <span className="mt-1 block text-sm font-semibold">{REASON_LABEL[c.reason]} · {STATUS_LABEL[c.status]}
+                  {c.stale_at && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">رد قد يكون قديمًا</span>}</span>
                 <span className="mt-1 block text-sm text-slate-700 line-clamp-2">{c.summary.split('\n')[0]}</span>
               </button>
             </li>

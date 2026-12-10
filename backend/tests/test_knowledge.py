@@ -360,6 +360,7 @@ def api(ingested, corpus, monkeypatch):
     settings = Settings(corpus_dir=str(path), admin_api_token="s3cret-token", embedding_backend="hashing",
                         embedding_preload=False)
     monkeypatch.setattr("app.api.knowledge.get_settings", lambda: settings)
+    monkeypatch.setattr("app.knowledge.upload.get_settings", lambda: settings)
     app.dependency_overrides[get_db] = lambda: ingested
     yield TestClient(app), path
     app.dependency_overrides.clear()

@@ -25,11 +25,11 @@
 | Estimator card | ✅ done | Numeric turnover field (Arabic or Latin digits), not saved; bracket, rate, amount, citation, non-binding notice |
 | Privacy / terms pages | ✅ done | `/privacy`, `/terms`, linked in footer and welcome card |
 | Brand / logo | ✅ done | SVG logo from the brand PDF; favicon, apple-touch and PWA icons, web manifest |
-| Privacy / terms pages | ⏳ phase 7 | |
+| Privacy / terms pages | ✅ phase 7 | |
 | Handoff cases | ✅ done | Created by the pipeline (2 failed matches) or on the user's request; summary from structured data + shielded question (LLM fixed 4-line template, number-checked, else deterministic template); reply shown in the same browser (session id stored hashed) |
 | Staff console `/staff` | ✅ done | Email/password (scrypt), JWT with roles staff/reviewer/admin, admin seeded from env; inbox with filters + 5 s refresh, quick search (simplified ↔ original text), case checklist (live engine), cited reply template (copy), ratings → reviewer queue, user management |
 | Dashboard + operations/cost panel | ✅ implemented, tested | `/dashboard`: KPIs, trend, language/channel split, top-10 question groups (embedding clusters, general paraphrase, never raw text), uncovered topics, friction conditions; min group 5; synthetic seed labelled «بيانات تجريبية». Admin ops panel: requests/day, tokens/answer, cost per 1000 (needs `LLM_PRICES`), degraded %, p95, estimator count |
-| Rule update workflow | ⏳ phase 10 | |
+| Rule update workflow | ✅ implemented, tested | `/staff` → «تحديث القواعد» (reviewer): one-click import of a PDF/TXT or pasted official text → corpus → draft (LLM proposal validated against the schema + facts.json, or a copy of the current version without an LLM) → every new date/number checked against the text → side-by-side diff → edit → approve with effective_from. Old versions kept; amended_by linked; impact analysis (rules, bracket tables, FAQ questions, staff templates); stored staff replies/ratings marked stale; full audit log. Bracket tables use the same flow and need 10 hand-computed reference cases (non-SAMPLE). Live within seconds on every worker, no rebuild |
 | PDF report, .ics, widget, letter decoder | ⏳ phase 11 | |
 | Evaluation harness | ⏳ phase 12 | golden set seeded with placeholder rows |
 | Production deploy, Sentry, LICENSES.md | 🟡 Caddyfile + Dockerfiles drafted | phase 13 |

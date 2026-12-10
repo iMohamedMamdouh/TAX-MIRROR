@@ -25,6 +25,10 @@ class RuleVersion(Base):
     effective_from: Mapped[date] = mapped_column(Date)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     payload: Mapped[dict] = mapped_column(JSONType)
+    # file = synced from rules_data/; workflow = approved in the update workflow (phase 10), read by the registry
+    origin: Mapped[str] = mapped_column(String(10), default="file", index=True)
+    draft_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    approved_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 

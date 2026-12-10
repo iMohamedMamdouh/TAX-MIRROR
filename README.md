@@ -155,6 +155,27 @@ cd backend && .venv/bin/alembic upgrade head && .venv/bin/python -m app.insights
 .venv/bin/python -m app.insights.seed --clear
 ```
 
+## Rule updates without a rebuild
+
+Reviewers open `/staff` → «تحديث القواعد»:
+
+1. **Import an official update**: upload the decision (PDF/TXT) or paste its text with the official URL. It is
+   stored in the corpus and ingested at once. The LLM drafts the change as rule JSON (it is data: validated
+   against the schema and `facts.json`, its quotes kept only if found verbatim in the text). Without an LLM the
+   draft is a copy of the current version, with the effective date read from the text.
+2. **Review**: every new date/number is marked *found in the official text*, *OCR only* or *not found*;
+   side-by-side diff with the published version; impact (related rules, bracket tables, FAQ questions, staff
+   templates, stored answers).
+3. **Edit, then approve** with an effective date. Approval writes a new version (older versions stay); answers for
+   dates on or after `effective_from` use it, on every worker within `RULES_REFRESH_SECONDS`. Unverified numbers
+   need an explicit confirmation. Stored staff replies that relied on the rule are flagged «قد يكون قديمًا».
+4. **Audit log**: who imported, edited, approved or rejected what, and when.
+
+Bracket tables (`simplified_brackets.json`) go through the same draft → diff → approve flow; a real (non-SAMPLE)
+table needs at least 10 hand-computed reference cases that the estimator must reproduce exactly.
+`GET /api/staff/updates/export` returns every approved version as JSON (backups, or to commit to `rules_data/`).
+Nothing is published without a reviewer's approval.
+
 ## LLM configuration
 
 The primary model is open-source, served behind any OpenAI-compatible API (`LLM_BASE_URL`, `LLM_MODEL_FAST`,

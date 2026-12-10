@@ -9,8 +9,9 @@ import { Users } from './Users'
 
 // Recharts is heavy: only load it when the dashboard tab opens.
 const Dashboard = lazy(() => import('./Dashboard'))
+const Updates = lazy(() => import('./Updates'))
 
-type Tab = 'inbox' | 'search' | 'checklist' | 'reviews' | 'users' | 'dashboard'
+type Tab = 'inbox' | 'search' | 'checklist' | 'reviews' | 'users' | 'dashboard' | 'updates'
 
 function Login({ onDone }: { onDone: (u: StaffUser) => void }) {
   const [email, setEmail] = useState('')
@@ -72,6 +73,7 @@ export default function StaffApp({ initialTab = 'inbox' }: { initialTab?: Tab })
     { id: 'search', label: 'بحث سريع', show: true },
     { id: 'checklist', label: 'فحص الحالة وقالب الرد', show: true },
     { id: 'reviews', label: 'المراجعة', show: roleAtLeast(user.role, 'reviewer') },
+    { id: 'updates', label: 'تحديث القواعد', show: roleAtLeast(user.role, 'reviewer') },
     { id: 'users', label: 'المستخدمون', show: roleAtLeast(user.role, 'admin') },
   ] : []
 
@@ -106,6 +108,7 @@ export default function StaffApp({ initialTab = 'inbox' }: { initialTab?: Tab })
           : tab === 'search' ? <Search />
           : tab === 'checklist' ? <Checklist />
           : tab === 'reviews' ? <Reviews />
+          : tab === 'updates' && roleAtLeast(user.role, 'reviewer') ? <Suspense fallback={<p className="text-sm text-slate-600">…</p>}><Updates /></Suspense>
           : tab === 'dashboard' ? <Suspense fallback={<p className="text-sm text-slate-600">…</p>}><Dashboard role={user.role} /></Suspense>
           : <Users me={user} />}
       </main>

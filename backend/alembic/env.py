@@ -11,6 +11,7 @@ from app.rules import models as _rules_models  # noqa: F401  register tables
 from app.handoff import models as _handoff_models  # noqa: F401  register tables
 from app.staff import models as _staff_models  # noqa: F401  register tables
 from app.insights import models as _insight_models  # noqa: F401  register tables
+from app.updates import models as _update_models  # noqa: F401  register tables
 
 config = context.config
 if config.config_file_name is not None:

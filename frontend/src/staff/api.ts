@@ -16,7 +16,7 @@ export interface Case {
   facts: Record<string, string | boolean>; rules_checked: RuleCheck[]; question_redacted: string | null
   redacted_types: string[]; summary: string; summary_source: 'llm' | 'template'; status: CaseStatus
   reply: string | null; staff_note: string | null; created_at: string; updated_at: string; replied_at: string | null
-  updated_by: number | null
+  updated_by: number | null; stale_at?: string | null; stale_reason?: string | null
 }
 export interface CaseList { items: Case[]; counts: Record<CaseStatus, number>; total: number }
 export interface StaffHit {
@@ -55,15 +55,39 @@ export const setToken = (t: string | null) => (t ? sessionStorage.setItem(TOKEN_
 
 export class StaffError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  code: string | null
+  details: unknown
+  constructor(status: number, message: string, code: string | null = null, details: unknown = null) {
     super(message)
     this.status = status
+    this.code = code
+    this.details = details
   }
+}
+
+const CODE_MESSAGE: Record<string, string> = {
+  invalid_draft: 'المسودة بها أخطاء يجب تصحيحها قبل الاعتماد.',
+  unverified_figures: 'بعض التواريخ أو الأرقام الجديدة لم تُطابق النص الرسمي. راجعها ثم أكّد صراحةً.',
+  not_open: 'تم البت في هذه المسودة بالفعل.',
+  not_found: 'العنصر غير موجود.',
+  upload_rejected: 'تعذّر قبول الملف.',
 }
 
 function message(status: number, body: unknown): string {
   const d = (body as { detail?: unknown })?.detail
   if (d && typeof d === 'object' && !Array.isArray(d) && 'message_ar' in d) return String((d as { message_ar: string }).message_ar)
+  if (d && typeof d === 'object' && !Array.isArray(d) && 'code' in d) {
+    const code = String((d as { code: string }).code)
+    const msg = String((d as { message?: string }).message ?? '')
+    if (code === 'upload_rejected') {
+      if (msg.startsWith('only PDF')) return 'المسموح ملفات PDF أو TXT أو HTML فقط.'
+      if (msg.startsWith('file content')) return 'محتوى الملف لا يطابق امتداده.'
+      if (msg.startsWith('file larger')) return 'الملف أكبر من الحد المسموح.'
+      if (msg.startsWith('could not extract')) return 'تعذّر استخراج نص من الملف.'
+    }
+    if (msg.startsWith('a PDF/TXT file')) return 'أرفق ملفًا رسميًا أو الصق نص القرار.'
+    return CODE_MESSAGE[code] ?? msg
+  }
   if (typeof d === 'string') {
     const known: Record<string, string> = {
       'insufficient role': 'صلاحياتك لا تسمح بهذا الإجراء.',
@@ -82,7 +106,7 @@ function message(status: number, body: unknown): string {
 
 export const onUnauthorized = new EventTarget()
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const headers: Record<string, string> = {}
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -90,7 +114,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   let res: Response
   try {
     res = await fetch(`/api/staff${path}`, { method: init.method ?? 'GET', headers,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined })
+      body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined) })
   } catch {
     throw new StaffError(0, message(0, null))
   }
@@ -100,7 +124,11 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     setToken(null)
     onUnauthorized.dispatchEvent(new Event('logout'))
   }
-  if (!res.ok) throw new StaffError(res.status, message(res.status, body))
+  if (!res.ok) {
+    const d = (body as { detail?: unknown })?.detail
+    const obj = d && typeof d === 'object' && !Array.isArray(d) ? d as { code?: string; details?: unknown } : null
+    throw new StaffError(res.status, message(res.status, body), obj?.code ?? null, obj?.details ?? null)
+  }
   return body as T
 }
 
@@ -163,4 +191,45 @@ export const LANGUAGE_LABEL: Record<string, string> = { ar: 'عربي', franco: 
 export const CHANNEL_LABEL: Record<string, string> = { text: 'نص', voice: 'صوت', document: 'مستند' }
 export const LABEL_SOURCE: Record<QuestionGroup['label_source'], string> = {
   llm: 'صياغة عامة بالذكاء الاصطناعي', keywords: 'كلمات مشتركة', topic: 'نية + موضوع',
+}
+
+// ---------------------------------------------------------------- rule updates (reviewer)
+export type FigureStatus = 'in_source' | 'ocr_only' | 'not_in_source'
+export interface Draft {
+  id: string; kind: 'rule' | 'brackets'; target_id: string; title: string; base_version: number | null
+  source_id: string | null; proposed_by: 'llm' | 'copy' | 'template'; payload: Record<string, unknown>
+  quotes: { field: string; quote: string }[]; rationale: string | null; reference_cases: Record<string, unknown>[]
+  status: 'draft' | 'approved' | 'rejected'; note: string | null; published_version: number | null
+  created_at: string; updated_at: string; decided_at: string | null; created_by: string | null; approved_by: string | null
+}
+export interface DraftDetail {
+  draft: Draft; base: Record<string, unknown> | null; next_version: number
+  diff: { path: string; kind: 'added' | 'removed' | 'changed'; old: unknown; new: unknown }[]
+  validation: {
+    errors: string[]; warnings: string[]; unverified: number
+    figures: { path: string; kind: 'date' | 'number'; value: string; status: FigureStatus; context: string | null }[]
+    spans: { source_id: string; article: string; quote_ar: string; status: string }[]
+  }
+  impact: {
+    rule_ids: string[]; rules: { rule_id: string; title: string; relation: string; relation_ar: string; is_sample: boolean }[]
+    bracket_tables: { table_id: string; version: number; relation_ar: string }[]
+    faq_questions: string[]; staff_templates: string[]
+    stored_answers: { handoff_replies: number; handoff_ids: string[]; ratings: number }
+  }
+  history: { version: number; status: string; effective_from: string; effective_to: string | null; origin: 'file' | 'workflow'; is_current: boolean }[]
+  source: { source_id: string; title: string; url: string | null; text: string; numbers_reliable: boolean
+    extraction: string[]; figures: { kind: string; value: string; raw: string; context: string; reliable: boolean }[] } | null
+}
+export interface UpdateTarget { kind: 'rule' | 'brackets'; id: string; title: string; latest_version: number; is_sample: boolean }
+export interface ApproveResult {
+  draft_id: string; kind: string; target_id: string; version: number; effective_from: string
+  stale_handoff_replies: number; stale_ratings: number
+}
+export interface AuditRow {
+  id: number; actor: string; action: string; entity_type: string; entity_id: string
+  details: Record<string, unknown> | null; note: string | null; created_at: string
+}
+export const AUDIT_LABEL: Record<string, string> = {
+  corpus_upload: 'رفع مستند رسمي', draft_created: 'إنشاء مسودة', draft_edited: 'تعديل مسودة',
+  draft_rejected: 'رفض مسودة', version_published: 'اعتماد ونشر إصدار', rule_version_loaded: 'تحميل إصدار من الملفات',
 }

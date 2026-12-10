@@ -45,3 +45,6 @@ class HandoffCase(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     replied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"), nullable=True)
+    # Set when an approved rule update touches a rule this item relied on (phase 10).
+    stale_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    stale_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
