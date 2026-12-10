@@ -39,8 +39,29 @@ python ../finetune/evaluate.py --base Qwen/Qwen2.5-1.5B-Instruct --adapter ../fi
 python ../finetune/export_adapter.py --run ../finetune/out/run1 --dest ../export/tm-understanding
 ```
 
-On a GPU, `--qlora` loads the base in 4 bits (needs `bitsandbytes`). On a CPU, use `--batch 1`: a 0.5B model
-at batch 1 needs about 6 GB of RAM, and batch 2 ran out of memory on a 15 GB machine.
+On a GPU, `--qlora` loads the base in 4 bits (needs `bitsandbytes`). On a CPU, use `--batch 1
+--gradient-checkpointing`. With those settings a 0.5B model peaked at about 5 GB of RAM, at about one minute per
+step of 4 examples. Without gradient checkpointing it ran out of memory on a 15 GB machine.
+
+## Smoke run (2026-12-10, CPU, unreviewed labels: pipeline check only)
+
+The full report is in `reports/smoke_2026-12-10.md`. The base was Qwen2.5-0.5B-Instruct, trained for 1 epoch
+(46 steps), with val loss 0.093. On 57 test rows:
+
+| | intent acc. | fact F1 | exact match | invented facts |
+|---|---|---|---|---|
+| keyword heuristic (no LLM) | 0.93 | 0.96 | 0.86 | 0 |
+| base 0.5B | 0.14 | 0.00 | 0.04 | 76 |
+| base 0.5B + LoRA | 0.42 | 0.50 | 0.18 | 3 |
+
+How to read this:
+- The pipeline works end to end, and LoRA clearly moves the model toward the vocabulary (invented facts went
+  from 76 to 3).
+- A 0.5B model after one CPU epoch is not useful yet.
+- The heuristic scores high here because the draft labels and the test sentences are close to its own keywords.
+  That is no proof it generalises to free text.
+- The real run should use reviewed labels and reviewed paraphrases, the 1.5B base on a GPU for 3 epochs, and
+  `--holdout-golden`.
 
 ## Rules for the data
 
