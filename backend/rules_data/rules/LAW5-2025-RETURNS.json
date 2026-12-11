@@ -1,0 +1,88 @@
+[
+  {
+    "id": "LAW5-2025-RETURNS",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "تقديم الإقرارات المتأخرة والمعدلة من 2020 دون غرامات (قانون 5 لسنة 2025)",
+    "title_en": "Late and amended returns from 2020 without penalties (Law 5 of 2025)",
+    "summary_ar": "أتاحت المادة (3) تقديم الإقرارات غير المقدمة عن الفترات من 2020 حتى ما قبل العمل بالقانون، والإقرارات المعدلة دون مقابل تأخير أو ضريبة إضافية، دون العقوبات والجزاءات المالية، بشرط التقديم خلال ستة أشهر من العمل بالقانون (حتى 12 أغسطس 2025 كما أعلنت المصلحة).",
+    "summary_en": "Article 3 allowed filing missing returns for periods from 2020 up to the law, and amended returns, without late charges, additional tax, penalties or fines, if filed within six months of the law (until 12 Aug 2025 as the ETA announced).",
+    "topic": "settlement",
+    "keywords": [
+      "إقرار متأخر",
+      "اقرارات متأخرة",
+      "إقرار معدل",
+      "مقدمتش إقرار",
+      "غرامة التأخير",
+      "قانون 5 لسنة 2025",
+      "late return",
+      "amended return",
+      "e2rar mt2a5ar"
+    ],
+    "source": {
+      "title": "قانون رقم 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين",
+      "article": "المادة 3",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة 11)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": "2025-08-12",
+    "deadline": "2025-08-12",
+    "required_facts": [
+      "registration_status"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "ممول أو مكلف مسجل لديه إقرارات لم تقدم أو تحتاج تعديلًا",
+        "label_en": "Registered taxpayer with missing or amendable returns",
+        "logic": {
+          "fact": "registration_status",
+          "op": "in",
+          "value": [
+            "registered",
+            "registered_late"
+          ]
+        },
+        "explanation_ar": "المادة (3): للممولين والمكلفين عن الفترات الضريبية من سنة 2020 حتى الفترات السابقة على العمل بالقانون.",
+        "explanation_en": "Article 3: for taxpayers, for tax periods from 2020 up to the periods before the law."
+      }
+    ],
+    "documents_ar": [
+      "الإقرارات الضريبية بجميع النماذج المقررة، بما في ذلك مستندات المادة (12) من قانون الإجراءات الضريبية الموحد"
+    ],
+    "documents_en": [
+      "Tax returns on all required forms, including the documents in Article 12 of the Unified Tax Procedures Law"
+    ],
+    "steps_ar": [
+      "كانت المهلة حتى 12 أغسطس 2025.",
+      "بعد انتهائها تُقدَّم الإقرارات وفق القواعد العامة لقانون الإجراءات الضريبية الموحد."
+    ],
+    "steps_en": [
+      "The window ran until 12 Aug 2025.",
+      "After it, returns are filed under the general rules of the Unified Tax Procedures Law."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "alternatives": [],
+    "alternatives_note_ar": "لم نجد في النصوص الرسمية المتاحة مهلة جديدة لهذا التيسير. للاستفسار عن حالتك تواصل مع مأموريتك أو خدمة عملاء المصلحة.",
+    "alternatives_note_en": "We found no new window for this facilitation in the available official texts. For your case, contact your tax office or ETA customer service.",
+    "source_spans": [
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (3)",
+        "quote_ar": "الضريبية بداية من سنة 2020 وحتى الفترات السابقة على تاريخ العمل بهذا القانون"
+      },
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (3)",
+        "quote_ar": "والثانية من هذه المادة خلال ستة أشهر من تاريخ العمل بهذا القانون"
+      }
+    ]
+  }
+]

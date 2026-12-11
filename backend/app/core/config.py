@@ -118,7 +118,7 @@ class Settings(BaseSettings):
     llm_prices: str = ""
 
     rules_dir: str = "rules_data"
-    load_sample_rules: bool = True
+    load_sample_rules: bool = False
     # How often each worker checks the database for rule versions approved in the update workflow.
     rules_refresh_seconds: float = 5.0
 

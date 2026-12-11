@@ -86,8 +86,11 @@ Two paths:
 
 ## Repo notes (implementation state)
 - Data integrity: files whose `id` starts with `SAMPLE-` (rules, brackets) are placeholder test fixtures with
-  fake values. Never present them as law. Never fill rule or bracket values from the internet or from an LLM;
-  the tax researcher fills them from the official text (`docs/RESEARCHER_GUIDE.md`).
+  fake values, loaded only in tests (`LOAD_SAMPLE_RULES`, default false; `tests/conftest.py` runs pipeline tests on a
+  SAMPLE-only copy of rules_data). Never present them as law. Real rules (LAW6-2025-SIMPLIFIED, LAW5-2025-*,
+  LAW152-2026-DISPUTE-END, LAW150-2026-TEMP-CARD) and the table SIMPLIFIED-BRACKETS-LAW6-2025 were drafted from the
+  official texts on 2026-12-11 at the owner's request (verbatim `source_spans`, `tests/test_real_rules.py`);
+  `reviewed_by` stays empty until a tax specialist reviews them. Never take values from an LLM or unofficial sites.
 - Module map (backend/app): `core/` config, db, logging · `rules/` schema, facts, loader, evaluator (pure),
   brackets, estimator (simplified regime: Decimal, ROUND_HALF_UP, eligibility via the engine), service,
   models · `shield/` normalize (+ Franco detection), redact, image, logging_filter ·

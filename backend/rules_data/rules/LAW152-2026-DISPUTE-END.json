@@ -1,0 +1,86 @@
+[
+  {
+    "id": "LAW152-2026-DISPUTE-END",
+    "version": 1,
+    "status": "published",
+    "regime": "procedural",
+    "title_ar": "طلب إنهاء المنازعة الضريبية أمام لجان إنهاء المنازعات (تجديد القانون 79 لسنة 2016 حتى 31 ديسمبر 2026)",
+    "title_en": "Dispute-termination request to the committees (Law 79 of 2016 renewed until 31 Dec 2026)",
+    "summary_ar": "جدد القانون 152 لسنة 2026 العمل بأحكام وإجراءات القانون 79 لسنة 2016 في شأن إنهاء المنازعات الضريبية حتى 31 ديسمبر 2026، وتفصل اللجان في الطلبات الجديدة المقدمة إليها حتى هذا التاريخ.",
+    "summary_en": "Law 152 of 2026 renewed the rules and procedures of Law 79 of 2016 on ending tax disputes until 31 Dec 2026; the committees decide new requests submitted by that date.",
+    "topic": "disputes",
+    "keywords": [
+      "نزاع",
+      "منازعة",
+      "إنهاء المنازعات",
+      "لجان إنهاء المنازعات",
+      "قضية مع الضرائب",
+      "طعن",
+      "قانون 79 لسنة 2016",
+      "قانون 152 لسنة 2026",
+      "dispute",
+      "dispute termination",
+      "nezaa",
+      "2adeya"
+    ],
+    "source": {
+      "title": "قانون رقم 152 لسنة 2026 بتجديد العمل بالقانون رقم 79 لسنة 2016 في شأن إنهاء المنازعات الضريبية",
+      "article": "المادة الأولى",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.152.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره (المادة الثانية)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": "2026-12-31",
+    "deadline": "2026-12-31",
+    "required_facts": [
+      "has_pending_dispute"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "يوجد نزاع ضريبي قائم مع المصلحة",
+        "label_en": "A tax dispute with the ETA is pending",
+        "logic": {
+          "fact": "has_pending_dispute",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "تنظر اللجان المشكلة وفق القانون 79 لسنة 2016 الطلبات الجديدة المقدمة حتى 31 ديسمبر 2026. نطاق المنازعات التي يشملها يحدده القانون 79 لسنة 2016.",
+        "explanation_en": "Committees formed under Law 79 of 2016 decide new requests submitted until 31 Dec 2026. The scope of covered disputes is set by Law 79 of 2016."
+      }
+    ],
+    "documents_ar": [
+      "طلب إنهاء المنازعة إلى لجنة إنهاء المنازعات المختصة (الإجراءات في قرار وزير المالية رقم 450 لسنة 2026)"
+    ],
+    "documents_en": [
+      "Dispute-termination request to the competent committee (procedures in Minister of Finance Decree 450 of 2026)"
+    ],
+    "steps_ar": [
+      "قدّم طلب إنهاء المنازعة إلى لجنة إنهاء المنازعات المختصة قبل 31 ديسمبر 2026.",
+      "تابع الطلب مع اللجنة أو مأموريتك حتى صدور التوصية."
+    ],
+    "steps_en": [
+      "Submit the dispute-termination request to the competent committee before 31 Dec 2026.",
+      "Follow up with the committee or your tax office until the recommendation is issued."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "alternatives": [],
+    "alternatives_note_ar": "لم يُنشر حتى الآن تجديد بعد 31 ديسمبر 2026. بعد هذا التاريخ يستمر نظر النزاع بالطرق العادية أمام لجان الطعن أو المحاكم.",
+    "alternatives_note_en": "No renewal beyond 31 Dec 2026 has been published yet. After that date the dispute continues through the ordinary appeal committees or courts.",
+    "amended_by": [
+      "DECREE-450-2026"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-152-2026",
+        "article": "المادة الأولى",
+        "quote_ar": "تتولى الفصل فى الطلبات الجديدة التي تقدم إليها"
+      }
+    ]
+  }
+]

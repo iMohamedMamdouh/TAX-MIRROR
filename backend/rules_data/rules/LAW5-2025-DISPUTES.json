@@ -1,0 +1,92 @@
+[
+  {
+    "id": "LAW5-2025-DISPUTES",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "إنهاء المنازعات عن الفترات السابقة على 2020 (قانون 5 لسنة 2025)",
+    "title_en": "Ending disputes for periods before 2020 (Law 5 of 2025)",
+    "summary_ar": "أتاحت المادتان (4) و(5) إنهاء المنازعات عن الفترات المنتهية قبل 1/1/2020: في الفحص التقديري بأداء نسبة من الضريبة على أقساط دون مقابل تأخير، وفي الفحص على دفاتر منتظمة بالتجاوز عن كامل مقابل التأخير عند سداد أصل الدين خلال ثلاثة أشهر. يقدَّم الطلب خلال ثلاثة أشهر من العمل بالقانون (المادة 6). مدّ قرار وزير المالية رقم 167 لسنة 2025 المهلة ثلاثة أشهر لتنتهي في 12 أغسطس 2025، وأعلنت المصلحة نفس الموعد.",
+    "summary_en": "Articles 4 and 5 allowed ending disputes for periods ending before 1 Jan 2020: for estimated assessments by paying a share of the tax in instalments without late charges, and for assessments on regular books by waiving all late charges if the principal is paid within three months. Requests were due within three months of the law (Article 6); Decree 167 of 2025 extended this to 12 Aug 2025.",
+    "topic": "disputes",
+    "keywords": [
+      "نزاع",
+      "منازعة",
+      "إنهاء المنازعات",
+      "قضية مع الضرائب",
+      "طعن",
+      "لجنة طعن",
+      "قانون 5 لسنة 2025",
+      "dispute",
+      "tax dispute",
+      "nezaa",
+      "2adeya"
+    ],
+    "source": {
+      "title": "قانون رقم 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين",
+      "article": "المواد 4 و5 و6",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة 11)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": "2025-08-12",
+    "deadline": "2025-08-12",
+    "required_facts": [
+      "has_pending_dispute"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "يوجد نزاع ضريبي قائم مع المصلحة",
+        "label_en": "A tax dispute with the ETA is pending",
+        "logic": {
+          "fact": "has_pending_dispute",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادتان (4) و(5): النزاع عن فترات ضريبية منتهية قبل 1/1/2020 ومنظور أمام أي مرحلة من مراحل نظر النزاع.",
+        "explanation_en": "Articles 4 and 5: the dispute concerns tax periods ending before 1 Jan 2020 and is pending at any stage."
+      }
+    ],
+    "documents_ar": [
+      "طلب إنهاء المنازعة على النموذج المعد لذلك (نموذج 1 تيسيرات)"
+    ],
+    "documents_en": [
+      "Dispute-settlement request on the prescribed form (Facilitation Form 1)"
+    ],
+    "steps_ar": [
+      "كان تقديم الطلب متاحًا حتى 12 أغسطس 2025 بعد المد.",
+      "إن فاتت المهلة فراجع البديل المتاح أدناه."
+    ],
+    "steps_en": [
+      "Requests were open until 12 Aug 2025 after the extension.",
+      "If the window passed, see the available alternative below."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "alternatives": [
+      "LAW152-2026-DISPUTE-END"
+    ],
+    "alternatives_note_ar": "انتهت مهلة قانون 5 لسنة 2025. يظل متاحًا تقديم طلب إلى لجان إنهاء المنازعات وفق القانون 79 لسنة 2016 الذي جدده القانون 152 لسنة 2026 حتى 31 ديسمبر 2026.",
+    "alternatives_note_en": "The Law 5 of 2025 window has closed. Requests can still go to the dispute-termination committees under Law 79 of 2016, renewed by Law 152 of 2026 until 31 Dec 2026.",
+    "amended_by": [
+      "DECREE-167-2025"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (4)",
+        "quote_ar": "الضريبية المنتهية قبل 2020/1/1 طلب إنهاء المنازعات عن هذه الفترات المنظورة"
+      },
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (6)",
+        "quote_ar": "من هذا القانون بتقديم طلب إلى المصلحة لإنهاء المنازعة خلال ثلاثة أشهر من تاريخ"
+      }
+    ]
+  }
+]

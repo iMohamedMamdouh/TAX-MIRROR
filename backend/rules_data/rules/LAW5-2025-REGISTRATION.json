@@ -1,0 +1,102 @@
+[
+  {
+    "id": "LAW5-2025-REGISTRATION",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "عدم المحاسبة عن الفترات السابقة لغير المسجلين عند التسجيل (قانون 5 لسنة 2025)",
+    "title_en": "No assessment of past periods for unregistered persons who register (Law 5 of 2025)",
+    "summary_ar": "لا يُحاسَب غير المسجلين عن الفترات السابقة على 13 فبراير 2025 إذا قدّموا طلب التسجيل في المهلة، ولم تكن المصلحة قد اتخذت ضدهم إجراءات قبل العمل بالقانون، وقدّموا كل مستندات التسجيل على المنظومات الإلكترونية. مدّ قرار وزير المالية رقم 167 لسنة 2025 المهلة ثلاثة أشهر لتنتهي في 12 أغسطس 2025، وأعلنت المصلحة نفس الموعد.",
+    "summary_en": "Unregistered persons are not assessed for periods before 13 Feb 2025 if they applied to register within the window, no ETA action had been taken against them before the law, and they filed all registration documents on the e-systems. Minister of Finance Decree 167 of 2025 extended the window by three months to 12 Aug 2025.",
+    "topic": "settlement",
+    "keywords": [
+      "تسوية الأوضاع",
+      "تسوية",
+      "غير مسجل",
+      "مش متسجل",
+      "مش مسجل",
+      "الفترات السابقة",
+      "قانون 5 لسنة 2025",
+      "settlement",
+      "unregistered",
+      "register",
+      "taswiya",
+      "msh metsagel",
+      "مهلة",
+      "deadline"
+    ],
+    "source": {
+      "title": "قانون رقم 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين",
+      "article": "المادة 2",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة 11)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": "2025-08-12",
+    "deadline": "2025-08-12",
+    "required_facts": [
+      "registration_status"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "غير مسجل بمصلحة الضرائب",
+        "label_en": "Not registered with the ETA",
+        "logic": {
+          "fact": "registration_status",
+          "op": "eq",
+          "value": "unregistered"
+        },
+        "explanation_ar": "المادة (2): الحكم خاص بغير المسجلين بالمصلحة عن الفترات السابقة على تاريخ العمل بالقانون.",
+        "explanation_en": "Article 2: applies to persons not registered with the ETA, for periods before the law took effect."
+      }
+    ],
+    "documents_ar": [
+      "طلب التسجيل لضريبة الدخل، ولضريبة القيمة المضافة في حالات وجوب التسجيل",
+      "جميع مستندات التسجيل على المنظومات الإلكترونية للمصلحة وفق مراحل الإلزام"
+    ],
+    "documents_en": [
+      "Registration request for income tax, and for VAT where registration is mandatory",
+      "All registration documents on the ETA e-systems per the mandatory phases"
+    ],
+    "steps_ar": [
+      "كان التقديم متاحًا حتى 12 أغسطس 2025 فقط بعد المد.",
+      "إن فاتت المهلة فراجع البديل المتاح أدناه."
+    ],
+    "steps_en": [
+      "Applications were open only until 12 Aug 2025 after the extension.",
+      "If the window passed, see the available alternative below."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "alternatives": [
+      "LAW6-2025-SIMPLIFIED"
+    ],
+    "alternatives_note_ar": "انتهت مهلة التسوية. يظل النظام المبسط (قانون 6 لسنة 2025) متاحًا للمشروعات غير المسجلة التي لا يتجاوز حجم أعمالها 20 مليون جنيه عند التسجيل وطلب الانضمام.",
+    "alternatives_note_en": "The settlement window has closed. The simplified regime (Law 6 of 2025) remains open to unregistered projects with turnover up to EGP 20 million when they register and apply.",
+    "amended_by": [
+      "DECREE-167-2025"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (2)",
+        "quote_ar": "لغير المسجلين بمصلحة الضرائب المصرية عن الفترات الضريبية السابقة"
+      },
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (2)",
+        "quote_ar": "أشهر من تاريخ العمل بهذا القانون ،ويجوز لوزير المالية مد هذه المدة لمرة واحدة"
+      },
+      {
+        "source_id": "NEWS-SETTLEMENT-DEADLINE",
+        "article": "",
+        "quote_ar": "12 مايو 2025"
+      }
+    ]
+  }
+]

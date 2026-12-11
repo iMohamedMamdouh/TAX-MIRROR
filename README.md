@@ -80,7 +80,9 @@ curl -s localhost:8000/api/rules/evaluate -H 'content-type: application/json' \
   -d '{"facts":{"activity_type":"workshop"},"as_of":"2026-06-01"}'
 ```
 
-Every rule currently loaded is a `SAMPLE-*` fixture with placeholder values. They are not law.
+The loaded rules were drafted from the official texts (Law 6/2025, Law 5/2025 + Decree 167/2025, Law 150/2026,
+Law 152/2026), each with verbatim quotes from the source, and are pending review by a tax specialist
+(`reviewed_by` is empty). `SAMPLE-*` files are test fixtures, loaded only when `LOAD_SAMPLE_RULES=true`.
 
 ## Knowledge base (official sources)
 

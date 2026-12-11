@@ -24,6 +24,8 @@ from app.llm.base import LLMProvider, LLMUnavailable
 from app.main import app
 from app.rules import models as rules_models  # noqa: F401
 from app.rules.brackets import BracketTable, load_bracket_tables
+from app.rules.loader import load_rules
+from app.core.config import get_settings
 from app.rules.estimator import (
     EstimateReason,
     EstimateStatus,
@@ -237,8 +239,11 @@ def test_reference_table(case):
     tables = [t for t in load_bracket_tables(DATA / "simplified_brackets.json")
               if t.id == case["table_id"] and t.version == case["table_version"]]
     assert tables, "reference case names a table that is not shipped"
+    # Real tables are checked against the real rules in rules_data/; SAMPLE tables against the fixtures.
+    registry = get_registry() if tables[0].is_sample else load_rules(DATA / "rules", include_samples=False,
+                                                                     facts=get_facts())
     r = estimate_simplified_tax(parse_turnover(case["turnover"]), date.fromisoformat(case["as_of"]),
-                                case["facts"], tables, get_registry())
+                                case["facts"], tables, registry)
     assert r.status.value == case["expected_status"]
     assert (r.bracket.index if r.bracket else None) == case["expected_bracket_index"]
     assert (str(r.amount_egp) if r.amount_egp is not None else None) == case["expected_amount"]
@@ -255,7 +260,7 @@ def test_every_real_table_has_ten_reviewed_cases():
 
 
 def test_shipped_sample_table_declares_method():
-    t = load_bracket_tables(DATA / "simplified_brackets.json")[0]
+    t = next(t for t in load_bracket_tables(DATA / "simplified_brackets.json") if t.is_sample)
     assert t.is_sample and t.method in ("whole_turnover", "marginal") and t.eligibility_rule_ids
 
 
@@ -317,7 +322,7 @@ def db():
 
 def deps(llm=None, tables=None):
     return Deps(llm=llm, embedder=None, index=None, registry=get_registry(), vocab=get_facts(),
-                brackets=tables if tables is not None else load_bracket_tables(DATA / "simplified_brackets.json"))
+                brackets=tables if tables is not None else load_bracket_tables(get_settings().brackets_path))
 
 
 def run(db, d, turnover, **kw):

@@ -124,16 +124,33 @@
         "mesh 3aref"
       ],
       "value_labels_ar": {
-        "below_simplified_ceiling": "في حدود سقف النظام المبسط",
-        "above_simplified_ceiling": "أكبر من سقف النظام المبسط",
+        "below_simplified_ceiling": "لا يتجاوز 20 مليون جنيه (سقف النظام المبسط)",
+        "above_simplified_ceiling": "أكثر من 20 مليون جنيه",
         "unknown": "لا أعرف"
       },
       "value_labels_en": {
-        "below_simplified_ceiling": "Within the simplified-regime ceiling",
-        "above_simplified_ceiling": "Above the simplified-regime ceiling",
+        "below_simplified_ceiling": "Up to EGP 20 million (simplified-regime ceiling)",
+        "above_simplified_ceiling": "More than EGP 20 million",
         "unknown": "I don't know"
       },
-      "value_keywords": {}
+      "value_keywords": {
+        "below_simplified_ceiling": [
+          "أقل من 20 مليون",
+          "اقل من 20 مليون",
+          "تحت 20 مليون",
+          "مش موصل 20 مليون",
+          "less than 20 million",
+          "under 20 million"
+        ],
+        "above_simplified_ceiling": [
+          "أكتر من 20 مليون",
+          "اكتر من 20 مليون",
+          "أكثر من 20 مليون",
+          "فوق 20 مليون",
+          "more than 20 million",
+          "over 20 million"
+        ]
+      }
     },
     {
       "id": "business_start_period",
@@ -319,7 +336,6 @@
       "franco_examples": [
         "3andy 2adeya ma3 el darayeb"
       ],
-      "note": "Placeholder fact used by SAMPLE rules; keep only if a real rule needs it.",
       "value_labels_ar": {
         "true": "نعم",
         "false": "لا",
@@ -341,6 +357,93 @@
           "مفيش نزاع",
           "مفيش قضية",
           "no dispute"
+        ]
+      }
+    },
+    {
+      "id": "consulting_client_concentration",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "تركّز إيراد الاستشارات في عميل أو اثنين",
+      "label_en": "Consultancy turnover concentrated in one or two clients",
+      "question_ar": "هل يأتي 90% أو أكثر من إيرادك السنوي من تقديم استشارات مهنية لشخص أو شخصين فقط؟",
+      "question_en": "Does 90% or more of your annual turnover come from professional consultancy for only one or two clients?",
+      "colloquial_examples": [
+        "كل شغلي استشارات لشركة واحدة",
+        "عندي عملاء كتير"
+      ],
+      "franco_examples": [
+        "kol sho3'ly le sherka wa7da"
+      ],
+      "note": "Law 6 of 2025, Article 4(1). Asked only when activity_type is professional.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "كل شغلي لعميل واحد",
+          "كل شغلي لشركة واحدة",
+          "عميل واحد بس",
+          "one client"
+        ],
+        "false": [
+          "عملاء كتير",
+          "عندي عملاء كتير",
+          "many clients"
+        ]
+      }
+    },
+    {
+      "id": "licensing_in_progress",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "النشاط يحتاج استكمال تأسيس أو تراخيص",
+      "label_en": "Activity still completing establishment or licensing",
+      "question_ar": "هل نشاطك ما زال يحتاج استكمال إجراءات تأسيس أو تراخيص أو موافقات (مثل مصنع أو عقد حيازة)؟",
+      "question_en": "Does your activity still need establishment, licences or approvals (e.g. a factory or a possession deed)?",
+      "colloquial_examples": [
+        "لسه بطلع الرخصة",
+        "المصنع لسه مخدش ترخيص"
+      ],
+      "franco_examples": [
+        "lessa ba3mel el rokhsa"
+      ],
+      "note": "Law 150 of 2026 (Article 27 bis of the Unified Tax Procedures Law): temporary tax card.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "لسه بطلع الرخصة",
+          "لسه بستخرج الترخيص",
+          "مستني الترخيص",
+          "lessa ba3mel el rokhsa"
+        ],
+        "false": [
+          "معايا الرخصة",
+          "خلصت التراخيص"
         ]
       }
     }

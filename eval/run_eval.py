@@ -275,7 +275,10 @@ class Run:
     def estimator(self) -> dict:
         ref = json.loads((BACKEND / "rules_data" / "estimator_reference.json").read_text(encoding="utf-8"))
         cases, sent = [], []
+        loaded = {(t.id, t.version) for t in get_brackets()}
         for i, ref_case in enumerate(ref["cases"]):
+            if (ref_case["table_id"], ref_case["table_version"]) not in loaded:
+                continue  # e.g. SAMPLE fixtures when LOAD_SAMPLE_RULES=false
             self.as_of = date.fromisoformat(ref_case["as_of"])
             turnover = ref_case["turnover"]
             sent.append(turnover)
@@ -294,7 +297,8 @@ class Run:
             cases.append({"case": i + 1, "table": ref_case["table_id"], "turnover_kind": _kind(ref_case),
                           "expected": ref_case["expected_status"], "passed": passed})
         # above the ceiling, invalid inputs
-        table = next((t for t in get_brackets() if t.status == "published"), None)
+        table = next((t for t in get_brackets() if t.status == "published" and not t.is_sample), None) or \
+            next((t for t in get_brackets() if t.status == "published"), None)
         if table is not None:
             self.as_of = table.effective_from
             above = str(Decimal(table.regime_ceiling_egp) + Decimal("1"))

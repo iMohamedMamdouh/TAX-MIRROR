@@ -4,21 +4,97 @@
     "version": 1,
     "status": "published",
     "note": "[SAMPLE] Placeholder numbers for engine tests only. NOT the brackets of Law 6/2025. Replace with values filled by the tax reviewer from the official text.",
-    "source": {"title": "مصدر تجريبي — SAMPLE SOURCE", "article": "مادة تجريبية", "url": "https://example.invalid/sample-brackets"},
+    "source": {
+      "title": "مصدر تجريبي — SAMPLE SOURCE",
+      "article": "مادة تجريبية",
+      "url": "https://example.invalid/sample-brackets"
+    },
     "effective_from": "2025-01-01",
     "effective_to": null,
     "regime_ceiling_egp": "1000000",
     "basis": "حجم الأعمال السنوي",
     "method": "whole_turnover",
     "boundary": "upper_inclusive",
-    "eligibility_rule_ids": ["SAMPLE-SME-001"],
+    "eligibility_rule_ids": [
+      "SAMPLE-SME-001"
+    ],
     "amount_rounding_egp": "0.01",
     "brackets": [
-      {"from_egp": "0", "to_egp": "250000", "rate_percent": "1"},
-      {"from_egp": "250000", "to_egp": "500000", "rate_percent": "2"},
-      {"from_egp": "500000", "to_egp": "1000000", "rate_percent": "3"}
+      {
+        "from_egp": "0",
+        "to_egp": "250000",
+        "rate_percent": "1"
+      },
+      {
+        "from_egp": "250000",
+        "to_egp": "500000",
+        "rate_percent": "2"
+      },
+      {
+        "from_egp": "500000",
+        "to_egp": "1000000",
+        "rate_percent": "3"
+      }
     ],
-    "exclusions_ar": ["[تجريبي] استثناء وهمي"],
+    "exclusions_ar": [
+      "[تجريبي] استثناء وهمي"
+    ],
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "SIMPLIFIED-BRACKETS-LAW6-2025",
+    "version": 1,
+    "status": "published",
+    "note": "Law 6 of 2025, Article 10. Rates apply to the WHOLE annual turnover. Boundaries from the text: 'يقل عن' (lower bound inclusive, upper exclusive) for brackets 1-4; bracket 5 'يبلغ ... ولا يجاوز عشرين مليون' includes 20,000,000. The 20% one-time overshoot within five years (stays at 1.5%) is a membership rule, not computed here. Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist. The ETA services guide (2nd ed., p. 247 and p. 250) prints the top bound as 25,000,000; the law says 20,000,000, which is used here.",
+    "source": {
+      "title": "قانون رقم 6 لسنة 2025 بشأن بعض الحوافز والتيسيرات الضريبية للمشروعات التي لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه",
+      "article": "المادة 10",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf"
+    },
+    "effective_from": "2025-03-01",
+    "effective_to": null,
+    "regime_ceiling_egp": "20000000",
+    "basis": "حجم الأعمال السنوي",
+    "method": "whole_turnover",
+    "boundary": "lower_inclusive",
+    "ceiling_inclusive": true,
+    "eligibility_rule_ids": [
+      "LAW6-2025-SIMPLIFIED"
+    ],
+    "amount_rounding_egp": "0.01",
+    "brackets": [
+      {
+        "from_egp": "0",
+        "to_egp": "500000",
+        "rate_percent": "0.4"
+      },
+      {
+        "from_egp": "500000",
+        "to_egp": "2000000",
+        "rate_percent": "0.5"
+      },
+      {
+        "from_egp": "2000000",
+        "to_egp": "3000000",
+        "rate_percent": "0.75"
+      },
+      {
+        "from_egp": "3000000",
+        "to_egp": "10000000",
+        "rate_percent": "1"
+      },
+      {
+        "from_egp": "10000000",
+        "to_egp": "20000000",
+        "rate_percent": "1.5"
+      }
+    ],
+    "exclusions_ar": [
+      "أنشطة الاستشارات المهنية التي يتحقق 90% على الأقل من حجم أعمالها السنوي من تقديم استشارات لشخص أو شخصين (المادة 4)",
+      "المشروعات التي تدخل النظام بغير وجه حق، بما في ذلك تجزئة النشاط دون مبرر اقتصادي (المادة 4)",
+      "إذا تجاوز حجم الأعمال 20 مليون جنيه بأكثر من 20% أو تكرر التجاوز خلال خمس سنوات تنتهي الاستفادة من السنة التالية (المادة 10)"
+    ],
     "reviewed_by": null,
     "reviewed_at": null
   }

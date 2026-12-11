@@ -136,7 +136,7 @@ def parse_turnover(raw: Any) -> Decimal:
 # ---------------------------------------------------------------- arithmetic
 
 def within_regime(turnover: Decimal, table: BracketTable) -> bool:
-    if table.boundary == "upper_inclusive":
+    if table.ceiling_inside:
         return turnover <= table.regime_ceiling_egp
     return turnover < table.regime_ceiling_egp
 
@@ -148,7 +148,8 @@ def find_bracket(turnover: Decimal, table: BracketTable) -> tuple[int, Bracket] 
         if table.boundary == "upper_inclusive":
             inside = (b.from_egp < turnover or (i == 0 and turnover == b.from_egp)) and turnover <= b.to_egp
         else:
-            inside = b.from_egp <= turnover < b.to_egp
+            last = i == len(table.brackets) - 1
+            inside = b.from_egp <= turnover < b.to_egp or (last and table.ceiling_inside and turnover == b.to_egp)
         if inside:
             return i, b
     return None

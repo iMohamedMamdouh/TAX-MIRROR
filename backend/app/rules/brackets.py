@@ -9,6 +9,9 @@ How the law applies the rates is a legal fact, so the tax reviewer states it exp
 - `boundary`: "upper_inclusive" (a value exactly at a bracket's to_egp belongs to that bracket, and the
   ceiling itself is inside the regime) or "lower_inclusive" (it belongs to the next bracket; the ceiling
   itself is outside the regime).
+- `ceiling_inclusive` (optional): whether a turnover exactly at the ceiling is inside the regime, when the
+  law words it differently from the inner boundaries (Law 6/2025: inner brackets are "يبلغ … ويقل عن" =
+  lower_inclusive, but the last one is "ولا يجاوز عشرين مليون" = ceiling inside). Default: follows `boundary`.
 - `eligibility_rule_ids`: the rules (rules_data/rules) that decide who may use the simplified regime.
   Without them the estimator refuses to estimate.
 """
@@ -56,6 +59,7 @@ class BracketTable(BaseModel):
     basis: str
     method: Literal["whole_turnover", "marginal"]
     boundary: Literal["upper_inclusive", "lower_inclusive"]
+    ceiling_inclusive: bool | None = None
     eligibility_rule_ids: list[str] = []
     # Display rounding of the estimated amount (ROUND_HALF_UP), e.g. "0.01" (piasters) or "1" (pounds).
     amount_rounding_egp: Decimal = Decimal("0.01")
@@ -63,6 +67,12 @@ class BracketTable(BaseModel):
     exclusions_ar: list[str] = []
     reviewed_by: str | None = None
     reviewed_at: date | None = None
+
+    @property
+    def ceiling_inside(self) -> bool:
+        if self.ceiling_inclusive is not None:
+            return self.ceiling_inclusive
+        return self.boundary == "upper_inclusive"
 
     @property
     def is_sample(self) -> bool:
@@ -103,4 +113,5 @@ def select_table(tables: list[BracketTable], as_of: date) -> BracketTable | None
         and t.effective_from <= as_of
         and (t.effective_to is None or as_of <= t.effective_to)
     ]
-    return max(active, key=lambda t: t.version) if active else None
+    # A real table always wins over a SAMPLE placeholder effective on the same date.
+    return max(active, key=lambda t: (not t.is_sample, t.version)) if active else None

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "LAW150-2026-TEMP-CARD",
+    "version": 1,
+    "status": "published",
+    "regime": "procedural",
+    "title_ar": "البطاقة الضريبية المؤقتة لمدة 8 أشهر لاستكمال إجراءات التأسيس والترخيص",
+    "title_en": "Temporary 8-month tax card to complete establishment and licensing",
+    "summary_ar": "أضاف القانون 150 لسنة 2026 المادة 27 مكررًا إلى قانون الإجراءات الضريبية الموحد: يجوز للمصلحة بناءً على طلب الممول منحه بطاقة ضريبية مؤقتة لمدة ثمانية أشهر لاستكمال إجراءات تأسيس وترخيص نشاطه. أي مستحقات خلال مدتها تُسدد من تاريخ انتهائها، ولا يجوز استخدامها في إصدار إيصالات أو فواتير إلكترونية. وفق إعلان المصلحة هي للأنشطة التي تحتاج موافقات أو تراخيص أو عقد حيازة، أما الأنشطة التجارية والخدمية المعتادة فتحصل على البطاقة العادية مباشرة.",
+    "summary_en": "Law 150 of 2026 added Article 27 bis to the Unified Tax Procedures Law: on the taxpayer's request, the ETA may grant a temporary tax card for eight months to complete establishment and licensing. Dues during that time are payable from its expiry, and it cannot be used to issue e-receipts or e-invoices. Per the ETA announcement it is for activities needing approvals, licences or a possession deed; ordinary commercial and service activities get the regular card directly.",
+    "topic": "registration",
+    "keywords": [
+      "بطاقة ضريبية مؤقتة",
+      "البطاقة المؤقتة",
+      "بطاقة مؤقتة",
+      "8 أشهر",
+      "ترخيص",
+      "تأسيس",
+      "قانون 150 لسنة 2026",
+      "temporary tax card",
+      "temporary card",
+      "beta2a mo2ata"
+    ],
+    "source": {
+      "title": "قانون رقم 150 لسنة 2026 بتعديل بعض أحكام قانون الإجراءات الضريبية الموحد الصادر بالقانون رقم 206 لسنة 2020",
+      "article": "المادة الثانية (المادة 27 مكررًا)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره (المادة الثالثة)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "registration_status",
+      "licensing_in_progress"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "غير مسجل ضريبيًا بعد (يطلب البطاقة لأول مرة)",
+        "label_en": "Not yet registered (first card)",
+        "logic": {
+          "fact": "registration_status",
+          "op": "eq",
+          "value": "unregistered"
+        },
+        "explanation_ar": "البطاقة المؤقتة استثناء من المادة (27) الخاصة بالتسجيل وإصدار البطاقة الضريبية.",
+        "explanation_en": "The temporary card is an exception to Article 27 on registration and issuing the tax card."
+      },
+      {
+        "id": "C2",
+        "label_ar": "النشاط يحتاج استكمال إجراءات تأسيس أو ترخيص",
+        "label_en": "The activity still needs establishment or licensing steps",
+        "logic": {
+          "fact": "licensing_in_progress",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة 27 مكررًا: البطاقة لأغراض استكمال إجراءات تأسيس وترخيص النشاط (مثل المصانع والأنشطة التي تحتاج موافقات أو عقد حيازة).",
+        "explanation_en": "Article 27 bis: the card is for completing establishment and licensing (e.g. factories and activities needing approvals or a possession deed)."
+      }
+    ],
+    "documents_ar": [
+      "طلب البطاقة الضريبية المؤقتة (يصدر نموذج البطاقة وبياناتها بقرار من رئيس المصلحة)"
+    ],
+    "documents_en": [
+      "Temporary tax card request (the card form and data are set by an ETA head decree)"
+    ],
+    "steps_ar": [
+      "قدّم طلب البطاقة المؤقتة لمصلحة الضرائب.",
+      "استكمل التراخيص خلال ثمانية أشهر، ثم حوّلها إلى بطاقة ضريبية عادية.",
+      "لا تصدر فواتير أو إيصالات إلكترونية بالبطاقة المؤقتة."
+    ],
+    "steps_en": [
+      "Apply to the ETA for the temporary card.",
+      "Complete licensing within eight months, then convert it to a regular tax card.",
+      "Do not issue e-invoices or e-receipts with the temporary card."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "source_spans": [
+      {
+        "source_id": "LAW-150-2026",
+        "article": "مادة 27 مكررا",
+        "quote_ar": "الممول منحه بطاقة ضريبية مؤقتة لمدة ثمانية أشهر لأغراض استكمال إجراءات"
+      },
+      {
+        "source_id": "LAW-150-2026",
+        "article": "مادة 27 مكررا",
+        "quote_ar": "الضريبية المؤقتة فى إصدار إيصالات أو فواتير إلكترونية"
+      }
+    ]
+  }
+]

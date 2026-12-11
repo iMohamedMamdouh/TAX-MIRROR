@@ -138,7 +138,7 @@ Set at least:
 | `GUNICORN_WORKERS` | `2` on 8 GB RAM, `1` on 4 GB |
 | `SENTRY_DSN` | optional, see step 8 |
 | `EMBED_ALLOWED_ORIGINS` | optional: sites allowed to embed the chat widget, space-separated |
-| `LOAD_SAMPLE_RULES` | `true` until the researcher's real rules are in `rules_data/`; then `false` |
+| `LOAD_SAMPLE_RULES` | `false` (default). The real rules drafted from the official texts are in `rules_data/`; `true` only for tests/demos of the SAMPLE fixtures |
 
 `DATABASE_URL`, `APP_ENV`, `CORPUS_DIR` and `TRUST_PROXY_HEADERS` are set by `docker-compose.prod.yml`;
 leave them as they are in `.env`.
@@ -326,7 +326,7 @@ docker system df && du -sh /home/deploy/backups
 |---|---|
 | Browser shows a certificate error; `web` logs mention ACME / challenge | The A record does not point at the VPS yet, or ports 80/443 are closed. Check `dig +short` (step 1) and `ufw status`; Caddy retries by itself. |
 | `deploy.sh` waits and then fails on `backend` | `docker compose -f docker-compose.prod.yml logs backend`. Out of memory while loading the model → lower `GUNICORN_WORKERS` or add swap. |
-| `/ready` → `"rules":"empty"` | No published rules loaded: keep `LOAD_SAMPLE_RULES=true` until real rules are in `rules_data/rules/`. |
+| `/ready` → `"rules":"empty"` | No published rules loaded: check that `rules_data/rules/` (real rules) is in the image and `RULES_DIR` points to it. |
 | `/ready` → `"database":"fail"` | `docker compose -f docker-compose.prod.yml ps db`; check `POSTGRES_*` in `.env` were not changed after the first start (the password is fixed when the volume is created). |
 | Answers say the assistant runs in limited mode | The LLM host is unreachable or `LLM_API_KEY` is empty/wrong; answers come from templates meanwhile. `check_models` (step 9) tells which. |
 | Chat widget does not open on another site | Add that site's origin to `EMBED_ALLOWED_ORIGINS`, then `SKIP_PULL=1 ./deploy.sh`. |
