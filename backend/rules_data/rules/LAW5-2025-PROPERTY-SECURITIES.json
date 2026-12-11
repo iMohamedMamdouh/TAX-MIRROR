@@ -1,0 +1,122 @@
+[
+  {
+    "id": "LAW5-2025-PROPERTY-SECURITIES",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "المحاسبة عن التصرفات العقارية وبيع الأوراق المالية غير المقيدة مع إعفاء كامل من مقابل التأخير (قانون 5 لسنة 2025)",
+    "title_en": "Tax on real-estate disposals and unlisted securities with a full late-charge waiver (Law 5 of 2025)",
+    "summary_ar": "أتاحت المادة (7) للأشخاص الطبيعيين الذين تصرفوا في عقار أو في أوراق مالية غير مقيدة بالبورصة خلال الخمس سنوات السابقة على العمل بالقانون، ولا يزاولون نشاطًا آخر خاضعًا لضريبة الدخل، طلب المحاسبة عن ضريبة التصرف، مع التجاوز عن 100% من مقابل التأخير إذا سُددت الضريبة خلال ستة أشهر من العمل بالقانون. وأتاحت لهم طلب إنهاء المنازعة القائمة في هذه الضرائب بسداد الضريبة خلال ثلاثة أشهر من الطلب مع نفس التجاوز. أعلنت المصلحة أن التقديم متاح حتى 12 أغسطس 2025. وفي جميع الأحوال لا يجوز للمصلحة المحاسبة عن هذه التصرفات إذا مضى عليها خمس سنوات.",
+    "summary_en": "Article 7 allowed individuals who sold real estate or securities not listed on the exchange in the five years before the law, and who have no other activity subject to income tax, to request assessment of the disposal tax, with 100% of late charges waived if the tax was paid within six months of the law. They could also request ending a pending dispute on these taxes by paying within three months of the request, with the same waiver. The ETA announced the window ran until 12 Aug 2025. In all cases the ETA may not assess such disposals once five years have passed.",
+    "topic": "settlement",
+    "keywords": [
+      "تصرف عقاري",
+      "التصرفات العقارية",
+      "بيع شقة",
+      "بعت شقة",
+      "بعت عقار",
+      "بيع عقار",
+      "ضريبة التصرفات العقارية",
+      "أوراق مالية غير مقيدة",
+      "أسهم غير مقيدة",
+      "أرباح رأسمالية",
+      "real estate sale",
+      "sold property",
+      "unlisted securities",
+      "capital gains",
+      "be3t sha2a",
+      "be3t 3a2ar"
+    ],
+    "source": {
+      "title": "قانون رقم 5 لسنة 2025 في شأن تسوية أوضاع بعض الممولين والمكلفين",
+      "article": "المادة 7",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.5.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة 11)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": "2025-08-12",
+    "deadline": "2025-08-12",
+    "required_facts": [
+      "property_or_securities_disposal",
+      "has_other_taxable_activity"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "تصرف في عقار أو أوراق مالية غير مقيدة خلال الخمس سنوات السابقة على 13 فبراير 2025",
+        "label_en": "Sold real estate or unlisted securities in the five years before 13 Feb 2025",
+        "logic": {
+          "fact": "property_or_securities_disposal",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة (7): للأشخاص الطبيعيين الذين قاموا خلال الخمس سنوات السابقة على العمل بالقانون بتصرف عقاري أو تصرف في أوراق مالية غير مقيدة في البورصة.",
+        "explanation_en": "Article 7: individuals who, in the five years before the law, disposed of real estate or of securities not listed on the exchange."
+      },
+      {
+        "id": "C2",
+        "label_ar": "لا يزاول نشاطًا آخر خاضعًا للضريبة على الدخل",
+        "label_en": "No other activity subject to income tax",
+        "logic": {
+          "fact": "has_other_taxable_activity",
+          "op": "eq",
+          "value": false
+        },
+        "explanation_ar": "المادة (7): بشرط ألا يزاول الشخص أنشطة أخرى خاضعة للضريبة على الدخل.",
+        "explanation_en": "Article 7: provided the person has no other activities subject to income tax."
+      }
+    ],
+    "documents_ar": [
+      "طلب المحاسبة عن ضريبة التصرفات العقارية أو الأرباح الرأسمالية للأوراق المالية غير المقيدة (نموذج 2 تيسيرات)",
+      "طلب إنهاء المنازعة على النموذج المعد لذلك، إن وجد نزاع قائم"
+    ],
+    "documents_en": [
+      "Request for assessment of the real-estate disposal tax or the capital-gains tax on unlisted securities (Facilitation Form 2)",
+      "Dispute-ending request on the prescribed form, if a dispute is pending"
+    ],
+    "steps_ar": [
+      "كان التقديم والسداد متاحين حتى 12 أغسطس 2025.",
+      "إن فاتت المهلة فراجع الملاحظة والبديل أدناه."
+    ],
+    "steps_en": [
+      "Requests and payment were open until 12 Aug 2025.",
+      "If the window passed, see the note and alternative below."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "alternatives": [
+      "LAW152-2026-DISPUTE-END"
+    ],
+    "alternatives_note_ar": "انتهت مهلة المادة (7). إن كان عندك نزاع قائم في هذه الضريبة فيمكن تقديم طلب إلى لجان إنهاء المنازعات حتى 31 ديسمبر 2026 (القانون 152 لسنة 2026). وتظل المادة (7) تنص على أنه لا يجوز للمصلحة المحاسبة عن هذه التصرفات بعد مضي خمس سنوات عليها.",
+    "alternatives_note_en": "The Article 7 window has closed. If a dispute on this tax is pending, a request can go to the dispute-termination committees until 31 Dec 2026 (Law 152 of 2026). Article 7 still provides that the ETA may not assess these disposals once five years have passed.",
+    "amended_by": [
+      "DECREE-167-2025"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (7)",
+        "quote_ar": "للأشخاص الطبيعيين الذين قاموا خلال الخمس سنوات السابقة على تاريخ العمل"
+      },
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (7)",
+        "quote_ar": "على هذا التصرف ،ويترتب على سداد الضريبة المستحقة خلال ستة أشهر"
+      },
+      {
+        "source_id": "LAW-5-2025",
+        "article": "مادة (7)",
+        "quote_ar": "عليها في الفقرة الأولى من هذه المادة التي مضى على التصرف فيها خمس سنوات"
+      },
+      {
+        "source_id": "NEWS-SETTLEMENT-DEADLINE",
+        "article": "",
+        "quote_ar": "متاح حتى 12 أغسطس 2025"
+      }
+    ]
+  }
+]

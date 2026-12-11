@@ -28,7 +28,8 @@ CORPUS = BACKEND / "corpus"
 TODAY = date(2026, 12, 11)
 
 REAL_IDS = {"LAW6-2025-SIMPLIFIED", "LAW5-2025-REGISTRATION", "LAW5-2025-RETURNS", "LAW5-2025-DISPUTES",
-            "LAW152-2026-DISPUTE-END", "LAW150-2026-TEMP-CARD"}
+            "LAW152-2026-DISPUTE-END", "LAW150-2026-TEMP-CARD",
+            "LAW5-2025-PROPERTY-SECURITIES"}
 
 
 @pytest.fixture(scope="module")
@@ -80,6 +81,19 @@ def test_law5_windows_expired_with_alternatives(rules):
     assert not open_.expired and open_.deadline.days_left == 11
     returns = one(rules, "LAW5-2025-RETURNS", {"registration_status": "registered"})
     assert returns.expired and returns.alternatives == []
+
+
+def test_property_and_securities_article_7(rules):
+    facts = {"property_or_securities_disposal": True, "has_other_taxable_activity": False}
+    ev = one(rules, "LAW5-2025-PROPERTY-SECURITIES", facts)
+    assert ev.status is OverallStatus.likely_applies and ev.expired and ev.deadline.date == date(2025, 8, 12)
+    assert [a.rule_id for a in ev.alternatives] == ["LAW152-2026-DISPUTE-END"]
+    other = one(rules, "LAW5-2025-PROPERTY-SECURITIES", {**facts, "has_other_taxable_activity": True})
+    assert other.status is OverallStatus.not_supported
+    assert one(rules, "LAW5-2025-PROPERTY-SECURITIES", {"property_or_securities_disposal": True}).status \
+        is OverallStatus.needs_info
+    before = one(rules, "LAW5-2025-PROPERTY-SECURITIES", facts, as_of=date(2025, 8, 12))
+    assert not before.expired and before.deadline.days_left == 0
 
 
 def test_dispute_termination_until_end_of_2026(rules):

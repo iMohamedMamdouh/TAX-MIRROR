@@ -446,6 +446,92 @@
           "خلصت التراخيص"
         ]
       }
+    },
+    {
+      "id": "property_or_securities_disposal",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "بيع عقار أو أوراق مالية غير مقيدة خلال الخمس سنوات السابقة على فبراير 2025",
+      "label_en": "Sold real estate or unlisted securities in the five years before Feb 2025",
+      "question_ar": "هل بعت عقارًا أو أوراقًا مالية غير مقيدة في البورصة خلال الخمس سنوات السابقة على 13 فبراير 2025؟",
+      "question_en": "Did you sell real estate or securities not listed on the exchange in the five years before 13 Feb 2025?",
+      "colloquial_examples": [
+        "بعت شقة سنة 2022",
+        "بعت أرض من كام سنة"
+      ],
+      "franco_examples": [
+        "be3t sha2a sanet 2022"
+      ],
+      "note": "Law 5 of 2025, Article 7.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "بعت شقة",
+          "بعت عقار",
+          "بعت أرض",
+          "بعت ارض",
+          "بعت أسهم",
+          "be3t sha2a"
+        ],
+        "false": [
+          "مبعتش حاجة",
+          "مبعتش عقار"
+        ]
+      }
+    },
+    {
+      "id": "has_other_taxable_activity",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "مزاولة نشاط آخر خاضع للضريبة على الدخل",
+      "label_en": "Other activity subject to income tax",
+      "question_ar": "هل تزاول أي نشاط آخر خاضع للضريبة على الدخل؟",
+      "question_en": "Do you carry on any other activity subject to income tax?",
+      "colloquial_examples": [
+        "عندي محل كمان",
+        "مليش أي نشاط تاني"
+      ],
+      "franco_examples": [
+        "3andy ma7al kaman"
+      ],
+      "note": "Law 5 of 2025, Article 7. Whether a salary counts is not decided here (left to the user/staff).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "عندي محل كمان",
+          "عندي نشاط تاني"
+        ],
+        "false": [
+          "مليش نشاط تاني",
+          "مليش أي نشاط"
+        ]
+      }
     }
   ]
 }
