@@ -481,6 +481,36 @@
       "text_layer": "ok",
       "status": "collected",
       "note": "القسم 18 (ص 247-253): خدمات القانون 6/2025 — طلب المحاسبة وفق النظام المبسط: المستندات والخطوات وقنوات التقديم"
+    },
+    {
+      "id": "NEWS-DECREE-420-2025",
+      "title": "مصلحة الضرائب المصرية — قرار وزير المالية رقم 420 لسنة 2025 (خبر توضيحي)",
+      "type": "news",
+      "url": "https://eta.gov.eg/ar/news/qrar-wzyr-almalyt-rqm-420-lsnt-2025",
+      "published_date": "2025-11-12",
+      "effective_date": null,
+      "accessed_date": "2026-12-11",
+      "version": 1,
+      "file": "web/NEWS-DECREE-420-2025.html",
+      "sha256": "c8750f388df113152ea12d51b86d37520fe07038357a276a17be2595e6746df3",
+      "text_layer": "html",
+      "status": "collected",
+      "note": "ملخص رسمي لمواد القرار (النماذج 1/10 و1/11 و20، السجلات والدفاتر). النص الملزم: ملف القرار DECREE-420-2025"
+    },
+    {
+      "id": "NEWS-SHUKRAN-2",
+      "title": "مصلحة الضرائب المصرية — النسخة الثانية من مؤتمر «شكرًا» وكارت التميز الضريبي",
+      "type": "news",
+      "url": "https://eta.gov.eg/ar/news/mslht-aldrayb-almsryt-tnzm-alnskht-althanyt-mn-mwtmr-shkrana-ltkrym-almmwlyn-almltzmyn",
+      "published_date": "2026-12-03",
+      "effective_date": null,
+      "accessed_date": "2026-12-11",
+      "version": 1,
+      "file": "web/NEWS-SHUKRAN-2.html",
+      "sha256": "6cb03c70ff4d6ed444c499d662441cf33a8aead507ee5cdbc16c5e0faa0651d2",
+      "text_layer": "html",
+      "status": "collected",
+      "note": "خبر المؤتمر الذي أُعلن فيه تكريم الممولين الملتزمين؛ يُراجع إن كان يذكر معايير القائمة البيضاء"
     }
   ]
 }
