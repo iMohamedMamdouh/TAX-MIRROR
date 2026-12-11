@@ -120,7 +120,7 @@ Two paths:
   gunicorn, `web` = `deploy/caddy.Dockerfile` static build + Caddy), `deploy.sh`, `deploy/backup.sh` (+ crontab),
   `DEPLOY.md`; `core/monitoring` (Sentry, send_default_pii=False, shield before_send); `api/health` `/health` +
   `/ready` (db + rules, 503); `knowledge/seed` (image corpus → CORPUS_DIR volume, uploads kept);
-  `updates/export_registry` (approved versions as JSON, used by backups) · `tts/` (phase 14): text (speakable
+  `updates/export_registry` (approved versions as JSON, used by backups); `knowledge/review_pack` (docs/review/: official text + empty rule form per planned rule) · `tts/` (phase 14): text (speakable
   text from the answer only, dates as words, shielded, HMAC-signed), providers (openai_compatible /audio/speech,
   piper local; default browser = device voice), cache (LRU bytes + shared dir), service (attach_speech in
   /api/ask + /api/estimate; estimates never to a remote voice) · `api/tts.py` (POST /api/tts, signed text only,
