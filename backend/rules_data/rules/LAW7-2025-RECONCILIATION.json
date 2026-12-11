@@ -1,0 +1,87 @@
+[
+  {
+    "id": "LAW7-2025-RECONCILIATION",
+    "version": 1,
+    "status": "published",
+    "regime": "procedural",
+    "title_ar": "التصالح في الجرائم الضريبية التي ليس محلها مستحقات ضريبية",
+    "title_en": "Settlement of tax offences that do not involve tax dues",
+    "summary_ar": "أضاف القانون 7 لسنة 2025 المادة 75 مكررًا: يجوز للوزير أو من يفوضه التصالح في الجرائم المنصوص عليها في قانون الإجراءات أو القانون الضريبي التي ليس محلها مستحقات ضريبية، مقابل تعويض: قبل رفع الدعوى الجنائية لا يقل عن نصف الحد الأدنى للغرامة ولا يجاوز ضعفه؛ وبعد رفعها وقبل الحكم يعادل الحد الأدنى للغرامة ولا يجاوز ثلاثة أمثاله؛ وبعد حكم بات يعادل أربعة أمثال الحد الأدنى ولا يجاوز الحد الأقصى للغرامة. يُدفع التعويض لخزانة المصلحة أو لمن يرخص له الوزير.",
+    "summary_en": "Law 7 of 2025 added Article 75 bis: the Minister or a delegate may settle offences under the procedures law or a tax law that do not involve tax dues, against compensation: before a criminal case, at least half the minimum fine and at most double it; after the case is filed and before judgment, equal to the minimum fine up to three times it; after a final judgment, four times the minimum fine up to the maximum fine. Payment goes to the ETA treasury or whoever the Minister licenses.",
+    "topic": "tax_offense_reconciliation",
+    "keywords": [
+      "تصالح",
+      "التصالح",
+      "أتصالح",
+      "اتصالح",
+      "جريمة ضريبية",
+      "مخالفة ضريبية",
+      "قضية جنائية",
+      "محضر ضريبي",
+      "غرامة جنائية",
+      "settlement of offence",
+      "reconciliation",
+      "tax offence",
+      "tasalo7"
+    ],
+    "source": {
+      "title": "قانون رقم 7 لسنة 2025 بتعديل بعض أحكام قانون الإجراءات الضريبية الموحد الصادر بالقانون رقم 206 لسنة 2020",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.7.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة الثانية)",
+      "accessed_at": "2026-12-11",
+      "article": "المادة الأولى (المادة 75 مكررًا)"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "tax_offense_type"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "مخالفة أو جريمة ضريبية ليس محلها مستحقات ضريبية",
+        "label_en": "A tax offence that does not involve tax dues",
+        "logic": {
+          "fact": "tax_offense_type",
+          "op": "eq",
+          "value": "no_tax_dues"
+        },
+        "explanation_ar": "المادة 75 مكررًا: التصالح جائز في الجرائم التي ليس محلها مستحقات ضريبية، وقيمة التعويض تختلف حسب مرحلة الدعوى.",
+        "explanation_en": "Article 75 bis: settlement is allowed for offences not involving tax dues; the compensation depends on the stage of the case."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "طلب التصالح إلى الوزير أو من يفوضه (لم ننشر نموذجًا له في المصادر المتاحة)"
+    ],
+    "documents_en": [
+      "Settlement request to the Minister or a delegate (no form found in the available sources)"
+    ],
+    "steps_ar": [
+      "تقدم بطلب التصالح للمصلحة مبكرًا؛ التعويض أقل قبل رفع الدعوى الجنائية.",
+      "التصالح قرار جوازي للوزير؛ استشر محاميًا أو مأموريتك بشأن حالتك."
+    ],
+    "steps_en": [
+      "Apply to the ETA early: compensation is lower before a criminal case is filed.",
+      "Settlement is at the Minister's discretion; consult a lawyer or your tax office on your case."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "source_spans": [
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 75 مكررا",
+        "quote_ar": "القانون أو القانون الضريبى التى ليس محلها مستحقات ضريبية"
+      },
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 75 مكررا",
+        "quote_ar": "أمثال الحد الأدنى للغرامة ولا يجاوز الحد الأقصى لها"
+      }
+    ]
+  }
+]

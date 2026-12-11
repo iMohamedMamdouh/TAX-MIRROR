@@ -1,0 +1,89 @@
+[
+  {
+    "id": "LAW7-2025-WITHHOLDING-RECONCILIATION",
+    "version": 1,
+    "status": "published",
+    "regime": "procedural",
+    "title_ar": "التصالح في جريمة عدم الخصم أو التحصيل أو التوريد (المادة 135 من قانون الضريبة على الدخل)",
+    "title_en": "Settlement of the offence of not withholding, collecting or remitting tax (Article 135, Income Tax Law)",
+    "summary_ar": "أضاف القانون 7 لسنة 2025 المادة 75 مكررًا (1): للوزير أو من يفوضه التصالح في الجريمة المنصوص عليها في المادة 135 من قانون الضريبة على الدخل مقابل تعويض 12.5% من المبالغ التي لم تُستقطع أو تُخصم أو تُحصّل، أو 12.5% من المبالغ التي استُقطعت أو خُصمت أو حُصّلت ولم تُورد، بالإضافة إلى أصل هذه المبالغ ومقابل التأخير. المساعد لا يحسب المبلغ لحالتك.",
+    "summary_en": "Law 7 of 2025 added Article 75 bis (1): the Minister or a delegate may settle the offence in Article 135 of the Income Tax Law against compensation of 12.5% of the amounts not withheld, deducted or collected, or 12.5% of amounts withheld, deducted or collected but not remitted, plus those amounts and the late charges. The assistant does not compute your amount.",
+    "topic": "withholding_reconciliation",
+    "keywords": [
+      "المادة 135",
+      "مادة 135",
+      "مخصمتش",
+      "لم أخصم",
+      "موردتش",
+      "لم أورد",
+      "توريد الخصم",
+      "الخصم تحت حساب الضريبة ومورّدتهوش",
+      "عدم التوريد",
+      "عدم الخصم",
+      "failure to withhold",
+      "not remitted",
+      "article 135"
+    ],
+    "source": {
+      "title": "قانون رقم 7 لسنة 2025 بتعديل بعض أحكام قانون الإجراءات الضريبية الموحد الصادر بالقانون رقم 206 لسنة 2020",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.7.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة الثانية)",
+      "accessed_at": "2026-12-11",
+      "article": "المادة الأولى (المادة 75 مكررًا 1)"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "tax_offense_type"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "مخالفة عدم الخصم أو التحصيل أو التوريد (المادة 135 من قانون الضريبة على الدخل)",
+        "label_en": "Offence of not withholding, collecting or remitting (Article 135, Income Tax Law)",
+        "logic": {
+          "fact": "tax_offense_type",
+          "op": "eq",
+          "value": "withholding_art135"
+        },
+        "explanation_ar": "المادة 75 مكررًا (1): التعويض 12.5% من المبالغ غير المخصومة أو غير الموردة، بالإضافة إلى أصلها ومقابل التأخير.",
+        "explanation_en": "Article 75 bis (1): compensation is 12.5% of the amounts not withheld or not remitted, plus the amounts and late charges."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "طلب التصالح إلى الوزير أو من يفوضه",
+      "بيان بالمبالغ التي لم تُخصم أو لم تُورد"
+    ],
+    "documents_en": [
+      "Settlement request to the Minister or a delegate",
+      "Statement of the amounts not withheld or not remitted"
+    ],
+    "steps_ar": [
+      "تقدم بطلب التصالح للمصلحة.",
+      "سدد التعويض مع أصل المبالغ ومقابل التأخير وفق ما تحدده المصلحة."
+    ],
+    "steps_en": [
+      "Submit the settlement request to the ETA.",
+      "Pay the compensation with the amounts and late charges as the ETA sets."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "source_spans": [
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 75 مكررا 1",
+        "quote_ar": "التصالح فى الجريمة المنصوص عليها فى المادة (135)"
+      },
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 75 مكررا 1",
+        "quote_ar": "بالإضافة الى أصل هذه المبالغ ومقابل التأخير"
+      }
+    ]
+  }
+]

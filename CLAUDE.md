@@ -87,7 +87,9 @@ Two paths:
 ## Repo notes (implementation state)
 - Data integrity: files whose `id` starts with `SAMPLE-` (rules, brackets) are placeholder test fixtures with
   fake values, loaded only in tests (`LOAD_SAMPLE_RULES`, default false; `tests/conftest.py` runs pipeline tests on a
-  SAMPLE-only copy of rules_data). Never present them as law. Real rules (LAW6-2025-SIMPLIFIED, LAW5-2025-* incl. PROPERTY-SECURITIES (art. 7),
+  SAMPLE-only copy of rules_data). Never present them as law. Real rules (LAW6-2025-SIMPLIFIED + its benefits FEES-STAMP-EXEMPTION, CAPGAINS-DIVIDENDS, NO-WITHHOLDING,
+  RETURNS-EXAM, SIMPLIFIED-BOOKS (arts. 7–13, same eligibility), LAW5-2025-* incl. PROPERTY-SECURITIES (art. 7),
+  LAW7-2025-LATE-CHARGE-CAP / RECONCILIATION / WITHHOLDING-RECONCILIATION (arts. 45 bis, 75 bis, 75 bis(1)),
   LAW152-2026-DISPUTE-END, LAW150-2026-TEMP-CARD) and the table SIMPLIFIED-BRACKETS-LAW6-2025 were drafted from the
   official texts on 2026-12-11 at the owner's request (verbatim `source_spans`, `tests/test_real_rules.py`);
   `reviewed_by` stays empty until a tax specialist reviews them. Never take values from an LLM or unofficial sites.

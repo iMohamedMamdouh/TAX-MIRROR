@@ -1,0 +1,117 @@
+[
+  {
+    "id": "LAW6-2025-FEES-STAMP-EXEMPTION",
+    "version": 1,
+    "status": "published",
+    "regime": "simplified",
+    "title_ar": "إعفاء مشروعات النظام المبسط من رسم تنمية الموارد وضريبة الدمغة ورسوم التوثيق والشهر",
+    "title_en": "Simplified-regime exemption from the resource development fee, stamp tax and notarization/registration fees",
+    "summary_ar": "تعفى المشروعات المنضمة للنظام المبسط من رسم تنمية الموارد المالية للدولة وضريبة الدمغة، ومن رسوم التوثيق والشهر لعقود تأسيس الشركات والمنشآت وعقود التسهيلات الائتمانية والرهن والضمانات المرتبطة بالتمويل، وكذلك عقود تسجيل الأراضي اللازمة لإقامة المشروع (المادة 7). تُطبق على المشروعات المنضمة للنظام المبسط (القانون 6 لسنة 2025) بعد تقديم طلب الانضمام (نموذج 1/10 طلبات).",
+    "summary_en": "Simplified-regime projects are exempt from the state resource development fee and stamp tax, and from notarization and registration fees on incorporation contracts, credit-facility and mortgage contracts and financing guarantees, and on registering land needed for the project (Article 7). Applies to projects in the simplified regime (Law 6 of 2025) after the request to join (Form 1/10).",
+    "topic": "sme_fee_stamp_exemption",
+    "keywords": [
+      "ضريبة الدمغة",
+      "دمغة",
+      "رسم تنمية الموارد",
+      "رسم التنمية",
+      "رسوم التوثيق",
+      "رسوم الشهر",
+      "الشهر العقاري",
+      "عقد تأسيس",
+      "تسجيل أرض",
+      "عقد قرض",
+      "رهن",
+      "stamp tax",
+      "stamp duty",
+      "development fee",
+      "notarization fees",
+      "damgha"
+    ],
+    "source": {
+      "title": "قانون رقم 6 لسنة 2025 بشأن بعض الحوافز والتيسيرات الضريبية للمشروعات التي لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه",
+      "article": "المادة 7",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من أول الشهر التالي لنشره (المادة 16)",
+      "accessed_at": "2026-12-11"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-03-01",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "annual_revenue_range",
+      "activity_type"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "حجم الأعمال السنوي لا يتجاوز 20 مليون جنيه",
+        "label_en": "Annual turnover does not exceed EGP 20 million",
+        "logic": {
+          "fact": "annual_revenue_range",
+          "op": "in",
+          "value": [
+            "below_simplified_ceiling"
+          ]
+        },
+        "explanation_ar": "المادة (1): المشروعات التي لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه. يُحدد حجم الأعمال من آخر ربط نهائي أو آخر إقرار أو إقرار المشروع الجديد أو بيانات الفاتورة/الإيصال الإلكتروني (المادة 2). المشروع المنضم الذي يتجاوز 20 مليون بنسبة لا تزيد على 20% لمرة واحدة خلال خمس سنوات يستمر بسعر 1.5% (المادة 10).",
+        "explanation_en": "Article 1: projects whose annual turnover does not exceed EGP 20 million. Turnover is taken from the last final assessment, the last return, a new project's return or e-invoice/e-receipt data (Article 2). A member project exceeding 20 million by no more than 20% once within five years stays at 1.5% (Article 10)."
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "X1",
+        "label_ar": "نشاط استشارات مهنية يحقق 90% على الأقل من حجم أعماله من شخص أو شخصين",
+        "label_en": "Professional consultancy earning at least 90% of turnover from one or two clients",
+        "logic": {
+          "op": "all",
+          "conditions": [
+            {
+              "fact": "activity_type",
+              "op": "eq",
+              "value": "professional"
+            },
+            {
+              "fact": "consulting_client_concentration",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        "explanation_ar": "المادة (4) بند 1: لا يسري القانون على أنشطة الاستشارات المهنية التي يتحقق 90% على الأقل من حجم أعمالها السنوي من تقديم استشارات لشخص أو شخصين، ويجوز لوزير المالية استثناء بعض الأنشطة. كما لا يسري على من يدخل النظام بغير وجه حق، مثل تجزئة النشاط دون مبرر اقتصادي، ويقع عبء الإثبات على المصلحة.",
+        "explanation_en": "Article 4(1): the law does not apply to professional consultancy earning at least 90% of annual turnover from one or two persons; the Minister may except some activities. It also does not apply to projects entering the regime improperly, e.g. by splitting an activity without economic reason (burden of proof on ETA)."
+      }
+    ],
+    "documents_ar": [
+      "طلب الانضمام للنظام المبسط (نموذج 1/10 طلبات) إن لم تكن منضمًا"
+    ],
+    "documents_en": [
+      "Request to join the simplified regime (Form 1/10) if not yet a member"
+    ],
+    "steps_ar": [
+      "تأكد من انضمامك للنظام المبسط على المنظومة الضريبية الإلكترونية أو بوابة المصلحة.",
+      "التزم بتقديم الإقرارات في مواعيدها وإصدار الفاتورة أو الإيصال الإلكتروني، فهما شرطا الاستفادة (المادة 3)."
+    ],
+    "steps_en": [
+      "Make sure you joined the simplified regime on the e-tax system or the ETA portal.",
+      "File returns on time and issue e-invoices or e-receipts: both are conditions of the benefits (Article 3)."
+    ],
+    "official_service_url": "https://eservice.incometax.gov.eg/etax",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-6-2025",
+        "article": "مادة (7)",
+        "quote_ar": "تعفى المشروعات الخاضعة لأحكام هذا القانون من رسم تنمية الموارد المالية"
+      },
+      {
+        "source_id": "LAW-6-2025",
+        "article": "مادة (7)",
+        "quote_ar": "تسجيل الأراضى اللازمة لإقامة تلك المشروعات"
+      }
+    ]
+  }
+]

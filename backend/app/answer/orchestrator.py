@@ -297,7 +297,9 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
     rule_ids = [r.id for t in picked for r in by_topic.get(t, [])]
     result = evaluate(deps.registry.rules, facts, as_of, rule_ids=rule_ids)
     order = {rid: i for i, rid in enumerate(rule_ids)}
-    evals = sorted(result.results, key=lambda e: order.get(e.rule_id, 999))
+    # A rule the user's own facts rule out goes after the ones that may still apply (deterministic, stable).
+    evals = sorted(result.results, key=lambda e: (e.status is OverallStatus.not_supported and not e.expired,
+                                                  order.get(e.rule_id, 999)))
     primary, others = evals[0], evals[1:]
 
     # A tax calculation for a non-simplified regime is refused, not clarified (organizer rule).

@@ -532,6 +532,98 @@
           "مليش أي نشاط"
         ]
       }
+    },
+    {
+      "id": "has_overdue_tax",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "ضريبة متأخرة عليها مقابل تأخير",
+      "label_en": "Overdue tax with late charges",
+      "question_ar": "هل عليك ضريبة متأخرة تُحسب عليها غرامة (مقابل تأخير) أو ضريبة إضافية؟",
+      "question_en": "Do you owe overdue tax with late charges or additional tax?",
+      "colloquial_examples": [
+        "عليا غرامة تأخير",
+        "الضريبة اتأخرت عليا"
+      ],
+      "franco_examples": [
+        "3alaya gharamet ta2khir"
+      ],
+      "note": "Law 7 of 2025, Article 45 bis (cap on late charges).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "عليا غرامة تأخير",
+          "عليا مقابل تأخير",
+          "عليا ضريبة متأخرة",
+          "اتأخرت في السداد",
+          "3alaya gharamet ta2khir"
+        ],
+        "false": [
+          "معنديش متأخرات",
+          "مفيش عليا متأخرات"
+        ]
+      }
+    },
+    {
+      "id": "tax_offense_type",
+      "type": "enum",
+      "values": [
+        "no_tax_dues",
+        "withholding_art135",
+        "none",
+        "unknown"
+      ],
+      "label_ar": "نوع المخالفة أو الجريمة الضريبية",
+      "label_en": "Type of tax offence",
+      "question_ar": "ما نوع المخالفة الضريبية المنسوبة إليك؟",
+      "question_en": "What kind of tax offence is involved?",
+      "colloquial_examples": [
+        "عملولي محضر علشان مقدمتش الإقرار",
+        "مخصمتش من الموردين"
+      ],
+      "franco_examples": [
+        "3amaloly ma7dar"
+      ],
+      "note": "Law 7 of 2025, Articles 75 bis and 75 bis (1).",
+      "value_labels_ar": {
+        "no_tax_dues": "مخالفة ليس محلها ضريبة مستحقة (مثل مخالفة إجرائية)",
+        "withholding_art135": "عدم خصم أو تحصيل أو توريد الضريبة (المادة 135)",
+        "none": "لا توجد مخالفة",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "no_tax_dues": "An offence not involving tax due (e.g. procedural)",
+        "withholding_art135": "Not withholding, collecting or remitting tax (Article 135)",
+        "none": "No offence",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "withholding_art135": [
+          "مخصمتش",
+          "موردتش",
+          "لم أخصم",
+          "لم أورد",
+          "المادة 135",
+          "مادة 135"
+        ],
+        "none": [
+          "مفيش مخالفة",
+          "معنديش مخالفة"
+        ]
+      }
     }
   ]
 }

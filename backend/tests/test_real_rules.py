@@ -29,7 +29,11 @@ TODAY = date(2026, 12, 11)
 
 REAL_IDS = {"LAW6-2025-SIMPLIFIED", "LAW5-2025-REGISTRATION", "LAW5-2025-RETURNS", "LAW5-2025-DISPUTES",
             "LAW152-2026-DISPUTE-END", "LAW150-2026-TEMP-CARD",
-            "LAW5-2025-PROPERTY-SECURITIES"}
+            "LAW5-2025-PROPERTY-SECURITIES", "LAW6-2025-FEES-STAMP-EXEMPTION", "LAW6-2025-CAPGAINS-DIVIDENDS",
+            "LAW6-2025-NO-WITHHOLDING", "LAW6-2025-RETURNS-EXAM", "LAW6-2025-SIMPLIFIED-BOOKS",
+            "LAW7-2025-LATE-CHARGE-CAP", "LAW7-2025-RECONCILIATION", "LAW7-2025-WITHHOLDING-RECONCILIATION"}
+LAW6_BENEFITS = ["LAW6-2025-FEES-STAMP-EXEMPTION", "LAW6-2025-CAPGAINS-DIVIDENDS", "LAW6-2025-NO-WITHHOLDING",
+                 "LAW6-2025-RETURNS-EXAM", "LAW6-2025-SIMPLIFIED-BOOKS"]
 
 
 @pytest.fixture(scope="module")
@@ -94,6 +98,31 @@ def test_property_and_securities_article_7(rules):
         is OverallStatus.needs_info
     before = one(rules, "LAW5-2025-PROPERTY-SECURITIES", facts, as_of=date(2025, 8, 12))
     assert not before.expired and before.deadline.days_left == 0
+
+
+@pytest.mark.parametrize("rule_id", LAW6_BENEFITS)
+def test_simplified_regime_benefits_follow_law6_eligibility(rules, rule_id):
+    ok = {"annual_revenue_range": "below_simplified_ceiling", "activity_type": "retail"}
+    ev = one(rules, rule_id, ok)
+    assert ev.status is OverallStatus.likely_applies and ev.citation.effective_date == date(2025, 3, 1)
+    assert ev.citation.url.endswith("law_no.6.of_.2025.pdf") and ev.deadline.date is None
+    assert one(rules, rule_id, {**ok, "annual_revenue_range": "above_simplified_ceiling"}).status \
+        is OverallStatus.not_supported
+    assert one(rules, rule_id, {**ok, "activity_type": "professional", "consulting_client_concentration": True}).status \
+        is OverallStatus.not_supported
+
+
+def test_law7_late_charge_cap_and_settlements(rules):
+    cap = one(rules, "LAW7-2025-LATE-CHARGE-CAP", {"has_overdue_tax": True})
+    assert cap.status is OverallStatus.likely_applies and cap.citation.effective_date == date(2025, 2, 13)
+    assert one(rules, "LAW7-2025-LATE-CHARGE-CAP", {}).status is OverallStatus.needs_info
+    rec = {"tax_offense_type": "no_tax_dues"}
+    assert one(rules, "LAW7-2025-RECONCILIATION", rec).status is OverallStatus.likely_applies
+    assert one(rules, "LAW7-2025-WITHHOLDING-RECONCILIATION", rec).status is OverallStatus.not_supported
+    wh = {"tax_offense_type": "withholding_art135"}
+    assert one(rules, "LAW7-2025-WITHHOLDING-RECONCILIATION", wh).status is OverallStatus.likely_applies
+    assert one(rules, "LAW7-2025-RECONCILIATION", wh).status is OverallStatus.not_supported
+    assert evaluate(rules, wh, date(2025, 2, 12), rule_ids=["LAW7-2025-RECONCILIATION"]).results == []
 
 
 def test_dispute_termination_until_end_of_2026(rules):

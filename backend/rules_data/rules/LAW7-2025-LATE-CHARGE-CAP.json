@@ -1,0 +1,88 @@
+[
+  {
+    "id": "LAW7-2025-LATE-CHARGE-CAP",
+    "version": 1,
+    "status": "published",
+    "regime": "procedural",
+    "title_ar": "حد أقصى لمقابل التأخير والضريبة الإضافية: لا يتجاوز 100% من أصل الضريبة",
+    "title_en": "Cap on late charges and additional tax: at most 100% of the principal",
+    "summary_ar": "أضاف القانون 7 لسنة 2025 المادة 45 مكررًا إلى قانون الإجراءات الضريبية الموحد: في تطبيق القوانين الضريبية لا يجوز أن يتجاوز مقابل التأخير أو الضريبة الإضافية 100% من أصل الضريبة المستحق عليها. هذا حكم عام ودائم، ولا يحسب المساعد مقابل التأخير لحالتك.",
+    "summary_en": "Law 7 of 2025 added Article 45 bis to the Unified Tax Procedures Law: late charges or additional tax may not exceed 100% of the principal tax they are due on. This is a general, permanent rule; the assistant does not compute late charges for your case.",
+    "topic": "late_charge_cap",
+    "keywords": [
+      "مقابل التأخير",
+      "غرامة التأخير",
+      "غرامات التأخير",
+      "الضريبة الإضافية",
+      "فوايد التأخير",
+      "فوائد التأخير",
+      "الغرامة زادت",
+      "late charges",
+      "late payment interest",
+      "additional tax",
+      "gharamet ta2khir",
+      "غرامة تأخير",
+      "مقابل تأخير",
+      "فوايد تأخير"
+    ],
+    "source": {
+      "title": "قانون رقم 7 لسنة 2025 بتعديل بعض أحكام قانون الإجراءات الضريبية الموحد الصادر بالقانون رقم 206 لسنة 2020",
+      "url": "https://eta.gov.eg/sites/default/files/2025-02/law_no.7.of_.2025.pdf",
+      "paragraph": "الجريدة الرسمية العدد 6 مكرر (و) في 12 فبراير 2025؛ يعمل به من اليوم التالي لنشره (المادة الثانية)",
+      "accessed_at": "2026-12-11",
+      "article": "المادة الأولى (المادة 45 مكررًا)"
+    },
+    "published_date": "2025-02-12",
+    "effective_from": "2025-02-13",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "has_overdue_tax"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "عليك ضريبة متأخرة عليها مقابل تأخير أو ضريبة إضافية",
+        "label_en": "You owe overdue tax with late charges or additional tax",
+        "logic": {
+          "fact": "has_overdue_tax",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة 45 مكررًا: الحد الأقصى لمقابل التأخير أو الضريبة الإضافية هو 100% من أصل الضريبة المستحق عليها.",
+        "explanation_en": "Article 45 bis: late charges or additional tax are capped at 100% of the principal tax they are due on."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "مطالبة المصلحة أو إخطار السداد الذي يوضح أصل الضريبة ومقابل التأخير"
+    ],
+    "documents_en": [
+      "The ETA claim or payment notice showing the principal and the late charges"
+    ],
+    "steps_ar": [
+      "قارن مقابل التأخير في المطالبة بأصل الضريبة؛ لا يجوز أن يزيد عليه.",
+      "للاستفسار عن مطالبة بعينها تواصل مع مأموريتك؛ المساعد لا يطلع على حسابك."
+    ],
+    "steps_en": [
+      "Compare the late charges in the claim with the principal; they may not exceed it.",
+      "For a specific claim, contact your tax office; the assistant cannot see your account."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "source_spans": [
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 45 مكررا",
+        "quote_ar": "لا يجوز أن يتجاوز مقابل التأخير"
+      },
+      {
+        "source_id": "LAW-7-2025",
+        "article": "مادة 45 مكررا",
+        "quote_ar": "أو الضريبة الإضافية نسبة (100%) من أصل الضريبة المستحق عليها مقابل التأخير"
+      }
+    ]
+  }
+]
