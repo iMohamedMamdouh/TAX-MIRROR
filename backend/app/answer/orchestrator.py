@@ -337,6 +337,12 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
             key = "estimate_prompt"
         summary = f"{tpl.tr(lang, key)} {summary}"
 
+    # An official text imported for this rule (watcher or reviewer) is waiting for approval: say so, change nothing.
+    from app.updates.watch import pending_update_rule_ids
+
+    if pending_update_rule_ids(db, [primary.rule_id]):
+        summary = f"{summary} {tpl.tr(lang, 'pending_update')}"
+
     parts = _engine_parts(primary, lang, explanations)
     parts["citations"] += [c for c in _source_citations(strong_hits, deps.min_retrieval_score)
                            if c not in parts["citations"]]

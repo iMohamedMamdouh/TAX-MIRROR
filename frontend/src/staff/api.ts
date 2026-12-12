@@ -232,4 +232,15 @@ export interface AuditRow {
 export const AUDIT_LABEL: Record<string, string> = {
   corpus_upload: 'رفع مستند رسمي', draft_created: 'إنشاء مسودة', draft_edited: 'تعديل مسودة',
   draft_rejected: 'رفض مسودة', version_published: 'اعتماد ونشر إصدار', rule_version_loaded: 'تحميل إصدار من الملفات',
+  watch_run: 'فحص الصفحات الرسمية', watch_new: 'نص رسمي جديد', watch_changed: 'تغيّر نص رسمي',
+}
+
+// ---------------------------------------------------------------- official-update watcher (reviewer)
+export interface WatchedDoc {
+  url: string; title: string; kind: 'pdf' | 'news'; status: 'new' | 'changed' | 'known' | 'failed' | 'skipped'
+  source_id: string | null; draft_ids: string[]; error: string | null; first_seen: string; last_checked: string
+}
+export interface WatchReport {
+  started_at: string; pages: Record<string, string>; new: WatchedDoc[]; changed: WatchedDoc[]; failed: WatchedDoc[]
+  known: number; skipped: number; duration_ms: number
 }

@@ -122,6 +122,13 @@ class Settings(BaseSettings):
     # How often each worker checks the database for rule versions approved in the update workflow.
     rules_refresh_seconds: float = 5.0
 
+    # Official-update watcher (app/updates/watch.py): pages listing laws/decisions, checked by cron or a reviewer.
+    # New or changed files are stored, ingested and drafted for review; nothing is published automatically.
+    watch_urls: str = ("https://eta.gov.eg/ar/content/aladlt-altryfyt-lmbadrt-alhwafz-w-altshylat-aldrybyt,"
+                       "https://eta.gov.eg/ar/news")
+    watch_allowed_hosts: str = "eta.gov.eg,www.eta.gov.eg,mof.gov.eg,www.mof.gov.eg"
+    watch_max_new: int = 10  # new documents imported per run (the rest wait for the next run)
+
     @property
     def rules_data_path(self) -> Path:
         p = Path(self.rules_dir)

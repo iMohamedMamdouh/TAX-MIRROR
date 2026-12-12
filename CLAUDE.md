@@ -90,7 +90,10 @@ Two paths:
   SAMPLE-only copy of rules_data). Never present them as law. Real rules (LAW6-2025-SIMPLIFIED + its benefits FEES-STAMP-EXEMPTION, CAPGAINS-DIVIDENDS, NO-WITHHOLDING,
   RETURNS-EXAM, SIMPLIFIED-BOOKS (arts. 7–13, same eligibility), LAW5-2025-* incl. PROPERTY-SECURITIES (art. 7),
   LAW7-2025-LATE-CHARGE-CAP / RECONCILIATION / WITHHOLDING-RECONCILIATION (arts. 45 bis, 75 bis, 75 bis(1)),
-  LAW152-2026-DISPUTE-END, LAW150-2026-TEMP-CARD) and the table SIMPLIFIED-BRACKETS-LAW6-2025 were drafted from the
+  LAW152-2026-DISPUTE-END, LAW150-2026-TEMP-CARD, LAW151-2026-* (art. 4 past periods ≤ EGP 10m, art. 42 real estate,
+  art. 28/4 bad debts, art. 5 listed capital-gains waiver, art. 3 IPO), LAW149-2026-* (machinery VAT, VAT refund for
+  Law 6 projects), LAW153-2026-LISTED-SECURITIES-STAMP, LAW148-2026-RESOURCE-FEE; values follow the erratum
+  CORR-149-150-151-2026 of 2026-08-08) and the table SIMPLIFIED-BRACKETS-LAW6-2025 were drafted from the
   official texts on 2026-12-11 at the owner's request (verbatim `source_spans`, `tests/test_real_rules.py`);
   `reviewed_by` stays empty until a tax specialist reviews them. Never take values from an LLM or unofficial sites.
 - Module map (backend/app): `core/` config, db, logging · `rules/` schema, facts, loader, evaluator (pure),
@@ -125,7 +128,10 @@ Two paths:
   gunicorn, `web` = `deploy/caddy.Dockerfile` static build + Caddy), `deploy.sh`, `deploy/backup.sh` (+ crontab),
   `DEPLOY.md`; `core/monitoring` (Sentry, send_default_pii=False, shield before_send); `api/health` `/health` +
   `/ready` (db + rules, 503); `knowledge/seed` (image corpus → CORPUS_DIR volume, uploads kept);
-  `updates/export_registry` (approved versions as JSON, used by backups); `knowledge/review_pack` (docs/review/: official text + empty rule form per planned rule) · `tts/` (phase 14): text (speakable
+  `updates/export_registry` (approved versions as JSON, used by backups); `knowledge/review_pack` (docs/review/: official text + empty rule form per planned rule) · `updates/watch`
+  (official-update watcher: WATCH_URLS on WATCH_ALLOWED_HOSTS, HTTPS only; new/changed PDFs → corpus + ingest + rule
+  draft, news → corpus only; table watched_documents; cron every 6 h or POST /api/staff/updates/watch/run; never
+  publishes; the chat adds «قيد المراجعة» to an answer whose rule has an open draft from an imported official text) · `tts/` (phase 14): text (speakable
   text from the answer only, dates as words, shielded, HMAC-signed), providers (openai_compatible /audio/speech,
   piper local; default browser = device voice), cache (LRU bytes + shared dir), service (attach_speech in
   /api/ask + /api/estimate; estimates never to a remote voice) · `api/tts.py` (POST /api/tts, signed text only,

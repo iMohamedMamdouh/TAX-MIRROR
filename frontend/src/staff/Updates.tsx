@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   api, AUDIT_LABEL, fmtDate, StaffError,
   type ApproveResult, type AuditRow, type Draft, type DraftDetail, type FigureStatus, type UpdateTarget,
+  type WatchedDoc, type WatchReport,
 } from './api'
 import { btnGhost, btnPrimary, Card, ErrorNote, input } from './ui'
 
@@ -452,6 +453,74 @@ function Audit() {
   )
 }
 
+// ---------------------------------------------------------------- official-update watcher
+const WATCH_STATUS: Record<WatchedDoc['status'], string> = {
+  new: 'جديد — قيد المراجعة', changed: 'تغيّر — إصدار جديد قيد المراجعة', known: 'موجود ولم يتغير',
+  failed: 'تعذر التحميل', skipped: 'مؤجل للفحص التالي',
+}
+
+function Watch({ onOpen }: { onOpen: (draftId: string) => void }) {
+  const [rows, setRows] = useState<WatchedDoc[] | null>(null)
+  const [report, setReport] = useState<WatchReport | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const load = useCallback(() => {
+    api<WatchedDoc[]>('/updates/watch?limit=200').then(setRows).catch((e) => setErr((e as Error).message))
+  }, [])
+  useEffect(() => {
+    const t = window.setTimeout(load, 0)
+    return () => window.clearTimeout(t)
+  }, [load])
+  const run = async () => {
+    setBusy(true); setErr(null)
+    try { setReport(await api<WatchReport>('/updates/watch/run', { method: 'POST' })); load() }
+    catch (e) { setErr((e as Error).message) } finally { setBusy(false) }
+  }
+  const shown = (rows ?? []).filter((r) => r.status !== 'known')
+  return (
+    <Card title="تحديثات رسمية جديدة من موقع المصلحة">
+      <p className="text-sm text-slate-700">
+        يفحص النظام صفحات مصلحة الضرائب ووزارة المالية تلقائيًا كل بضع ساعات. أي قانون أو قرار جديد أو معدّل يُحفظ في المصادر
+        فورًا (يبحث فيه المساعد ويستشهد به)، وتُفتح له مسودة قاعدة. لا تتغير أي قاعدة في الشات إلا بعد اعتمادك للمسودة.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={btnPrimary} disabled={busy} onClick={() => void run()}>
+          {busy ? 'جارٍ الفحص…' : 'افحص الآن'}
+        </button>
+        {report && (
+          <span role="status" className="text-sm text-slate-700">
+            جديد {report.new.length} · متغير {report.changed.length} · تعذر {report.failed.length} · بدون تغيير {report.known}
+            {report.skipped ? ` · مؤجل ${report.skipped}` : ''} ({secs(report.duration_ms)})
+          </span>
+        )}
+      </div>
+      <ErrorNote text={err} />
+      {rows && (shown.length === 0 ? <p className="text-sm text-slate-600">لا توجد نصوص جديدة.</p> : (
+        <ul className="space-y-2">
+          {shown.map((r) => (
+            <li key={r.url} className="rounded-xl p-3 ring-1 ring-slate-200">
+              <span className="block text-sm font-semibold">{r.title}</span>
+              <span className="block text-xs text-slate-600">
+                {WATCH_STATUS[r.status]} · {r.kind === 'pdf' ? 'ملف PDF' : 'خبر'} · {fmtDate(r.first_seen)}
+                {r.source_id && <> · <bdi dir="ltr" className="font-mono">{r.source_id}</bdi></>}
+                {r.error && <> · {r.error}</>}
+              </span>
+              <span className="flex flex-wrap gap-2 mt-1">
+                <a className="text-sm underline min-h-11 inline-flex items-center" href={r.url} target="_blank" rel="noreferrer noopener">النص الرسمي</a>
+                {r.draft_ids.map((d) => (
+                  <button key={d} type="button" className="text-sm underline min-h-11" onClick={() => onOpen(d)}>
+                    مراجعة المسودة <bdi dir="ltr" className="font-mono">{d}</bdi>
+                  </button>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </Card>
+  )
+}
+
 // ---------------------------------------------------------------- page
 export default function Updates() {
   const [targets, setTargets] = useState<UpdateTarget[]>([])
@@ -462,7 +531,7 @@ export default function Updates() {
   const [started, setStarted] = useState<Record<string, number>>({})
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [view, setView] = useState<'work' | 'audit'>('work')
+  const [view, setView] = useState<'work' | 'watch' | 'audit'>('work')
 
   const load = useCallback(async () => {
     try {
@@ -496,12 +565,15 @@ export default function Updates() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-xl font-bold">تحديث القواعد بدون إعادة بناء</h1>
         <button type="button" className={`${btnGhost} ${view === 'work' ? 'ring-2 ring-teal' : ''}`} onClick={() => setView('work')}>المسودات</button>
+        <button type="button" className={`${btnGhost} ${view === 'watch' ? 'ring-2 ring-teal' : ''}`} onClick={() => setView('watch')}>تحديثات رسمية جديدة</button>
         <button type="button" className={`${btnGhost} ${view === 'audit' ? 'ring-2 ring-teal' : ''}`} onClick={() => setView('audit')}>سجل التدقيق</button>
       </div>
       <ErrorNote text={err} />
       {msg && <p role="status" className="rounded-xl bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300 px-3 py-2 text-sm">{msg}</p>}
 
-      {view === 'audit' ? <Audit /> : (
+      {view === 'audit' ? <Audit /> : view === 'watch' ? (
+        <Watch onOpen={(id) => { setView('work'); setFilter('draft'); void openDraft(id) }} />
+      ) : (
         <div className="grid lg:grid-cols-[22rem_1fr] gap-5 items-start">
           <div className="space-y-4">
             <ImportForm targets={targets} onDone={(d, ms) => {

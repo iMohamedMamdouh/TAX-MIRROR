@@ -1,3 +1,6 @@
 # Install for the deploy user with:  crontab deploy/crontab.example   (or add the line with crontab -e)
 # Nightly backup at 00:15 UTC (02:15 Cairo): database + rules_data + corpus manifest, 7-day rotation.
 15 0 * * * /home/deploy/TAX-MIRROR/deploy/backup.sh >> /home/deploy/backups/backup.log 2>&1
+# Official-update watcher every 6 hours: new or changed laws on the ETA/MoF pages are stored, ingested and
+# drafted for a reviewer («تحديث القواعد» → «تحديثات رسمية جديدة»). Nothing is published without approval.
+40 */6 * * * cd /home/deploy/TAX-MIRROR && docker compose -f docker-compose.prod.yml --env-file .env exec -T backend python -m app.updates.watch >> /home/deploy/backups/watch.log 2>&1

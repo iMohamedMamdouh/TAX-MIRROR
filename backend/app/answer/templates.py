@@ -23,6 +23,8 @@ T = {
         "alternatives": "البدائل المتاحة حاليًا: {alts}.",
         "no_alternatives": "لا توجد بدائل مسجلة حاليًا لهذا التيسير.",
         "sample": "(ملاحظة: هذه قاعدة تجريبية للاختبار وليست نصًا قانونيًا.)",
+        "pending_update": "تنبيه: نُشر نص رسمي جديد قد يعدّل هذه المعلومة، وهو قيد المراجعة من المختصين؛ "
+                          "سيتحدث الرد فور اعتماده.",
         "greeting": "أهلًا بك. أنا مساعد استرشادي للتيسيرات الضريبية في مصر. اسألني عن تيسير أو شروطه أو "
                     "مستنداته أو مواعيده.",
         "out_of_scope": "عذرًا، هذا السؤال خارج نطاق المساعد. أستطيع شرح التيسيرات الضريبية وشروطها ومستنداتها "
@@ -75,6 +77,8 @@ T = {
         "alternatives": "Currently available alternatives: {alts}.",
         "no_alternatives": "No alternative is currently registered for this facilitation.",
         "sample": "(Note: this is a test rule, not real law.)",
+        "pending_update": "Note: a new official text that may change this information has been published and is "
+                          "under specialist review; the answer will be updated once it is approved.",
         "greeting": "Hello. I am a guidance assistant for Egyptian tax facilitations. Ask me about a facilitation, "
                     "its conditions, documents or deadlines.",
         "out_of_scope": "Sorry, this is outside what I can help with. I explain tax facilitations, their conditions, "

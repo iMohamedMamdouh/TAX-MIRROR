@@ -305,3 +305,39 @@ def export(_: StaffUser = Depends(reviewer), db: Session = Depends(get_db)) -> d
     from app.updates.export_registry import export_workflow
 
     return export_workflow(db, utcnow())
+
+
+# ---------------------------------------------------------------- official-update watcher
+
+class WatchedOut(BaseModel):
+    url: str
+    title: str
+    kind: str
+    status: str
+    source_id: str | None
+    draft_ids: list[str]
+    error: str | None
+    first_seen: datetime
+    last_checked: datetime
+
+
+@router.get("/watch", response_model=list[WatchedOut])
+def watched(status: str | None = Query(None, max_length=10), limit: int = Query(100, ge=1, le=500),
+            _: StaffUser = Depends(reviewer), db: Session = Depends(get_db)) -> list[WatchedOut]:
+    """Documents the watcher found on the official pages, newest first (new / changed / failed / known)."""
+    from app.updates.models import WatchedDocument
+
+    q = select(WatchedDocument).order_by(WatchedDocument.first_seen.desc(), WatchedDocument.id.desc()).limit(limit)
+    if status:
+        q = q.where(WatchedDocument.status == status)
+    return [WatchedOut(url=r.url, title=r.title, kind=r.kind, status=r.status, source_id=r.source_id,
+                       draft_ids=[d for d in (r.draft_ids or "").split(",") if d], error=r.error,
+                       first_seen=r.first_seen, last_checked=r.last_checked) for r in db.scalars(q)]
+
+
+@router.post("/watch/run")
+def watch_run(_: StaffUser = Depends(reviewer), db: Session = Depends(get_db)) -> dict:
+    """Check the official pages now (the same run cron does every few hours). Drafts only, never a publish."""
+    from app.updates.watch import default_deps, run_watch
+
+    return run_watch(db, default_deps(db), utcnow()).model_dump(mode="json")

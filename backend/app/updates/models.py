@@ -59,3 +59,22 @@ class BracketVersion(Base):
     draft_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
     approved_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class WatchedDocument(Base):
+    __tablename__ = "watched_documents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    url: Mapped[str] = mapped_column(String(600), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # pdf | news
+    title: Mapped[str] = mapped_column(String(300))
+    found_on: Mapped[str] = mapped_column(String(600))
+    sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    draft_ids: Mapped[str | None] = mapped_column(String(400), nullable=True)  # comma-separated
+    # new (imported, waiting for review) | changed (new version imported) | known (already in the corpus)
+    # | skipped (not imported, e.g. limit reached) | failed
+    status: Mapped[str] = mapped_column(String(10), index=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    last_checked: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

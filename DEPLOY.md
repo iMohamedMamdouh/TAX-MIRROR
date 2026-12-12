@@ -194,6 +194,14 @@ mkdir -p /home/deploy/backups && crontab ~/TAX-MIRROR/deploy/crontab.example
 ~/TAX-MIRROR/deploy/backup.sh && ls -lh /home/deploy/backups
 ```
 
+The same crontab also runs the official-update watcher every 6 hours. It checks the ETA pages in `WATCH_URLS`,
+stores and indexes any new or changed law, and opens a draft in «تحديث القواعد» → «تحديثات رسمية جديدة». Nothing
+changes in the chat until a reviewer approves the draft. Run it once by hand to check it works:
+
+```bash
+cd ~/TAX-MIRROR && docker compose -f docker-compose.prod.yml --env-file .env exec -T backend python -m app.updates.watch
+```
+
 Keep a copy off the server too. From your own computer:
 
 ```bash
