@@ -1,0 +1,85 @@
+[
+  {
+    "id": "LAW151-2026-BAD-DEBTS",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "خصم الديون المعدومة من الأرباح وشروط الإجراءات الجادة لتحصيلها",
+    "title_en": "Deducting bad debts and the serious collection steps required",
+    "summary_ar": "استبدل القانون 151 لسنة 2026 البند 4 من المادة 28 من قانون الضريبة على الدخل: يُشترط لخصم الدين المعدوم أن تكون المنشأة اتخذت إجراءات جادة لاستيفائه ولم تتمكن من تحصيله بعد اثني عشر شهرًا من استحقاقه. الإجراءات الجادة: أمر أداء، أو حكم أول درجة بإلزام المدين، أو المطالبة في إجراءات تفليسة أو صلح واقٍ. ويُستثنى من ذلك الدين الذي لا يتجاوز 10000 جنيه بشرط ألا تتجاوز جملة هذه الديون 1% من إجمالي رصيد المدينين في نهاية السنة. يخص هذا من يحاسب بالنظام العادي.",
+    "summary_en": "Law 151 of 2026 replaced Income Tax Law Article 28 item 4: a bad debt is deductible if the business took serious steps to collect it and could not after twelve months from its due date. Serious steps: a payment order, a first-instance judgment against the debtor, or claiming in bankruptcy or composition proceedings. Debts up to EGP 10,000 each are exempt from this, provided they total at most 1% of debtor balances at year end. This concerns the ordinary regime.",
+    "topic": "bad_debts_deduction",
+    "keywords": [
+      "ديون معدومة",
+      "الديون المعدومة",
+      "دين معدوم",
+      "عميل مدفعش",
+      "مش راضيين يدفعوا",
+      "إعدام الدين",
+      "أمر أداء",
+      "bad debts"
+    ],
+    "source": {
+      "title": "قانون رقم 151 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على الدخل الصادر بالقانون رقم 91 لسنة 2005",
+      "article": "المادة الأولى (المادة 28/ فقرة أولى/ بند 4)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "has_bad_debts"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "ديون لم تتمكن من تحصيلها",
+        "label_en": "Debts you could not collect",
+        "logic": {
+          "fact": "has_bad_debts",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "البند 4 من المادة 28: خصم الدين المعدوم يتطلب إجراءات جادة ومرور اثني عشر شهرًا من الاستحقاق، إلا الديون الصغيرة.",
+        "explanation_en": "Article 28/4: deducting a bad debt needs serious collection steps and twelve months from the due date, except small debts."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "مستند الدين وتاريخ استحقاقه",
+      "ما يثبت الإجراء الجاد (أمر أداء أو حكم أو مطالبة في تفليسة)"
+    ],
+    "documents_en": [
+      "The debt document and its due date",
+      "Proof of the serious step (payment order, judgment or bankruptcy claim)"
+    ],
+    "steps_ar": [
+      "احتفظ بما يثبت إجراءات التحصيل.",
+      "راجع محاسبك قبل خصم الدين في الإقرار."
+    ],
+    "steps_en": [
+      "Keep proof of the collection steps.",
+      "Check with your accountant before deducting the debt in your return."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-151-2026",
+        "article": "مادة 28/4",
+        "quote_ar": "ويعتبر من الإجراءات الجادة لاستيفاء الدين فى تطبيق حكم هذا البند"
+      },
+      {
+        "source_id": "LAW-151-2026",
+        "article": "مادة 28/4",
+        "quote_ar": "الديون المعدومة التى لا تتجاوز مبلغ"
+      }
+    ]
+  }
+]

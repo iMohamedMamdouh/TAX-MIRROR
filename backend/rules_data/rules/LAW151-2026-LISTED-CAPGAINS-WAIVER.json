@@ -1,0 +1,77 @@
+[
+  {
+    "id": "LAW151-2026-LISTED-CAPGAINS-WAIVER",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "التجاوز عن ضريبة الأرباح الرأسمالية غير المسددة على الأسهم المقيدة (16 يونيو 2023 حتى بدء العمل بالقانون 151)",
+    "title_en": "Waiver of unpaid capital-gains tax on listed shares (16 Jun 2023 to the start of Law 151)",
+    "summary_ar": "المادة الخامسة من القانون 151 لسنة 2026: يُتجاوز عما لم يُسدد من الضريبة على الأرباح الرأسمالية المستحقة على التصرف في الأسهم المقيدة في البورصة المصرية خلال الفترة من 16 يونيو 2023 حتى تاريخ بدء العمل بالقانون (2026-07-29)، مع مراعاة المادة الرابعة من القانون 30 لسنة 2023. ومن بعد ذلك تُعامل أرباح الأوراق المقيدة ضمن الدخل وفق المادتين 31 و50 المعدلتين.",
+    "summary_en": "Article 5 of Law 151 of 2026: unpaid capital-gains tax due on disposing of EGX-listed shares between 16 Jun 2023 and the law's start (2026-07-29) is waived, subject to Article 4 of Law 30 of 2023. After that, gains on listed securities are treated within income under amended Articles 31 and 50.",
+    "topic": "listed_capgains_waiver",
+    "keywords": [
+      "ضريبة الأرباح الرأسمالية",
+      "ضريبة البورصة",
+      "الأرباح الرأسمالية على الأسهم",
+      "التجاوز عن ضريبة الأرباح الرأسمالية",
+      "listed shares capital gains",
+      "capital gains waiver",
+      "dareebet el borsa"
+    ],
+    "source": {
+      "title": "قانون رقم 151 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على الدخل الصادر بالقانون رقم 91 لسنة 2005",
+      "article": "المادة الخامسة",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "listed_shares_capgains_unpaid"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "ضريبة أرباح رأسمالية غير مسددة على أسهم مقيدة في الفترة المحددة",
+        "label_en": "Unpaid capital-gains tax on listed shares in the stated period",
+        "logic": {
+          "fact": "listed_shares_capgains_unpaid",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة الخامسة: التجاوز يقتصر على ما لم يُسدد عن الفترة من 16 يونيو 2023 حتى بدء العمل بالقانون.",
+        "explanation_en": "Article 5: the waiver covers only unpaid tax for 16 Jun 2023 to the law's start."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "كشف حساب التداول عن الفترة"
+    ],
+    "documents_en": [
+      "Trading account statement for the period"
+    ],
+    "steps_ar": [
+      "لا يُسترد ما سبق سداده؛ التجاوز عما لم يُسدد فقط.",
+      "للتأكد من موقف حسابك تواصل مع شركة السمسرة أو المصلحة."
+    ],
+    "steps_en": [
+      "Amounts already paid are not refunded; only unpaid tax is waived.",
+      "To check your position, contact your broker or the ETA."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-151-2026",
+        "article": "المادة الخامسة",
+        "quote_ar": "يتم التجاوز عن ما لم يسدد من الضريبة على الأرباح"
+      }
+    ]
+  }
+]

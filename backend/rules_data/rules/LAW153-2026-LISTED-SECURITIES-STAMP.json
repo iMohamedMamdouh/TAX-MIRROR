@@ -1,0 +1,85 @@
+[
+  {
+    "id": "LAW153-2026-LISTED-SECURITIES-STAMP",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "ضريبة الدمغة على عمليات بيع الأوراق المالية المقيدة في البورصة المصرية",
+    "title_en": "Stamp tax on sales of securities listed on the EGX",
+    "summary_ar": "استبدل القانون 153 لسنة 2026 المادة 83 مكررًا من قانون ضريبة الدمغة: تُفرض ضريبة على إجمالي عمليات بيع الأوراق المالية المقيدة بالبورصة المصرية عدا وثائق الاستثمار، دون خصم أي تكاليف: 0.5 في الألف يتحملها المشتري و0.5 في الألف يتحملها البائع، أو 0.25 في الألف على كل منهما لعمليات الشراء والبيع في ذات اليوم. لا تسري على صانع السوق المعتمد. وتحجز جهة التسوية الضريبة وتوردها خلال خمسة أيام من بداية الشهر التالي. المساعد يعرض النص ولا يحسب المبلغ لحالتك.",
+    "summary_en": "Law 153 of 2026 replaced Stamp Tax Law Article 83 bis: a tax applies to total sales of EGX-listed securities, except investment fund certificates, without deducting costs: 0.5 per thousand borne by the buyer and 0.5 per thousand by the seller, or 0.25 per thousand each for same-day buy and sell. Licensed market makers are exempt. The settlement entity withholds and remits it within five days of the start of the next month. The assistant shows the text and does not compute your amount.",
+    "topic": "listed_securities_stamp",
+    "keywords": [
+      "دمغة البورصة",
+      "ضريبة الدمغة على البورصة",
+      "بتاجر في البورصة",
+      "بشتغل في البورصة",
+      "التداول في البورصة",
+      "ضريبة الدمغة على الأسهم",
+      "في الألف",
+      "تداول البورصة",
+      "بيع أسهم",
+      "stamp tax on shares",
+      "stock trading tax",
+      "damghet el borsa"
+    ],
+    "source": {
+      "title": "قانون رقم 153 لسنة 2026 بتعديل بعض أحكام قانون ضريبة الدمغة الصادر بالقانون رقم 111 لسنة 1980",
+      "article": "المادة الأولى (المادة 83 مكررًا)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.153.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "trades_listed_securities"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "بيع أو شراء أوراق مالية مقيدة",
+        "label_en": "Trading listed securities",
+        "logic": {
+          "fact": "trades_listed_securities",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة 83 مكررًا: الضريبة على عمليات بيع الأوراق المالية المقيدة، يتحملها البائع والمشتري.",
+        "explanation_en": "Article 83 bis: the tax is on sales of listed securities, borne by seller and buyer."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "كشف عمليات التداول من شركة السمسرة"
+    ],
+    "documents_en": [
+      "Trade statement from your broker"
+    ],
+    "steps_ar": [
+      "الضريبة تُحجز تلقائيًا عند التسوية؛ لا تحتاج إجراءً منك."
+    ],
+    "steps_en": [
+      "The tax is withheld at settlement; no action is needed from you."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-153-2026",
+        "article": "مادة 83 مكررا",
+        "quote_ar": "تفرض ضريبة على إجمالى عمليات بيع الأوراق المالية المقيدة ببورصة الأوراق"
+      },
+      {
+        "source_id": "LAW-153-2026",
+        "article": "مادة 83 مكررا",
+        "quote_ar": "العمليات التي تقوم بها الشركات المرخص لها بمزاولة نشاط صانع السوق المعتمد"
+      }
+    ]
+  }
+]

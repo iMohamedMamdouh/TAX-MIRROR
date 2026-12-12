@@ -1,0 +1,111 @@
+[
+  {
+    "id": "LAW151-2026-PAST-PERIODS-SME",
+    "version": 1,
+    "status": "published",
+    "regime": "settlement",
+    "title_ar": "ربط الضرائب غير النهائية عن 2023 حتى ما قبل مارس 2025 بنسب مبسطة للمنشآت حتى 10 ملايين جنيه",
+    "title_en": "Simplified assessment of non-final taxes for 2023 to before March 2025, for businesses up to EGP 10 million",
+    "summary_ar": "المادة الرابعة من القانون 151 لسنة 2026: الضرائب غير النهائية المستحقة في تاريخ العمل بالقانون على المنشآت والشركات التي لا يتجاوز رقم أعمالها السنوي عشرة ملايين جنيه، عن الفترات الضريبية التي تبدأ في 1 يناير 2023 وحتى نهاية الفترة الضريبية قبل مارس 2025، تُربط بنسب من حجم الأعمال: 0.5% (من مليون إلى أقل من مليونين)، 0.75% (من مليونين إلى أقل من ثلاثة ملايين)، 1% (من ثلاثة ملايين حتى عشرة ملايين)؛ أو بمبالغ سنوية ثابتة لما لا يجاوز مليون جنيه: 1000 جنيه (أقل من 250 ألفًا)، 2500 جنيه (من 250 ألفًا إلى أقل من 500 ألف)، 5000 جنيه (من 500 ألف إلى أقل من مليون). وفي كل الأحوال لا يقل الربط عن الضريبة الواردة في إقراراتك، ولك أن تختار المحاسبة وفق الأحكام العادية لقانون الضريبة على الدخل. المساعد يعرض النص ولا يحسب المبلغ لحالتك. صُحح هذا النص بالاستدراك المنشور في الجريدة الرسمية العدد 32 مكرر في 8 أغسطس 2026، والقاعدة مكتوبة على النص المصحح.",
+    "summary_en": "Article 4 of Law 151 of 2026: non-final taxes due when the law took effect, on businesses with annual turnover up to EGP 10 million, for tax periods starting 1 Jan 2023 until the end of the period before March 2025, are assessed as a share of turnover: 0.5% (EGP 1m to under 2m), 0.75% (2m to under 3m), 1% (3m up to 10m); or as fixed annual amounts up to EGP 1m: EGP 1,000 (under 250k), EGP 2,500 (250k to under 500k), EGP 5,000 (500k to under 1m). The assessment is never below the tax in your returns, and you may choose the ordinary Income Tax Law rules instead. The assistant shows the text and does not compute your amount. This text was corrected by the erratum in Official Gazette No. 32 bis of 8 Aug 2026; the rule follows the corrected text.",
+    "topic": "sme_past_periods_assessment",
+    "keywords": [
+      "الضرائب غير النهائية",
+      "سنين قديمة",
+      "سنوات سابقة",
+      "الفترات السابقة",
+      "فحص 2023",
+      "فحص 2024",
+      "2023 و2024",
+      "ربط الضريبة",
+      "ربط نهائي",
+      "متفحصتش",
+      "لسه متفحصتش",
+      "قانون 151",
+      "المادة الرابعة من قانون 151",
+      "تسوية السنين اللي فاتت",
+      "past periods",
+      "non-final taxes",
+      "2023 2024 assessment"
+    ],
+    "source": {
+      "title": "قانون رقم 151 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على الدخل الصادر بالقانون رقم 91 لسنة 2005",
+      "article": "المادة الرابعة",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "has_nonfinal_tax_2023_2025",
+      "turnover_2023_2025_range"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "رقم الأعمال السنوي لا يتجاوز عشرة ملايين جنيه",
+        "label_en": "Annual turnover at most EGP 10 million",
+        "logic": {
+          "fact": "turnover_2023_2025_range",
+          "op": "eq",
+          "value": "up_to_10m"
+        },
+        "explanation_ar": "المادة الرابعة تسري على المنشآت والشركات التي لا يتجاوز رقم أعمالها السنوي عشرة ملايين جنيه.",
+        "explanation_en": "Article 4 covers businesses whose annual turnover does not exceed EGP 10 million."
+      },
+      {
+        "id": "C2",
+        "label_ar": "ضرائب غير نهائية عن الفترات من 2023 حتى ما قبل مارس 2025",
+        "label_en": "Non-final taxes for periods from 2023 to before March 2025",
+        "logic": {
+          "fact": "has_nonfinal_tax_2023_2025",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "تُربط بهذه النسب الضرائب غير النهائية المستحقة في تاريخ العمل بالقانون (2026-07-29) عن هذه الفترات فقط.",
+        "explanation_en": "Only taxes not yet final on the law's effective date (2026-07-29) for these periods are assessed this way."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "الإقرارات الضريبية المقدمة عن الفترات من 2023",
+      "ما يثبت حجم الأعمال السنوي عن كل فترة"
+    ],
+    "documents_en": [
+      "Tax returns filed for the periods from 2023",
+      "Evidence of annual turnover for each period"
+    ],
+    "steps_ar": [
+      "راجع مأموريتك بشأن الفترات غير النهائية من 2023 حتى ما قبل مارس 2025.",
+      "قرر هل تُحاسب وفق المادة الرابعة أم وفق الأحكام العادية لقانون الضريبة على الدخل.",
+      "بعد ذلك يمكنك الانضمام للنظام المبسط (القانون 6 لسنة 2025) عن الفترات التالية إن كنت مؤهلًا."
+    ],
+    "steps_en": [
+      "Contact your tax office about the non-final periods from 2023 to before March 2025.",
+      "Decide whether to be assessed under Article 4 or the ordinary Income Tax Law rules.",
+      "For later periods you can join the simplified regime (Law 6 of 2025) if eligible."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [
+      "CORR-149-150-151-2026"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-151-2026",
+        "article": "المادة الرابعة",
+        "quote_ar": "تربط الضرائب غير النهائية المستحقة فى تاريخ العمل بهذا القانون على المنشآت"
+      },
+      {
+        "source_id": "LAW-151-2026",
+        "article": "المادة الرابعة",
+        "quote_ar": "دون الإخلال بحق الممول"
+      }
+    ]
+  }
+]

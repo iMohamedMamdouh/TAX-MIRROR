@@ -1,0 +1,123 @@
+[
+  {
+    "id": "LAW149-2026-VAT-REFUND-SIMPLIFIED",
+    "version": 1,
+    "status": "published",
+    "regime": "simplified",
+    "title_ar": "استرداد الرصيد الدائن للقيمة المضافة لمشروعات النظام المبسط بعد ثلاثة أشهر",
+    "title_en": "VAT credit-balance refund for simplified-regime projects after three months",
+    "summary_ar": "استبدل القانون 149 لسنة 2026 البند 3 من الفقرة الأولى من المادة 30 من قانون القيمة المضافة: يُرد الرصيد الدائن الذي مر عليه أكثر من أربع فترات ضريبية متتالية، أما المكلفون من المشروعات الخاضعة للقانون 6 لسنة 2025 (النظام المبسط) فيكفي مضي أكثر من ثلاثة أشهر.",
+    "summary_en": "Law 149 of 2026 replaced VAT Law Article 30(1)(3): a credit balance is refunded after more than four consecutive tax periods, but for projects under Law 6 of 2025 (simplified regime) more than three months is enough.",
+    "topic": "sme_vat_credit_refund",
+    "keywords": [
+      "رصيد دائن",
+      "الرصيد الدائن",
+      "استرداد القيمة المضافة",
+      "رد القيمة المضافة",
+      "رد الضريبة",
+      "vat refund",
+      "credit balance"
+    ],
+    "source": {
+      "title": "قانون رقم 149 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على القيمة المضافة الصادر بالقانون رقم 67 لسنة 2016",
+      "article": "المادة الأولى (المادة 30/ فقرة أولى/ بند 3)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "annual_revenue_range",
+      "activity_type",
+      "has_vat_credit_balance"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "حجم الأعمال السنوي لا يتجاوز 20 مليون جنيه",
+        "label_en": "Annual turnover does not exceed EGP 20 million",
+        "logic": {
+          "fact": "annual_revenue_range",
+          "op": "in",
+          "value": [
+            "below_simplified_ceiling"
+          ]
+        },
+        "explanation_ar": "المادة (1): المشروعات التي لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه. يُحدد حجم الأعمال من آخر ربط نهائي أو آخر إقرار أو إقرار المشروع الجديد أو بيانات الفاتورة/الإيصال الإلكتروني (المادة 2). المشروع المنضم الذي يتجاوز 20 مليون بنسبة لا تزيد على 20% لمرة واحدة خلال خمس سنوات يستمر بسعر 1.5% (المادة 10).",
+        "explanation_en": "Article 1: projects whose annual turnover does not exceed EGP 20 million. Turnover is taken from the last final assessment, the last return, a new project's return or e-invoice/e-receipt data (Article 2). A member project exceeding 20 million by no more than 20% once within five years stays at 1.5% (Article 10)."
+      },
+      {
+        "id": "C2",
+        "label_ar": "رصيد دائن في القيمة المضافة",
+        "label_en": "A VAT credit balance",
+        "logic": {
+          "fact": "has_vat_credit_balance",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "البند 3 من المادة 30: يكفي مضي أكثر من ثلاثة أشهر على الرصيد الدائن لمشروعات القانون 6.",
+        "explanation_en": "Article 30(1)(3): more than three months is enough for Law 6 projects."
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "X1",
+        "label_ar": "نشاط استشارات مهنية يحقق 90% على الأقل من حجم أعماله من شخص أو شخصين",
+        "label_en": "Professional consultancy earning at least 90% of turnover from one or two clients",
+        "logic": {
+          "op": "all",
+          "conditions": [
+            {
+              "fact": "activity_type",
+              "op": "eq",
+              "value": "professional"
+            },
+            {
+              "fact": "consulting_client_concentration",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        "explanation_ar": "المادة (4) بند 1: لا يسري القانون على أنشطة الاستشارات المهنية التي يتحقق 90% على الأقل من حجم أعمالها السنوي من تقديم استشارات لشخص أو شخصين، ويجوز لوزير المالية استثناء بعض الأنشطة. كما لا يسري على من يدخل النظام بغير وجه حق، مثل تجزئة النشاط دون مبرر اقتصادي، ويقع عبء الإثبات على المصلحة.",
+        "explanation_en": "Article 4(1): the law does not apply to professional consultancy earning at least 90% of annual turnover from one or two persons; the Minister may except some activities. It also does not apply to projects entering the regime improperly, e.g. by splitting an activity without economic reason (burden of proof on ETA)."
+      }
+    ],
+    "documents_ar": [
+      "طلب رد الرصيد الدائن",
+      "إقرارات القيمة المضافة التي يظهر بها الرصيد"
+    ],
+    "documents_en": [
+      "Credit-balance refund request",
+      "VAT returns showing the balance"
+    ],
+    "steps_ar": [
+      "تأكد من انضمامك للنظام المبسط.",
+      "قدم طلب الرد بعد مضي أكثر من ثلاثة أشهر على الرصيد الدائن."
+    ],
+    "steps_en": [
+      "Make sure you are in the simplified regime.",
+      "Request the refund after the credit balance is more than three months old."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-149-2026",
+        "article": "مادة 30/1/3",
+        "quote_ar": "عدا الرصيد الدائن للمكلفين من المشروعات الخاضعة لأحكام القانون رقم 6 لسنة"
+      },
+      {
+        "source_id": "LAW-149-2026",
+        "article": "مادة 30/1/3",
+        "quote_ar": "فيكتفى بمضى أكثر من ثلاثة أشهر"
+      }
+    ]
+  }
+]

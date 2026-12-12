@@ -47,7 +47,7 @@ from app.llm.base import LLMProvider
 from app.llm.usage import collect_usage, current_usage, summarize_usage
 from app.rules.brackets import BracketTable, select_table
 from app.shield.normalize import to_ascii_digits
-from app.rules.evaluator import OverallStatus, RuleEvaluation, evaluate, select_versions
+from app.rules.evaluator import ConditionResult, OverallStatus, RuleEvaluation, evaluate, select_versions
 from app.rules.facts import FactVocabulary
 from app.rules.loader import RuleRegistry
 from app.rules.schema import Rule
@@ -297,8 +297,10 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
     rule_ids = [r.id for t in picked for r in by_topic.get(t, [])]
     result = evaluate(deps.registry.rules, facts, as_of, rule_ids=rule_ids)
     order = {rid: i for i, rid in enumerate(rule_ids)}
-    # A rule the user's own facts rule out goes after the ones that may still apply (deterministic, stable).
+    # A rule the user's own facts rule out goes after the ones that may still apply; among the rest, a rule
+    # whose conditions the user's facts already meet goes first (deterministic, stable).
     evals = sorted(result.results, key=lambda e: (e.status is OverallStatus.not_supported and not e.expired,
+                                                  not any(c.result is ConditionResult.met for c in e.conditions),
                                                   order.get(e.rule_id, 999)))
     primary, others = evals[0], evals[1:]
 

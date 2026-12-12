@@ -1,0 +1,95 @@
+[
+  {
+    "id": "LAW151-2026-IPO-INCENTIVE",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "حافز 15% من ضريبة الدخل لمدة ثلاث سنوات للشركات التي تطرح أسهمها في البورصة المصرية",
+    "title_en": "15% income-tax incentive for three years for companies listing on the EGX",
+    "summary_ar": "المادة الثالثة من القانون 151 لسنة 2026: تُمنح الشركات التي تطرح أسهمها بالبورصة المصرية بنشرة معتمدة من الهيئة العامة للرقابة المالية حافزًا 15% خصمًا من الضريبة المستحقة بإقرار الدخل لمدة ثلاث سنوات من تاريخ الطرح، بشرطين: ألا تقل القيمة السوقية عند الطرح عن 50 مليار جنيه، وألا تقل الأسهم المطروحة عن 20% أو عن 10 مليارات جنيه. يُمنح مرة واحدة طول عمر الشركة، ولا يُجمع مع حوافز أخرى، ويجوز مده مدة مماثلة بقرار من وزير المالية.",
+    "summary_en": "Article 3 of Law 151 of 2026: companies listing on the EGX with an FRA-approved prospectus get a 15% deduction from the income tax due for three years from the offering, if the market value at offering is at least EGP 50 billion and the offered shares are at least 20% or EGP 10 billion. Once per company lifetime, not combinable with other incentives, extendable once by Minister of Finance decree.",
+    "topic": "ipo_incentive",
+    "keywords": [
+      "طرح في البورصة",
+      "طرح أسهم",
+      "قيد في البورصة",
+      "حافز الطرح",
+      "نطرح",
+      "هنطرح",
+      "طرح الشركة",
+      "ipo",
+      "listing incentive"
+    ],
+    "source": {
+      "title": "قانون رقم 151 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على الدخل الصادر بالقانون رقم 91 لسنة 2005",
+      "article": "المادة الثالثة",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "planning_ipo"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "طرح أسهم الشركة بالبورصة بنشرة معتمدة",
+        "label_en": "Listing with an approved prospectus",
+        "logic": {
+          "fact": "planning_ipo",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة الثالثة: الحافز للشركات التي تطرح أسهمها بنشرة معتمدة، ويتطلب شرطي القيمة السوقية ونسبة الطرح.",
+        "explanation_en": "Article 3: the incentive is for companies listing with an approved prospectus and meeting the value and float conditions."
+      },
+      {
+        "id": "C2",
+        "label_ar": "القيمة السوقية 50 مليار جنيه على الأقل ونسبة طرح 20% أو 10 مليارات",
+        "label_en": "Market value of at least EGP 50 billion and a float of 20% or EGP 10 billion",
+        "logic": {
+          "fact": "planning_ipo",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "شرطا القيمة السوقية ونسبة الطرح لا يجمعهما المساعد؛ يُراجعان مع الرقابة المالية والمصلحة.",
+        "explanation_en": "The assistant does not collect the value and float figures; they are checked with the FRA and the ETA.",
+        "needs_review": true
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "نشرة الطرح المعتمدة من الهيئة العامة للرقابة المالية"
+    ],
+    "documents_en": [
+      "FRA-approved prospectus"
+    ],
+    "steps_ar": [
+      "تابع اللائحة التنفيذية لإجراءات منح الحافز والتحقق من الشروط."
+    ],
+    "steps_en": [
+      "Follow the executive regulations for granting the incentive and verifying the conditions."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-151-2026",
+        "article": "المادة الثالثة",
+        "quote_ar": "المستحقة بالإقرار الضريبى على الدخل لمدة ثلاث سنوات من تاريخ الطرح"
+      },
+      {
+        "source_id": "LAW-151-2026",
+        "article": "المادة الثالثة",
+        "quote_ar": "ويقتصر منح الحافز المنصوص عليه"
+      }
+    ]
+  }
+]

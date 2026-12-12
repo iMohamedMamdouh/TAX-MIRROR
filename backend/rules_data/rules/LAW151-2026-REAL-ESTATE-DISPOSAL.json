@@ -1,0 +1,94 @@
+[
+  {
+    "id": "LAW151-2026-REAL-ESTATE-DISPOSAL",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "ضريبة التصرفات العقارية 2.5% على إجمالي قيمة التصرف (المادة 42 من قانون الضريبة على الدخل)",
+    "title_en": "Real-estate disposal tax of 2.5% of the total disposal value (Income Tax Law Article 42)",
+    "summary_ar": "استبدل القانون 151 لسنة 2026 نص المادة 42 من قانون الضريبة على الدخل: تُفرض ضريبة 2.5% بغير أي تخفيض على إجمالي قيمة التصرف في العقارات المبنية أو الأراضي للبناء عليها عدا القرى، مهما تعددت التصرفات، وتُحدد القيمة بما في عقد التصرف. يلتزم المتصرف بالسداد خلال ستين يومًا من تاريخ التصرف، وبعدها يسري مقابل التأخير. يُعد تصرفًا خاضعًا البيع أو الوصية أو التبرع أو الهبة لغير الأصول والأزواج والفروع، وتقرير حق انتفاع، والتأجير لأكثر من خمسين عامًا. لا تخضع البيوع الجبرية ونزع الملكية للمنفعة العامة، ولا تقديم العقار حصة عينية في شركة مساهمة بشرط عدم التصرف في أسهمها خمس سنوات. المساعد يعرض النص ولا يحسب المبلغ لحالتك. صُحح هذا النص بالاستدراك المنشور في الجريدة الرسمية العدد 32 مكرر في 8 أغسطس 2026، والقاعدة مكتوبة على النص المصحح.",
+    "summary_en": "Law 151 of 2026 replaced Income Tax Law Article 42: a 2.5% tax, without any reduction, applies to the total value of disposing of built property or building land (villages excepted), however many disposals, at the value in the contract. The seller pays within 60 days of the disposal; late charges apply after that. Taxable disposals include sale, bequest, donation or gift to anyone other than parents, spouses and children, granting usufruct, and leases over 50 years. Forced sales, expropriation, and contributing property in kind to a joint-stock company (shares kept 5 years) are not taxed. The assistant shows the text and does not compute your amount. This text was corrected by the erratum in Official Gazette No. 32 bis of 8 Aug 2026; the rule follows the corrected text.",
+    "topic": "real_estate_disposal_tax",
+    "keywords": [
+      "التصرفات العقارية",
+      "ضريبة التصرفات العقارية",
+      "ضريبة بيع شقة",
+      "ضريبة بيع العقار",
+      "2.5%",
+      "2.5 في المية",
+      "بيع شقة",
+      "بيع أرض",
+      "بيع عقار",
+      "أبيع شقة",
+      "هبيع شقة",
+      "هبة عقار",
+      "real estate tax",
+      "property sale tax",
+      "dareebet el 3a2ar"
+    ],
+    "source": {
+      "title": "قانون رقم 151 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على الدخل الصادر بالقانون رقم 91 لسنة 2005",
+      "article": "المادة الأولى (المادة 42 من قانون الضريبة على الدخل)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "real_estate_sale"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "تصرف في عقار مبني أو أرض للبناء",
+        "label_en": "Disposal of built property or building land",
+        "logic": {
+          "fact": "real_estate_sale",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة 42: الضريبة على إجمالي قيمة التصرف في العقارات المبنية أو الأراضي للبناء عليها عدا القرى.",
+        "explanation_en": "Article 42: the tax is on the total disposal value of built property or building land, villages excepted."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "عقد التصرف (البيع أو الهبة)",
+      "نموذج إقرار التصرف العقاري المعد لذلك"
+    ],
+    "documents_en": [
+      "The disposal contract (sale or gift)",
+      "The real-estate disposal return form"
+    ],
+    "steps_ar": [
+      "سدد الضريبة خلال ستين يومًا من تاريخ التصرف لتجنب مقابل التأخير.",
+      "تُحسب على القيمة المدونة في العقد؛ المصلحة تتحمل عبء إثبات خلافها."
+    ],
+    "steps_en": [
+      "Pay within 60 days of the disposal to avoid late charges.",
+      "It is computed on the contract value; the ETA bears the burden of proving otherwise."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [
+      "CORR-149-150-151-2026"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-151-2026",
+        "article": "مادة 42",
+        "quote_ar": "ويلتزم المتصرف بسداد الضريبة خلال ستين يوما من تاريخ التصرف"
+      },
+      {
+        "source_id": "LAW-151-2026",
+        "article": "مادة 42",
+        "quote_ar": "ويستثنى من التصرفات الخاضعة لهذه الضريبة تقديم العقار كحصة عينية"
+      }
+    ]
+  }
+]

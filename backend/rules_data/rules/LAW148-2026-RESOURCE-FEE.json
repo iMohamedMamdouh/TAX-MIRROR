@@ -1,0 +1,84 @@
+[
+  {
+    "id": "LAW148-2026-RESOURCE-FEE",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "رسم تنمية الموارد المالية للدولة: رسم مغادرة البلاد ورسم إنتاج الأسمنت",
+    "title_en": "State resource development fee: departure fee and cement production fee",
+    "summary_ar": "استبدل القانون 148 لسنة 2026 البندين 5 و19 من المادة الأولى من القانون 147 لسنة 1984: رسم 100 جنيه عند مغادرة أراضي الجمهورية، ويُستثنى سائقو سيارات نقل الركاب والبضائع العمومية والعاملون على خطوط أو شاحنات تعتاد عبور الحدود؛ ورسم 35 جنيهًا عن كل طن أسمنت يُنتج، تلتزم المصانع بتوريده إلى مصلحة الضرائب. (مشروعات النظام المبسط معفاة من رسم تنمية الموارد وفق المادة 7 من القانون 6 لسنة 2025.)",
+    "summary_en": "Law 148 of 2026 replaced items 5 and 19 of Article 1 of Law 147 of 1984: EGP 100 on leaving Egypt, except drivers of public passenger and goods vehicles and crews of lines or trucks that regularly cross the border; and EGP 35 per tonne of cement produced, remitted by factories to the ETA. (Simplified-regime projects are exempt from this fee under Article 7 of Law 6 of 2025.)",
+    "topic": "resource_development_fee",
+    "keywords": [
+      "رسم تنمية الموارد",
+      "رسم التنمية",
+      "رسم المغادرة",
+      "رسم السفر",
+      "مغادرة البلاد",
+      "رسم الأسمنت",
+      "طن أسمنت",
+      "departure fee",
+      "cement fee",
+      "development fee"
+    ],
+    "source": {
+      "title": "قانون رقم 148 لسنة 2026 بتعديل بعض أحكام القانون رقم 147 لسنة 1984 بفرض رسم تنمية الموارد المالية للدولة",
+      "article": "المادة الأولى (البندان 5 و19)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.148.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "resource_fee_case"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "مغادرة البلاد أو إنتاج الأسمنت",
+        "label_en": "Leaving Egypt or producing cement",
+        "logic": {
+          "fact": "resource_fee_case",
+          "op": "in",
+          "value": [
+            "departure",
+            "cement_production"
+          ]
+        },
+        "explanation_ar": "البند 5: رسم المغادرة؛ البند 19: رسم إنتاج الأسمنت.",
+        "explanation_en": "Item 5: departure fee; item 19: cement production fee."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [],
+    "documents_en": [],
+    "steps_ar": [
+      "رسم المغادرة يُحصّل عند السفر.",
+      "مصانع الأسمنت توّرد الرسم للمصلحة عما تنتجه."
+    ],
+    "steps_en": [
+      "The departure fee is collected when travelling.",
+      "Cement factories remit the fee to the ETA on what they produce."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [],
+    "source_spans": [
+      {
+        "source_id": "LAW-148-2026",
+        "article": "بند 19",
+        "quote_ar": "جنيها عن كل طن أسمنت يتم إنتاجه"
+      },
+      {
+        "source_id": "LAW-148-2026",
+        "article": "بند 5",
+        "quote_ar": "جنيه عند مغادرة أراضى الجمهورية"
+      }
+    ]
+  }
+]

@@ -624,6 +624,444 @@
           "معنديش مخالفة"
         ]
       }
+    },
+    {
+      "id": "turnover_2023_2025_range",
+      "type": "enum",
+      "values": [
+        "up_to_10m",
+        "above_10m",
+        "unknown"
+      ],
+      "label_ar": "حجم الأعمال السنوي في الفترات من 2023 حتى ما قبل مارس 2025",
+      "label_en": "Annual turnover in the periods from 2023 to before March 2025",
+      "question_ar": "هل كان رقم أعمالك السنوي في الفترات من يناير 2023 حتى ما قبل مارس 2025 لا يتجاوز عشرة ملايين جنيه؟",
+      "question_en": "Was your annual turnover in the periods from January 2023 to before March 2025 at most EGP 10 million?",
+      "colloquial_examples": [
+        "مبيعاتي في 2023 و2024 كانت أقل من 10 مليون"
+      ],
+      "franco_examples": [
+        "mabe3aty a2al men 10 million"
+      ],
+      "note": "Law 151 of 2026, Article 4 (periods start 1 Jan 2023 per the official correction of 8 Aug 2026).",
+      "value_labels_ar": {
+        "up_to_10m": "لا يتجاوز 10 ملايين جنيه",
+        "above_10m": "أكثر من 10 ملايين جنيه",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "up_to_10m": "At most EGP 10 million",
+        "above_10m": "Above EGP 10 million",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "up_to_10m": [
+          "أقل من 10 مليون",
+          "اقل من 10 مليون",
+          "تحت 10 مليون",
+          "أقل من عشرة ملايين"
+        ],
+        "above_10m": [
+          "أكثر من 10 مليون",
+          "اكتر من 10 مليون",
+          "فوق 10 مليون"
+        ]
+      }
+    },
+    {
+      "id": "has_nonfinal_tax_2023_2025",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "ضرائب غير نهائية (لم تُربط نهائيًا) عن 2023 حتى ما قبل مارس 2025",
+      "label_en": "Non-final taxes for 2023 to before March 2025",
+      "question_ar": "هل عليك ضرائب لم تصبح نهائية بعد (لم تُفحص أو لم تُربط) عن الفترات من 2023 حتى ما قبل مارس 2025؟",
+      "question_en": "Do you have taxes not yet final (not examined or assessed) for the periods from 2023 to before March 2025?",
+      "colloquial_examples": [
+        "سنين 2023 و2024 لسه متفحصتش",
+        "الفحص لسه مخلصش عن 2024"
+      ],
+      "franco_examples": [
+        "lessa mat-fa7as-tesh"
+      ],
+      "note": "Law 151 of 2026, Article 4.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "لسه متفحصتش",
+          "لسه ماتفحصتش",
+          "متفحصتش",
+          "لم تفحص",
+          "لم يتم الفحص",
+          "لسه متربطتش",
+          "ربط غير نهائي",
+          "غير نهائية"
+        ],
+        "false": [
+          "اتفحصت",
+          "خلصت الفحص"
+        ]
+      }
+    },
+    {
+      "id": "real_estate_sale",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "تصرف في عقار مبني أو أرض للبناء",
+      "label_en": "Disposal of a built property or building land",
+      "question_ar": "هل تتصرف (بيع أو هبة أو غيرها) في عقار مبني أو أرض للبناء؟",
+      "question_en": "Are you disposing of (selling, gifting, etc.) a built property or building land?",
+      "colloquial_examples": [
+        "هبيع شقة",
+        "بعت أرض",
+        "عايز أبيع العمارة"
+      ],
+      "franco_examples": [
+        "hbe3 sha2a"
+      ],
+      "note": "Law 151 of 2026 (Income Tax Law Article 42 as corrected).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "أبيع شقة",
+          "ابيع شقة",
+          "هبيع شقة",
+          "ببيع شقة",
+          "أبيع أرض",
+          "ابيع أرض",
+          "هبيع أرض",
+          "أبيع عقار",
+          "هبيع عقار",
+          "ابيع عقار",
+          "عايز أبيع",
+          "أبيع بيت",
+          "هبيع بيت"
+        ],
+        "false": [
+          "مش هبيع"
+        ]
+      }
+    },
+    {
+      "id": "has_bad_debts",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "ديون معدومة على العملاء",
+      "label_en": "Bad debts owed by customers",
+      "question_ar": "هل لديك ديون على عملاء لم تتمكن من تحصيلها؟",
+      "question_en": "Do you have customer debts you could not collect?",
+      "colloquial_examples": [
+        "عندي فلوس عند عملاء مش راضيين يدفعوا",
+        "ديون معدومة"
+      ],
+      "franco_examples": [
+        "deyoun ma3doma"
+      ],
+      "note": "Law 151 of 2026 (Income Tax Law Article 28/4).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "ديون معدومة",
+          "دين معدوم",
+          "مش راضيين يدفعوا",
+          "مش عارف أحصل",
+          "فلوس عند العملاء"
+        ]
+      }
+    },
+    {
+      "id": "listed_shares_capgains_unpaid",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "ضريبة أرباح رأسمالية غير مسددة على أسهم مقيدة (16 يونيو 2023 – 28 يوليو 2026)",
+      "label_en": "Unpaid capital-gains tax on listed shares (16 Jun 2023 – 28 Jul 2026)",
+      "question_ar": "هل عليك ضريبة أرباح رأسمالية لم تسدد عن بيع أسهم مقيدة في البورصة المصرية بين 16 يونيو 2023 وبدء العمل بالقانون 151 لسنة 2026؟",
+      "question_en": "Do you have unpaid capital-gains tax on selling EGX-listed shares between 16 Jun 2023 and the start of Law 151 of 2026?",
+      "colloquial_examples": [
+        "مدفعتش ضريبة الأرباح الرأسمالية على البورصة"
+      ],
+      "franco_examples": [
+        "madafa3tesh dareebet el borsa"
+      ],
+      "note": "Law 151 of 2026, Article 5.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "مدفعتش ضريبة الأرباح الرأسمالية",
+          "ضريبة الأرباح الرأسمالية على البورصة",
+          "ضريبة البورصة متسددتش"
+        ]
+      }
+    },
+    {
+      "id": "planning_ipo",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "طرح أسهم الشركة في البورصة المصرية",
+      "label_en": "Listing the company's shares on the EGX",
+      "question_ar": "هل تطرح شركتك أسهمها في البورصة المصرية بنشرة معتمدة من الرقابة المالية؟",
+      "question_en": "Is your company offering its shares on the EGX with an FRA-approved prospectus?",
+      "colloquial_examples": [
+        "هنطرح الشركة في البورصة"
+      ],
+      "franco_examples": [
+        "hant-ra7 fel borsa"
+      ],
+      "note": "Law 151 of 2026, Article 3.",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "نطرح في البورصة",
+          "طرح في البورصة",
+          "طرح أسهم",
+          "قيد الشركة في البورصة",
+          "ipo",
+          "هنطرح",
+          "نطرح الشركة",
+          "طرح الشركة"
+        ]
+      }
+    },
+    {
+      "id": "buying_production_machinery",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "شراء أو استيراد آلات ومعدات للإنتاج",
+      "label_en": "Buying or importing production machinery",
+      "question_ar": "هل تشتري أو تستورد آلات أو معدات أو أجهزة طبية لاستخدامها في الإنتاج أو تأدية خدمة؟",
+      "question_en": "Are you buying or importing machines, equipment or medical devices used in production or in providing a service?",
+      "colloquial_examples": [
+        "هستورد ماكينة للمصنع",
+        "هشتري معدات جديدة"
+      ],
+      "franco_examples": [
+        "hastawred makana"
+      ],
+      "note": "Law 149 of 2026 (VAT Law Articles 3 and 28 bis as corrected).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "أستورد ماكينة",
+          "استورد ماكينة",
+          "هستورد ماكينة",
+          "ماكينات للمصنع",
+          "شراء ماكينة",
+          "أشتري ماكينة",
+          "هشتري ماكينة",
+          "معدات إنتاج",
+          "خط إنتاج",
+          "آلات ومعدات",
+          "production machinery"
+        ]
+      }
+    },
+    {
+      "id": "has_vat_credit_balance",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "رصيد دائن في ضريبة القيمة المضافة",
+      "label_en": "VAT credit balance",
+      "question_ar": "هل لديك رصيد دائن في ضريبة القيمة المضافة (ضريبة مدفوعة على المشتريات أكبر من ضريبة المبيعات)؟",
+      "question_en": "Do you have a VAT credit balance (input VAT above output VAT)?",
+      "colloquial_examples": [
+        "عندي رصيد دائن في القيمة المضافة",
+        "عايز أسترد القيمة المضافة"
+      ],
+      "franco_examples": [
+        "raseed da2en"
+      ],
+      "note": "Law 149 of 2026 (VAT Law Article 30/1/3).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "رصيد دائن",
+          "استرداد القيمة المضافة",
+          "أسترد القيمة المضافة",
+          "استرد القيمة المضافة",
+          "رد الضريبة"
+        ]
+      }
+    },
+    {
+      "id": "trades_listed_securities",
+      "type": "boolean",
+      "values": [
+        true,
+        false,
+        "unknown"
+      ],
+      "label_ar": "بيع أو شراء أوراق مالية مقيدة في البورصة المصرية",
+      "label_en": "Trading EGX-listed securities",
+      "question_ar": "هل تبيع أو تشتري أوراقًا مالية مقيدة في البورصة المصرية؟",
+      "question_en": "Do you buy or sell securities listed on the EGX?",
+      "colloquial_examples": [
+        "بتاجر في البورصة",
+        "بشتري أسهم"
+      ],
+      "franco_examples": [
+        "bat-agar fel borsa"
+      ],
+      "note": "Law 153 of 2026 (Stamp Tax Law Article 83 bis).",
+      "value_labels_ar": {
+        "true": "نعم",
+        "false": "لا",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "true": "Yes",
+        "false": "No",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "true": [
+          "بتاجر في البورصة",
+          "بشتغل في البورصة",
+          "أسهم في البورصة",
+          "بيع أسهم",
+          "شراء أسهم",
+          "بشتري أسهم",
+          "ببيع أسهم"
+        ]
+      }
+    },
+    {
+      "id": "resource_fee_case",
+      "type": "enum",
+      "values": [
+        "departure",
+        "cement_production",
+        "none",
+        "unknown"
+      ],
+      "label_ar": "حالة رسم تنمية الموارد المالية للدولة",
+      "label_en": "State resource development fee case",
+      "question_ar": "هل سؤالك عن رسم مغادرة البلاد أم عن رسم إنتاج الأسمنت؟",
+      "question_en": "Is your question about the departure fee or the cement production fee?",
+      "colloquial_examples": [
+        "رسم السفر كام",
+        "مصنع أسمنت"
+      ],
+      "franco_examples": [
+        "rasm el safar"
+      ],
+      "note": "Law 148 of 2026 (Law 147 of 1984, Article 1 items 5 and 19).",
+      "value_labels_ar": {
+        "departure": "مغادرة أراضي الجمهورية",
+        "cement_production": "إنتاج الأسمنت",
+        "none": "لا ينطبق",
+        "unknown": "لا أعرف"
+      },
+      "value_labels_en": {
+        "departure": "Leaving Egypt",
+        "cement_production": "Cement production",
+        "none": "Not applicable",
+        "unknown": "I don't know"
+      },
+      "value_keywords": {
+        "departure": [
+          "رسم المغادرة",
+          "رسم السفر",
+          "مغادرة البلاد",
+          "مغادرة أراضي الجمهورية",
+          "رسم مغادرة"
+        ],
+        "cement_production": [
+          "أسمنت",
+          "اسمنت",
+          "مصنع أسمنت",
+          "cement"
+        ]
+      }
     }
   ]
 }

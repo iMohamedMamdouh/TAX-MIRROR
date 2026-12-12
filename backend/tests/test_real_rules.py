@@ -31,7 +31,10 @@ REAL_IDS = {"LAW6-2025-SIMPLIFIED", "LAW5-2025-REGISTRATION", "LAW5-2025-RETURNS
             "LAW152-2026-DISPUTE-END", "LAW150-2026-TEMP-CARD",
             "LAW5-2025-PROPERTY-SECURITIES", "LAW6-2025-FEES-STAMP-EXEMPTION", "LAW6-2025-CAPGAINS-DIVIDENDS",
             "LAW6-2025-NO-WITHHOLDING", "LAW6-2025-RETURNS-EXAM", "LAW6-2025-SIMPLIFIED-BOOKS",
-            "LAW7-2025-LATE-CHARGE-CAP", "LAW7-2025-RECONCILIATION", "LAW7-2025-WITHHOLDING-RECONCILIATION"}
+            "LAW7-2025-LATE-CHARGE-CAP", "LAW7-2025-RECONCILIATION", "LAW7-2025-WITHHOLDING-RECONCILIATION",
+            "LAW151-2026-PAST-PERIODS-SME", "LAW151-2026-REAL-ESTATE-DISPOSAL", "LAW151-2026-BAD-DEBTS",
+            "LAW151-2026-LISTED-CAPGAINS-WAIVER", "LAW151-2026-IPO-INCENTIVE", "LAW149-2026-MACHINERY-VAT",
+            "LAW149-2026-VAT-REFUND-SIMPLIFIED", "LAW153-2026-LISTED-SECURITIES-STAMP", "LAW148-2026-RESOURCE-FEE"}
 LAW6_BENEFITS = ["LAW6-2025-FEES-STAMP-EXEMPTION", "LAW6-2025-CAPGAINS-DIVIDENDS", "LAW6-2025-NO-WITHHOLDING",
                  "LAW6-2025-RETURNS-EXAM", "LAW6-2025-SIMPLIFIED-BOOKS"]
 
@@ -123,6 +126,53 @@ def test_law7_late_charge_cap_and_settlements(rules):
     assert one(rules, "LAW7-2025-WITHHOLDING-RECONCILIATION", wh).status is OverallStatus.likely_applies
     assert one(rules, "LAW7-2025-RECONCILIATION", wh).status is OverallStatus.not_supported
     assert evaluate(rules, wh, date(2025, 2, 12), rule_ids=["LAW7-2025-RECONCILIATION"]).results == []
+
+
+def test_law151_past_periods_for_small_businesses(rules):
+    rid = "LAW151-2026-PAST-PERIODS-SME"
+    small = {"turnover_2023_2025_range": "up_to_10m", "has_nonfinal_tax_2023_2025": True}
+    res = one(rules, rid, small)
+    assert res.status is OverallStatus.likely_applies and res.citation.effective_date == date(2026, 7, 29)
+    assert one(rules, rid, {**small, "turnover_2023_2025_range": "above_10m"}).status is OverallStatus.not_supported
+    assert one(rules, rid, {"turnover_2023_2025_range": "up_to_10m"}).status is OverallStatus.needs_info
+    # Not in force before the day after publication (28 July 2026).
+    assert evaluate(rules, small, date(2026, 7, 28), rule_ids=[rid]).results == []
+
+
+def test_corrected_texts_follow_the_official_erratum(rules):
+    by_id = {r.id: r for r in rules}
+    # The erratum of 8 Aug 2026 moved the start of the periods to 2023 and renumbered the real-estate article to 42.
+    assert "2023" in by_id["LAW151-2026-PAST-PERIODS-SME"].summary_ar
+    assert "2022" not in by_id["LAW151-2026-PAST-PERIODS-SME"].summary_ar
+    assert "42" in by_id["LAW151-2026-REAL-ESTATE-DISPOSAL"].source.article
+    for rid in ("LAW151-2026-PAST-PERIODS-SME", "LAW151-2026-REAL-ESTATE-DISPOSAL", "LAW149-2026-MACHINERY-VAT"):
+        assert "CORR-149-150-151-2026" in by_id[rid].amended_by
+
+
+def test_vat_refund_follows_law6_eligibility(rules):
+    rid = "LAW149-2026-VAT-REFUND-SIMPLIFIED"
+    ok = {"annual_revenue_range": "below_simplified_ceiling", "activity_type": "manufacturing", "has_vat_credit_balance": True}
+    assert one(rules, rid, ok).status is OverallStatus.likely_applies
+    assert one(rules, rid, {**ok, "annual_revenue_range": "above_simplified_ceiling"}).status is OverallStatus.not_supported
+
+
+@pytest.mark.parametrize("rule_id,facts", [
+    ("LAW151-2026-REAL-ESTATE-DISPOSAL", {"real_estate_sale": True}),
+    ("LAW151-2026-BAD-DEBTS", {"has_bad_debts": True}),
+    ("LAW151-2026-LISTED-CAPGAINS-WAIVER", {"listed_shares_capgains_unpaid": True}),
+    ("LAW149-2026-MACHINERY-VAT", {"buying_production_machinery": True}),
+    ("LAW153-2026-LISTED-SECURITIES-STAMP", {"trades_listed_securities": True}),
+    ("LAW148-2026-RESOURCE-FEE", {"resource_fee_case": "cement_production"}),
+])
+def test_2026_package_rules(rules, rule_id, facts):
+    assert one(rules, rule_id, facts).status is OverallStatus.likely_applies
+    negative = {k: (False if v is True else "none") for k, v in facts.items()}
+    assert one(rules, rule_id, negative).status is OverallStatus.not_supported
+
+
+def test_ipo_incentive_thresholds_need_review(rules):
+    # The value and float thresholds are not collected as facts: they stay with a reviewer.
+    assert one(rules, "LAW151-2026-IPO-INCENTIVE", {"planning_ipo": True}).status is OverallStatus.needs_review
 
 
 def test_dispute_termination_until_end_of_2026(rules):

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "LAW149-2026-MACHINERY-VAT",
+    "version": 1,
+    "status": "published",
+    "regime": "general",
+    "title_ar": "ضريبة القيمة المضافة 5% على الآلات والمعدات، وتعليق أدائها للمصانع لمدة سنة",
+    "title_en": "5% VAT on machinery and equipment, and suspension of VAT for factories for one year",
+    "summary_ar": "استبدل القانون 149 لسنة 2026 نصوصًا في قانون الضريبة على القيمة المضافة: سعر الضريبة على الآلات والمعدات والأجهزة الطبية المستخدمة في إنتاج سلعة أو تأدية خدمة 5% عدا الأتوبيسات وسيارات الركوب (المادة 3). ويُعلق أداء الضريبة على الآلات والمعدات والأجهزة الطبية الواردة من الخارج أو المشتراة محليًا للمصانع والوحدات الإنتاجية لاستخدامها في الإنتاج الصناعي لمدة سنة من الإفراج أو الشراء، ويجوز مدها لأسباب مبررة بما لا يجاوز ثلاث سنوات؛ فإن ثبت استخدامها في الإنتاج الصناعي أُعفيت، ويُحظر التصرف فيها لغير غرضها خمس سنوات قبل إخطار المصلحة وسداد الضريبة. وإن انقضت المدة دون استخدامها استحقت الضريبة والضريبة الإضافية (المادة 28 مكررًا). صُحح هذا النص بالاستدراك المنشور في الجريدة الرسمية العدد 32 مكرر في 8 أغسطس 2026، والقاعدة مكتوبة على النص المصحح.",
+    "summary_en": "Law 149 of 2026 amended the VAT Law: machinery, equipment and medical devices used to produce goods or provide services are taxed at 5%, except buses and passenger cars (Article 3). VAT on such items imported or bought locally by factories and production units for industrial production is suspended for one year from release or purchase, extendable for justified reasons up to three years in total; if used in industrial production they are exempt, and may not be disposed of for other purposes for five years without notifying the ETA and paying the tax. If the period ends without such use, the tax and additional tax become due (Article 28 bis). This text was corrected by the erratum in Official Gazette No. 32 bis of 8 Aug 2026; the rule follows the corrected text.",
+    "topic": "machinery_vat",
+    "keywords": [
+      "ماكينة",
+      "ماكينات",
+      "آلات ومعدات",
+      "معدات إنتاج",
+      "خط إنتاج",
+      "استيراد ماكينة",
+      "قيمة مضافة على الماكينات",
+      "تعليق الضريبة",
+      "تعليق أداء الضريبة",
+      "5% قيمة مضافة",
+      "machinery vat",
+      "equipment vat",
+      "makana"
+    ],
+    "source": {
+      "title": "قانون رقم 149 لسنة 2026 بتعديل بعض أحكام قانون الضريبة على القيمة المضافة الصادر بالقانون رقم 67 لسنة 2016",
+      "article": "المادة الأولى (المادة 3/ فقرة أولى، والمادة 28 مكررًا)",
+      "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf",
+      "paragraph": "الجريدة الرسمية العدد 30 مكرر (أ) في 28 يوليو 2026؛ يعمل به من اليوم التالي لنشره",
+      "accessed_at": "2026-12-12"
+    },
+    "published_date": "2026-07-28",
+    "effective_from": "2026-07-29",
+    "effective_to": null,
+    "deadline": null,
+    "required_facts": [
+      "buying_production_machinery"
+    ],
+    "conditions": [
+      {
+        "id": "C1",
+        "label_ar": "شراء أو استيراد آلات أو معدات للإنتاج",
+        "label_en": "Buying or importing production machinery",
+        "logic": {
+          "fact": "buying_production_machinery",
+          "op": "eq",
+          "value": true
+        },
+        "explanation_ar": "المادة 3: سعر 5% للآلات والمعدات المستخدمة في الإنتاج؛ والمادة 28 مكررًا: تعليق الأداء للمصانع والوحدات الإنتاجية.",
+        "explanation_en": "Article 3: 5% on production machinery; Article 28 bis: suspension for factories and production units."
+      }
+    ],
+    "exclusions": [],
+    "documents_ar": [
+      "فاتورة الشراء أو المستندات الجمركية",
+      "ما يثبت أن النشاط إنتاج صناعي (سجل صناعي أو ترخيص)"
+    ],
+    "documents_en": [
+      "Purchase invoice or customs documents",
+      "Proof that the activity is industrial production (industrial register or licence)"
+    ],
+    "steps_ar": [
+      "اطلب تعليق أداء الضريبة عند الإفراج الجمركي أو الشراء.",
+      "استخدم الآلات في الإنتاج خلال المدة، ولا تتصرف فيها قبل إخطار المصلحة.",
+      "تحدد اللائحة التنفيذية القواعد والإجراءات."
+    ],
+    "steps_en": [
+      "Ask for the VAT suspension at customs release or purchase.",
+      "Use the machines in production within the period; do not dispose of them without notifying the ETA.",
+      "The executive regulations set the rules and procedures."
+    ],
+    "official_service_url": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "changelog": "Drafted from the official text on 2026-12-11 at the project owner's request; pending review by a tax specialist (reviewed_by is empty on purpose).",
+    "amended_by": [
+      "CORR-149-150-151-2026"
+    ],
+    "source_spans": [
+      {
+        "source_id": "LAW-149-2026",
+        "article": "مادة 3",
+        "quote_ar": "يكون سعر الضريبة على الآلات والمعدات والأجهزة الطبية المستخدمة في إنتاج سلعة"
+      },
+      {
+        "source_id": "LAW-149-2026",
+        "article": "مادة 28 مكررا",
+        "quote_ar": "وذلك لمدة سنة من تاريخ الإفراج عنها"
+      }
+    ]
+  }
+]
