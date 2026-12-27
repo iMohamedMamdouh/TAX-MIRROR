@@ -14,6 +14,7 @@ from app.answer.schema import Answer
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.knowledge.embeddings import get_embedder
+from app.knowledge.manifest import cached_sources
 from app.knowledge.search import get_index
 from app.llm.factory import build_llm
 from app.rules.service import get_brackets, get_facts, get_registry
@@ -37,7 +38,7 @@ def build_deps(db: Session) -> Deps:
     except Exception:  # noqa: BLE001 — retrieval is support; answering still works from the engine
         index = None
     return Deps(llm=get_llm(), embedder=embedder, index=index, registry=get_registry(), vocab=get_facts(), brackets=get_brackets(),
-                min_retrieval_score=s.retrieval_min_score, retrieval_k=s.retrieval_k)
+                min_retrieval_score=s.retrieval_min_score, retrieval_k=s.retrieval_k, sources=cached_sources(s.manifest_path))
 
 
 def today() -> date:

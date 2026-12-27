@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 
 from app.answer import templates as tpl
 from app.answer.compose import compose_validated
+from app.answer.laws import LawMatch, covered_laws, match_law, missing_text, overview
 from app.answer.letter import analyze_letter, explain_letter, related_line
 from app.answer.models import ChatSession, InsightEvent
 from app.answer.schema import (
@@ -41,6 +42,7 @@ from app.answer.schema import (
 from app.answer.session import load_session, merge_facts
 from app.handoff.service import CaseInput, create_case
 from app.knowledge.embeddings import Embedder
+from app.knowledge.manifest import SourceEntry
 from app.knowledge.search import KnowledgeIndex, SearchHit
 from app.insights.models import QuestionSample, mask_sample
 from app.llm.base import LLMProvider
@@ -53,7 +55,8 @@ from app.rules.loader import RuleRegistry
 from app.rules.schema import Rule
 from app.shield.normalize import detect_input_language
 from app.shield.redact import redact, redaction_notice
-from app.understanding.understand import TopicInfo, Understanding, understand
+from app.understanding.law_refs import find_law_refs
+from app.understanding.understand import TopicInfo, Understanding, heuristic_understand, understand
 
 
 class ClarifyAnswer(BaseModel):
@@ -82,6 +85,7 @@ class Deps:
     min_retrieval_score: float = 0.5
     retrieval_k: int = 4
     brackets: list[BracketTable] = field(default_factory=list)
+    sources: list[SourceEntry] = field(default_factory=list)  # official sources manifest (laws asked for by number)
 
 
 # ---------------------------------------------------------------- helpers
@@ -259,6 +263,34 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
         und.intent = "explain_letter"
         return _handle_letter(ctx, deps, clean, picked, topics, by_topic, as_of, lang, req.input_source)
 
+    # A law or decree named by number: resolve it exactly, before any similarity search can suggest another one.
+    law_rule_ids: set[str] | None = None
+    missing_note = ""
+    law_refs = find_law_refs(clean) if clean else []
+    if law_refs:
+        current = [r for rules in by_topic.values() for r in rules]
+        matches = [match_law(ref, deps.sources, current) for ref in law_refs]
+        known = [m for m in matches if m.found]
+        missing = [m.ref for m in matches if not m.found]
+        kw_intent, _, kw_topics = heuristic_understand(clean, deps.vocab, topics)
+        if missing:
+            if not known and not kw_topics:
+                # Only words of the question itself may route it; the model may not guess what a missing law says.
+                return _handle_missing_law(ctx, missing_text(missing, lang), current, by_topic, topics, as_of, lang)
+            missing_note = missing_text(missing, lang)
+        if known:
+            law_rules = list({r.id: r for m in known for r in (m.rules or m.related)}.values())
+            general = und.intent == "discover" or (und.intent == "out_of_scope" and kw_intent == "discover")
+            if (general and not und.facts) or (not law_rules and und.intent != "out_of_scope" and not kw_topics):
+                return _handle_law_overview(ctx, known, missing_note, topics, by_topic, as_of, lang)
+            if law_rules and und.intent != "out_of_scope":
+                # The question's own words may narrow a law to one of its topics ("المنازعات في قانون 5").
+                law_rules = [r for r in law_rules if (r.topic or r.id) in und.topics] or law_rules
+                law_rule_ids = {r.id for r in law_rules}
+                picked = list(dict.fromkeys(r.topic or r.id for r in law_rules))
+        elif kw_topics and und.intent != "out_of_scope":
+            picked = kw_topics
+
     if und.intent == "greeting" and not picked:
         return ctx.finish(Answer(status="answered", language=lang, summary=tpl.tr(lang, "greeting"),
                                  suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of),
@@ -305,7 +337,7 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
                           hits=hits)
 
     # 4. rules engine (deterministic)
-    rule_ids = [r.id for t in picked for r in by_topic.get(t, [])]
+    rule_ids = [r.id for t in picked for r in by_topic.get(t, []) if law_rule_ids is None or r.id in law_rule_ids]
     result = evaluate(deps.registry.rules, facts, as_of, rule_ids=rule_ids)
     order = {rid: i for i, rid in enumerate(rule_ids)}
     # A rule the user's own facts rule out goes after the ones that may still apply; among the rest, a rule
@@ -331,7 +363,8 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
             if q is None:
                 continue
             ctx.asked.append(fid)
-            return ctx.finish(Answer(status="clarify", language=lang, summary=q.text, clarifying_question=q,
+            text = f"{missing_note} {q.text}" if missing_note else q.text
+            return ctx.finish(Answer(status="clarify", language=lang, summary=text, clarifying_question=q,
                                      suggested_questions=tpl.suggestions(primary, others, lang, und.intent),
                                      disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals]),
                               gate="clarify_fact", topics=picked, hits=hits, evals=evals)
@@ -354,6 +387,9 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
     if pending_update_rule_ids(db, [primary.rule_id]):
         summary = f"{summary} {tpl.tr(lang, 'pending_update')}"
 
+    if missing_note:
+        summary = f"{missing_note} {summary}"
+
     parts = _engine_parts(primary, lang, explanations)
     parts["citations"] += [c for c in _source_citations(strong_hits, deps.min_retrieval_score)
                            if c not in parts["citations"]]
@@ -363,6 +399,47 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
                     offer_estimator=estimator_ready)
     return ctx.finish(answer, gate="answered", topics=picked, hits=hits, validator_fallback=validator_fallback,
                       evals=evals)
+
+
+def _handle_missing_law(ctx: "_Ctx", text: str, rules: list[Rule], by_topic: dict[str, list[Rule]],
+                        topics: list[TopicInfo], as_of: date, lang: str) -> Answer:
+    """The law is not in our sources: say so and offer the ones we hold. Counted as an uncovered question (dashboard)."""
+    question = tpl.tr(lang, "law_pick_known")
+    options = covered_laws(rules, lang)[:9] + [tpl.tr(lang, "other_topic")]
+    return ctx.finish(Answer(status="clarify", language=lang, summary=f"{text} {question}",
+                             clarifying_question=ClarifyingQuestion(text=question, options=options, fact=None, values=[]),
+                             suggested_questions=tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of), lang,
+                                                                 "discover"),
+                             disclaimer=DISCLAIMER[lang]), gate="no_match", topics=[], keep_failures=True)
+
+
+def _handle_law_overview(ctx: "_Ctx", known: list[LawMatch], missing_note: str, topics: list[TopicInfo],
+                         by_topic: dict[str, list[Rule]], as_of: date, lang: str) -> Answer:
+    """"What is Law N?" → the text's title, what we cover of it, expiry warnings and citations. Template only."""
+    from app.updates.watch import pending_update_rule_ids
+
+    texts, citations, evals = [missing_note] if missing_note else [], [], []
+    for m in known:
+        ids = [r.id for r in (m.rules or m.related)]
+        found = evaluate(ctx.deps.registry.rules, ctx.facts, as_of, rule_ids=ids).results if ids else []
+        found = sorted(found, key=lambda e: (e.topic or e.rule_id) not in ctx.und.topics)  # named topics first, stable
+        text, cites = overview(m, found, lang)
+        texts.append(text)
+        citations += [c for c in cites if c not in citations]
+        evals += [e for e in found if e.rule_id not in {x.rule_id for x in evals}]
+    if evals and pending_update_rule_ids(ctx.db, [e.rule_id for e in evals]):
+        texts.append(tpl.tr(lang, "pending_update"))
+    en = lang == "en"
+    alternatives = {a.rule_id: AlternativeOut(rule_id=a.rule_id, title=a.title_en if en else a.title_ar,
+                                              why=(a.why_en if en else a.why_ar) or "")
+                    for e in evals for a in e.alternatives}
+    suggested = (tpl.suggestions(None, evals, lang, "discover") if len(evals) > 1 else
+                 tpl.suggestions(evals[0], [], lang, "discover") if evals else
+                 tpl.suggestions(None, ctx.evals_for(by_topic, topics, as_of), lang, "discover"))
+    return ctx.finish(Answer(status="answered", language=lang, summary="\n\n".join(texts), citations=citations,
+                             alternatives=list(alternatives.values()), suggested_questions=suggested,
+                             disclaimer=DISCLAIMER[lang], rule_ids=[e.rule_id for e in evals]),
+                      gate="answered", topics=list(dict.fromkeys(e.topic or e.rule_id for e in evals)), evals=evals)
 
 
 def _handle_letter(ctx: "_Ctx", deps: Deps, clean: str, picked: list[str], topics: list[TopicInfo],

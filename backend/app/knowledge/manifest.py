@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -75,6 +76,19 @@ def sha256_file(path: Path) -> str:
 
 def load_manifest(path: Path) -> Manifest:
     return Manifest.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+@lru_cache(maxsize=4)
+def _sources_at(path: Path, _mtime_ns: int) -> list[SourceEntry]:
+    return load_manifest(path).sources
+
+
+def cached_sources(path: Path) -> list[SourceEntry]:
+    """Manifest entries, re-read only when the file changes (uploads appear without a restart). [] if unreadable."""
+    try:
+        return _sources_at(path, path.stat().st_mtime_ns)
+    except (OSError, ValueError):
+        return []
 
 
 def save_manifest(manifest: Manifest, path: Path) -> None:

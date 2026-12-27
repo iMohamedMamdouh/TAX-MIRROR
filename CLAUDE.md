@@ -104,7 +104,8 @@ Two paths:
   `eval/compare_models.py` runs the same tests per model; model licenses in `LICENSES.md` · `knowledge/` manifest, extract
   (pdftotext → OCR fallback; verified transcripts win), chunk (by article), embeddings (bge-m3 | hashing),
   models, search (hybrid, in-memory index + pgvector storage), ingest (CLI), spans (source_spans checker) ·
-  `understanding/` understand (LLM extraction validated against facts.json + keyword heuristics fallback) ·
+  `understanding/` understand (LLM extraction validated against facts.json + keyword heuristics fallback), law_refs (laws named by
+  number, digits or spelled out; `answer/laws` resolves them against rules + manifest: overview, or "not held") ·
   `answer/` schema (Answer), session (2h TTL, categorical facts only), templates (deterministic text +
   3 suggestions), compose (main LLM explains only), validator (numbers/dates must come from engine or reliable
   chunks), orchestrator (`POST /api/ask` pipeline), estimate (`POST /api/estimate`: turnover in request memory

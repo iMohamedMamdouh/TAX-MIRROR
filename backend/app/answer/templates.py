@@ -31,6 +31,19 @@ T = {
                         "ومواعيدها، وتقديم تقدير استرشادي للنظام المبسط فقط. لتقديم الإقرارات أو السداد أو "
                         "الاستعلام عن ملفك يُرجى استخدام البوابة الإلكترونية لمصلحة الضرائب أو زيارة المأمورية المختصة.",
         "no_match": "عذرًا، لم أجد في المصادر الرسمية المتاحة لدي ما يجيب عن سؤالك بدقة. هل سؤالك عن أحد هذه الموضوعات؟",
+        "law_missing": "عذرًا، «{law}» غير موجود ضمن النصوص الرسمية المتاحة لدي، لذلك لا أستطيع شرحه ولا تأكيد مضمونه. "
+                       "راجع الرقم والسنة، وهل هو قانون ضريبي أم قرار من جهة أخرى.",
+        "law_pick_known": "هل تقصد أحد القوانين التي أستطيع شرحها؟",
+        "law_title": "{title}.",
+        "law_only_mentioned": "نص «{law}» نفسه غير متاح لدي، لكن توجد لدي نصوص رسمية مرتبطة به:",
+        "law_covers_one": "ما أستطيع شرحه منه: «{title}».",
+        "law_covers": "ما أستطيع شرحه منه:",
+        "law_related": "موضوعات مرتبطة به أستطيع شرحها:",
+        "law_related_one": "موضوع مرتبط به أستطيع شرحه: «{title}».",
+        "law_ask_more": "اسألني عن شروط أي موضوع منها أو مستنداته أو خطواته.",
+        "law_ask_one": "اسألني عن الشروط أو المستندات أو الخطوات.",
+        "law_no_rules": "النص الرسمي متاح في المصدر أدناه، لكن لا توجد لدي قاعدة منه أشرح بها الشروط أو أقيّم "
+                        "انطباقها عليك.",
         "pick_option": "لا أحتاج رقمًا دقيقًا هنا، ولا أحوّل الأرقام إلى شرائح بنفسي حتى لا أخطئ في حدود القانون. "
                        "اختر من فضلك الخيار الأقرب لحالتك، أو «لا أعرف»:",
         "handoff": "عذرًا، لم أتمكن من الإجابة بدقة. أرسلتُ ملخصًا لسؤالك إلى موظف مختص دون أي بيانات شخصية، "
@@ -86,6 +99,19 @@ T = {
                         "filing, payment or your own file, please use the Tax Authority's portal or your tax office.",
         "no_match": "Sorry, I could not find an answer in the official sources I have. Is your question about one "
                     "of these topics?",
+        "law_missing": "Sorry, “{law}” is not among the official texts I have, so I cannot explain it or confirm what it "
+                       "says. Please check the number and year, and whether it is a tax law or another body's decision.",
+        "law_pick_known": "Do you mean one of the laws I can explain?",
+        "law_title": "{title}.",
+        "law_only_mentioned": "I do not hold the text of “{law}” itself, but I have official texts related to it:",
+        "law_covers_one": "What I can explain from it: “{title}”.",
+        "law_covers": "What I can explain from it:",
+        "law_related": "Related topics I can explain:",
+        "law_related_one": "A related topic I can explain: “{title}”.",
+        "law_ask_more": "Ask me about the conditions, documents or steps of any of these.",
+        "law_ask_one": "Ask me about its conditions, documents or steps.",
+        "law_no_rules": "The official text is in the source below, but I have no rule from it to explain conditions "
+                        "or check whether it applies to you.",
         "pick_option": "I don't need an exact number here, and I don't convert numbers into ranges myself so I don't "
                        "get the legal limits wrong. Please choose the option closest to your case, or \"I don't know\":",
         "handoff": "Sorry, I could not answer this precisely. I sent a summary of your question, without any personal "
