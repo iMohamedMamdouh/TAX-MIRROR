@@ -431,6 +431,16 @@ def test_ask_estimate_intent_skips_range_question(db):
     assert not b.offer_estimator and b.status == "clarify"  # no table → normal flow asks the range
 
 
+def test_ask_tax_percentage_without_llm_or_topic_reaches_estimator(db):
+    # Confirmed voice transcript, LLM down: used to end in "no match" and then a handoff.
+    text = ("عاوز اعرف قانون الضرايب انا شركة منشأة ذات مسئولية محدودة في الفين خمسة وعشرين للتدريب وصناعة "
+            "الالكترونيات مخصصين اكتر في التدريب عايز اعرف عليا كم في المية عليها ضرايب")
+    a = handle_ask(db, AskIn(text=text, input_source="voice"), deps(None), as_of=AS_OF, now=NOW)
+    assert a.status == "answered" and a.degraded_mode and a.offer_estimator and a.citations
+    b = handle_ask(db, AskIn(text=text), deps(None, tables=[]), as_of=AS_OF, now=NOW)
+    assert b.status == "clarify" and not b.offer_estimator  # no table → nothing to route to
+
+
 def test_ask_estimate_for_other_regime_refused(db):
     llm = FakeLLM(understand_fn=lambda u: LLMUnderstanding(intent="estimate_tax", topics=["time_limited"]))
     a = handle_ask(db, AskIn(text="هدفع كام في التسوية؟"), deps(llm), as_of=AS_OF, now=NOW)

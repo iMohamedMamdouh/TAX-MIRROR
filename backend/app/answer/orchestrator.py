@@ -106,6 +106,13 @@ def _rules_from_hits(hits: list[SearchHit], by_topic: dict[str, list[Rule]], min
     return [t for t, rules in by_topic.items() if any(s.source_id in strong for r in rules for s in r.source_spans)]
 
 
+def _estimate_topics(brackets: list[BracketTable], by_topic: dict[str, list[Rule]], as_of: date) -> list[str]:
+    """Topics of the eligibility rules of the bracket table in force (empty when there is no table)."""
+    table = select_table(brackets, as_of)
+    ids = set(table.eligibility_rule_ids) if table else set()
+    return [t for t, rules in by_topic.items() if any(r.id in ids for r in rules)]
+
+
 _AMOUNT_WORDS = {"جنيه", "ج", "جم", "ج.م", "الف", "ألف", "الاف", "آلاف", "مليون", "مليار", "حوالي", "تقريبا",
                  "تقريبًا", "في", "حدود", "egp", "le", "k", "about", "around", "approx", "approximately", "pounds"}
 
@@ -224,6 +231,10 @@ def _handle_ask(db: Session, req: AskIn, deps: Deps, as_of: date, now: datetime)
             new_facts[fact.id] = value if value is not None else "unknown"
     facts = merge_facts(session.facts or {}, new_facts)
     picked = und.topics or ([] if und.intent in ("greeting", "out_of_scope") else list(session.topics or []))
+    if und.intent == "estimate_tax" and not picked:
+        # "How much tax do I pay?" with no topic: the only estimate offered is the simplified regime's, so explain that
+        # regime (the engine still checks its conditions) instead of failing to match.
+        picked = _estimate_topics(deps.brackets, by_topic, as_of)
 
     ctx = _Ctx(db, session, deps, lang, input_lang, und, findings, degraded, started, facts, asked, now)
     ctx.input_mode = req.input_source

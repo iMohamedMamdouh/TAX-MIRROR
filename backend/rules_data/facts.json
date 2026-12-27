@@ -70,11 +70,16 @@
         ],
         "services": [
           "خدمات",
-          "services"
+          "تدريب",
+          "تعليم",
+          "كورسات",
+          "services",
+          "training courses"
         ],
         "manufacturing": [
           "مصنع",
           "تصنيع",
+          "صناعة",
           "masna3",
           "factory"
         ],

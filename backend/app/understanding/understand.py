@@ -133,7 +133,7 @@ def validate_llm_output(raw: LLMUnderstanding, vocab: FactVocabulary, topics: li
 _INTENT_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("greeting", ("السلام عليكم", "اهلا", "أهلا", "مرحبا", "صباح الخير", "مساء الخير", "hello", "hi", "salam", "ahlan")),
     ("estimate_tax", ("هدفع كام", "ادفع كام", "أدفع كام", "احسب", "احسبلي", "حساب الضريبه", "قيمه الضريبه",
-                      "تقدير الضريبه", "الضريبه التقديريه", "كام ضريبه", "كم الضريبه", "how much tax", "estimate",
+                      "تقدير الضريبه", "الضريبه التقديريه", "كام ضريبه", "كم الضريبه", "كام ضرايب", "كم ضرايب", "how much tax", "estimate",
                       "calculate", "compute", "hadfa3 kam")),
     ("alternatives", ("فات الميعاد", "المهله خلصت", "انتهت المهله", "بديل", "البديل", "اعمل ايه دلوقتي", "missed the deadline",
                       "alternative")),
@@ -155,10 +155,19 @@ _OTHER_REGIMES = (
     "payroll tax", "salary tax", "general regime",
 )
 
+# "What percentage do I pay?" is an estimate question only when it is about tax and no rule or other regime is named
+# (a named rule answers its own rate).
+_RATE_QUESTION = (
+    "كام في الميه", "كم في الميه", "كام في المائه", "كم في المائه", "كام بالميه", "كم بالميه",
+    "نسبه الضريبه", "نسبه الضرايب", "سعر الضريبه", "tax rate", "what percentage",
+    "what percent", "kam fel meya", "kam fel meyya",
+)
+_TAX_WORDS = ("ضريبه", "ضرايب", "tax", "taxes", "dareeba", "darayeb")
+
 
 def _contains(norm: str, phrase: str) -> bool:
     """Whole-phrase match; tolerates attached و/ف/ب/ل and the article ("ومش متسجل", "لورشة", "المهلة",
-    "للنظام المبسط" for "النظام المبسط")."""
+    "للنظام المبسط" for "النظام المبسط", "للتدريب" for "تدريب")."""
     p = normalize_for_search(phrase)
     if not p:
         return False
@@ -166,7 +175,7 @@ def _contains(norm: str, phrase: str) -> bool:
     if p.startswith("ال") and len(p) > 3:
         alts.append("لل" + re.escape(p[2:]))
     elif not re.match(r"[a-z0-9]", p):
-        alts.append("ال" + re.escape(p))
+        alts += ["ال" + re.escape(p), "لل" + re.escape(p)]
     body = "|".join(alts)
     return re.search(rf"(?<!\w)[وفبل]?(?:{body})(?!\w)", norm) is not None
 
@@ -192,6 +201,9 @@ def heuristic_understand(text: str, vocab: FactVocabulary, topics: list[TopicInf
                     facts[f.id] = value
                     break
     picked = [t.topic for t in topics if any(_contains(norm, k) for k in t.keywords)]
+    if (intent in ("discover", "conditions") and not picked and any(_contains(norm, p) for p in _RATE_QUESTION)
+            and any(_contains(norm, p) for p in _TAX_WORDS) and not any(_contains(norm, p) for p in _OTHER_REGIMES)):
+        intent = "estimate_tax"
     if intent == "greeting" and (picked or facts or len(norm.split()) > 6):
         intent = "discover"
     return intent, facts, picked

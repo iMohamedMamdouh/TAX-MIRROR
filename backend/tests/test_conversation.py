@@ -25,6 +25,7 @@ from app.rules.evaluator import evaluate
 from app.rules.service import get_facts, get_registry
 from app.understanding.understand import (
     LLMUnderstanding,
+    TopicInfo,
     heuristic_understand,
     understand,
     wrap_user_text,
@@ -356,6 +357,12 @@ def test_same_facts_same_answer(db):
     ("احسبلي الضريبة في النظام المبسط", "estimate_tax"),
     ("عايز ادفع الضريبة", "out_of_scope"),
     ("akher me3ad emta?", "deadline"),
+    # "What percentage?" about tax in general = an estimate question; about another regime it is not.
+    ("عايز اعرف عليا كم في المية عليها ضرايب", "estimate_tax"),
+    ("شركتي عليها كام ضرايب", "estimate_tax"),
+    ("What percentage of tax do I pay?", "estimate_tax"),
+    ("ضريبة القيمة المضافة كام في المية؟", "discover"),
+    ("الخصم كام في المية؟", "discover"),
 ])
 def test_heuristic_intents(text, intent):
     assert heuristic_understand(text, get_facts(), [])[0] == intent
@@ -364,6 +371,17 @@ def test_heuristic_intents(text, intent):
 def test_heuristic_prefers_negated_registration():
     _, facts, _ = heuristic_understand("انا مش متسجل في الضرائب", get_facts(), [])
     assert facts == {"registration_status": "unregistered"}
+
+
+def test_heuristic_activity_from_training_and_attached_lam():
+    for text in ("شركة تدريب", "مركز للتدريب", "بنعمل كورسات للاطفال"):
+        assert heuristic_understand(text, get_facts(), [])[1].get("activity_type") == "services"
+
+
+def test_rate_question_about_a_named_rule_keeps_its_topic():
+    topics = [TopicInfo("real_estate", "التصرفات العقارية", "Real estate", ("بيع شقة",))]
+    intent, _, picked = heuristic_understand("ضريبة بيع شقة كام في المية؟", get_facts(), topics)
+    assert picked == ["real_estate"] and intent == "discover"
 
 
 def test_suggestions_are_three_distinct_and_cover_loaded_rules():
